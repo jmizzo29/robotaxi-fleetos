@@ -59,6 +59,9 @@ export default function ConfirmActionSheet({
             ))}
           </div>
         )}
+        {payload.note && (
+          <p className={`mt-3 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{payload.note}</p>
+        )}
 
       </div>
     </MonumentSheet>

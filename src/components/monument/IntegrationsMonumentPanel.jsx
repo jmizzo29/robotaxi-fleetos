@@ -1,9 +1,10 @@
 import { monument, monumentType } from './monumentTokens';
 
-function tileValueColor(kind) {
-  if (kind === 'tesla') return monument.money;
-  if (kind === 'mapbox' || kind === 'ai' || kind === 'auth') return monument.action;
-  return monument.inkMuted;
+function tileValueColor(value) {
+  if (value === 'On') return monument.action;
+  if (value === 'Off') return '#E06A56';
+  if (value === 'Waiting' || value === 'Checking') return monument.projected;
+  return monument.ink;
 }
 
 export default function IntegrationsMonumentPanel({ convoy, onSelectTile }) {
@@ -28,13 +29,14 @@ export default function IntegrationsMonumentPanel({ convoy, onSelectTile }) {
             onClick={() => onSelectTile?.(tile.key)}
             className="rounded-xl border px-1.5 py-3 text-center transition active:scale-[0.98]"
             style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
+            data-testid={`integration-${tile.key}`}
           >
             <p className={`${monumentType.label} text-[9px]`} style={{ color: monument.inkGhost }}>{tile.label}</p>
             <p
-              className="mt-2 text-[18px] font-bold leading-none tabular-nums"
-              style={{ color: tileValueColor(tile.key) }}
+              className={`mt-2 ${monumentType.revealHint}`}
+              style={{ color: tileValueColor(tile.value || 'Unknown') }}
             >
-              {tile.value}
+              {tile.value || 'Unknown'}
             </p>
           </button>
         ))}

@@ -23,7 +23,7 @@ export default function NetworkMonumentPanel({ convoy }) {
               className={`mt-2 ${monumentType.monumentSm}`}
               style={{ color: monument.ink }}
             >
-              {convoy.configured ? tile.value : '—'}
+              {convoy.loading ? '…' : convoy.configured ? tile.value : '—'}
             </p>
           </div>
         ))}

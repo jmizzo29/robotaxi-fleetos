@@ -16,12 +16,33 @@ import {
   getNetworkHero,
 } from '../../utils/networkMonumentUtils';
 
-function EventList({ convoy }) {
+function EventList({ convoy, onRetry }) {
   if (convoy.loading) {
     return (
-      <p className={`px-6 pb-4 text-center ${monumentType.sheetBody}`} style={{ color: monument.inkMuted }}>
+      <p className={`px-6 pb-4 text-center ${monumentType.sheetBody}`} style={{ color: monument.inkMuted }} data-testid="network-loading">
         Loading public events…
       </p>
+    );
+  }
+
+  if (convoy.error) {
+    return (
+      <div className="px-6 pb-4 text-center" data-testid="network-error">
+        <p className={monumentType.sheetBody} style={{ color: monument.ink }}>
+          {convoy.timedOut
+            ? 'The public event feed took too long.'
+            : 'Public events could not be loaded.'}
+        </p>
+        <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{convoy.error}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className={`mt-4 ${monumentType.actionLink}`}
+          style={{ color: monument.action }}
+        >
+          Try again
+        </button>
+      </div>
     );
   }
 
@@ -142,7 +163,7 @@ export default function MonumentNetwork({
       </div>
 
       <NetworkMonumentPanel convoy={convoy} />
-      <EventList convoy={convoy} />
+      <EventList convoy={convoy} onRetry={live.reload} />
 
       <MonumentActionFooter
         line={footerLine}

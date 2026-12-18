@@ -27,6 +27,7 @@ export function getNetworkConvoy(fleet = [], live = null) {
     empty: events.length === 0,
     configured: Boolean(live?.configured),
     loading: Boolean(live?.loading),
+    timedOut: Boolean(live?.timedOut),
     source: live?.source || null,
     asOf: live?.asOf || null,
     asOfLabel: asOfLabel(live?.asOf),
@@ -42,8 +43,15 @@ export function getNetworkHero(convoy) {
   if (convoy.loading) {
     return {
       label: 'NETWORK',
-      amount: '—',
+      amount: '…',
       subline: 'Loading public events…',
+    };
+  }
+  if (convoy.error) {
+    return {
+      label: 'NETWORK',
+      amount: '—',
+      subline: convoy.timedOut ? 'timed out' : 'could not load events',
     };
   }
   if (!convoy.configured) {
@@ -86,6 +94,11 @@ export function getNetworkEventRows(live = null, limit = 8) {
 
 export function getNetworkFooterLine(convoy) {
   if (convoy.loading) return 'Loading public events for watch cities…';
+  if (convoy.error) {
+    return convoy.timedOut
+      ? 'The event feed took too long. Nothing was invented while it waited.'
+      : 'Nothing was invented for the watch cities while the feed was down.';
+  }
   if (!convoy.configured) {
     return 'Public events stay empty until a server key is set. No invented concerts or demand scores.';
   }

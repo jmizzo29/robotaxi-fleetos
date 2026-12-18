@@ -1,3 +1,4 @@
+import CommandDesk from './CommandDesk';
 import FleetMonumentPanel from './FleetMonumentPanel';
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentHero from './MonumentHero';
@@ -6,11 +7,34 @@ import { monument } from './monumentTokens';
 export default function MonumentCommandSlide({
   page,
   strip,
+  realFleet = [],
+  totalEarnings = 0,
+  syncState = 'idle',
   onHeroTap,
   onDoIt,
   onFleetStatusSelect,
+  onWake,
+  onQueueCharge,
+  onOpenVehicle,
 }) {
   if (!page) return null;
+
+  if (page.id === 'today') {
+    return (
+      <div className="h-full min-h-0 overflow-x-hidden overflow-y-auto" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }} data-testid="command-today">
+        <CommandDesk
+          realFleet={realFleet}
+          totalEarnings={totalEarnings}
+          syncState={syncState}
+          footer={page.footer}
+          onDoIt={page.footer?.onDoItOverride || (() => onDoIt?.(page.id))}
+          onWake={onWake}
+          onQueueCharge={onQueueCharge}
+          onOpenVehicle={onOpenVehicle}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }}>

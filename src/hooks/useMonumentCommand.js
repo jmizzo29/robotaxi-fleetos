@@ -53,6 +53,7 @@ export default function useMonumentCommand({
   const [fleetBrowseOpen, setFleetBrowseOpen] = useState(false);
   const [fleetBrowseKey, setFleetBrowseKey] = useState('active');
   const [wakeConfirmOpen, setWakeConfirmOpen] = useState(false);
+  const [wakeVehicle, setWakeVehicle] = useState(null);
   const [wakingFleet, setWakingFleet] = useState(false);
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
@@ -145,14 +146,20 @@ export default function useMonumentCommand({
     [fleet, realFleet, totalEarnings, syncState],
   );
 
+  const requestWake = (vehicle) => {
+    setWakeVehicle(vehicle || wakeTarget?.vehicle || null);
+    setWakeConfirmOpen(true);
+  };
+
   const handleWakeConfirm = async () => {
-    const vehicle = wakeTarget?.vehicle;
+    const vehicle = wakeVehicle || wakeTarget?.vehicle;
     if (!vehicle) return;
 
     setWakingFleet(true);
     try {
       await wakeTeslaVehicle(vehicle);
       setWakeConfirmOpen(false);
+      setWakeVehicle(null);
       setActionDone('Wake sent — syncing telemetry…');
       window.setTimeout(() => {
         onSync({ force: true });
@@ -308,7 +315,7 @@ export default function useMonumentCommand({
     setSigningOut(true);
     try {
       clearLocalComplianceState();
-      try { sessionStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch { /* ignore */ }
       await logoutFleetOsAccount().catch(() => {});
       if (window.Clerk?.loaded && typeof window.Clerk.signOut === 'function') {
         await window.Clerk.signOut();
@@ -361,6 +368,7 @@ export default function useMonumentCommand({
     handleFleetStatusSelect,
     handleSignOut,
     handleWakeConfirm,
+    requestWake,
     openAssetSheet,
     openTelemetrySheet,
     telemetryOpen,

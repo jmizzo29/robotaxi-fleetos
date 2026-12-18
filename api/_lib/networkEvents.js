@@ -134,6 +134,28 @@ function decorateEvents(events, now = Date.now()) {
   };
 }
 
+const CITY_FETCH_TIMEOUT_MS = 6000;
+
+async function fetchWithTimeout(fetchImpl, url, options, ms = CITY_FETCH_TIMEOUT_MS) {
+  const controller = new AbortController();
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(new Error('Public event request timed out'));
+    }, ms);
+  });
+  timeout.catch(() => {});
+  try {
+    return await Promise.race([
+      fetchImpl(url, { ...options, signal: controller.signal }),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function fetchTicketmasterCity(market, range, apiKey, fetchImpl) {
   const url = new URL('https://app.ticketmaster.com/discovery/v2/events.json');
   url.searchParams.set('apikey', apiKey);
@@ -146,7 +168,7 @@ async function fetchTicketmasterCity(market, range, apiKey, fetchImpl) {
   url.searchParams.set('sort', 'date,asc');
   url.searchParams.set('classificationName', 'Music,Sports,Arts & Theatre,Miscellaneous');
 
-  const response = await fetchImpl(url.toString(), { headers: { Accept: 'application/json' } });
+  const response = await fetchWithTimeout(fetchImpl, url.toString(), { headers: { Accept: 'application/json' } });
   if (!response.ok) {
     throw new Error(`Ticketmaster ${response.status} for ${market.city}`);
   }
@@ -163,7 +185,7 @@ async function fetchPredictHqCity(market, range, token, fetchImpl) {
   url.searchParams.set('limit', '8');
   url.searchParams.set('sort', 'start');
 
-  const response = await fetchImpl(url.toString(), {
+  const response = await fetchWithTimeout(fetchImpl, url.toString(), {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/json',
@@ -202,28 +224,22 @@ export async function getNetworkEvents({
   const errors = [];
   const events = [];
 
-  try {
-    if (provider === 'ticketmaster') {
-      const apiKey = String(env.TICKETMASTER_API_KEY).trim();
-      for (const market of NETWORK_CITIES) {
-        try {
-          events.push(...await fetchTicketmasterCity(market, range, apiKey, fetchImpl));
-        } catch (error) {
-          errors.push(error.message);
-        }
+  const settlements = await Promise.all(NETWORK_CITIES.map(async (market) => {
+    try {
+      if (provider === 'ticketmaster') {
+        const apiKey = String(env.TICKETMASTER_API_KEY).trim();
+        return await fetchTicketmasterCity(market, range, apiKey, fetchImpl);
       }
-    } else {
       const token = String(env.PREDICTHQ_TOKEN).trim();
-      for (const market of NETWORK_CITIES) {
-        try {
-          events.push(...await fetchPredictHqCity(market, range, token, fetchImpl));
-        } catch (error) {
-          errors.push(error.message);
-        }
-      }
+      return await fetchPredictHqCity(market, range, token, fetchImpl);
+    } catch (error) {
+      return { error: error?.name === 'AbortError' ? `Timed out for ${market.city}` : (error.message || `Could not load ${market.city}`) };
     }
-  } catch (error) {
-    errors.push(error.message);
+  }));
+
+  for (const result of settlements) {
+    if (Array.isArray(result)) events.push(...result);
+    else if (result?.error) errors.push(result.error);
   }
 
   const decorated = decorateEvents(events, now);

@@ -15,6 +15,24 @@ export function emptyNetworkEventsState() {
   };
 }
 
-export async function fetchNetworkEvents() {
-  return fetchApiJson('/network/events');
+const NETWORK_TIMEOUT_MS = 12000;
+
+export async function fetchNetworkEvents({ refresh = false, signal } = {}) {
+  const path = refresh ? '/network/events?refresh=1' : '/network/events';
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      const error = new Error('Public events took too long to answer.');
+      error.timedOut = true;
+      reject(error);
+    }, NETWORK_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([
+      fetchApiJson(path, { signal }),
+      timeout,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
 }

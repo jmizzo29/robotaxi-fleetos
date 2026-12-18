@@ -1,0 +1,215 @@
+import { useMemo, useState } from 'react';
+import useOwnerOps from '../../hooks/useOwnerOps';
+import { hasTrustedFleetRevenue } from '../../utils/vehicleDisplayUtils';
+import { COST_FIELDS, buildFleetEconomics, economicsToCsv, formatOwnerDollars } from '../../utils/ownerEconomics';
+import { buildExceptionQueue } from '../../utils/exceptionQueue';
+import { appendOwnerActivity } from '../../services/ownerOpsStore';
+import ExceptionQueue from './ExceptionQueue';
+import CrewHandoff from './CrewHandoff';
+import MonumentActionFooter from './MonumentActionFooter';
+import { monument, monumentType } from './monumentTokens';
+
+function downloadCsv(filename, csv) {
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+export default function CommandDesk({
+  realFleet = [],
+  totalEarnings = 0,
+  syncState = 'idle',
+  footer,
+  onDoIt,
+  onViewVehicle,
+  onWake,
+  onQueueCharge,
+  onOpenVehicle,
+}) {
+  const { ops, update } = useOwnerOps();
+  const [editing, setEditing] = useState(false);
+  const [crewOpen, setCrewOpen] = useState(false);
+  const trusted = hasTrustedFleetRevenue(realFleet, totalEarnings, syncState);
+  const economics = useMemo(
+    () => buildFleetEconomics({ realFleet, totalEarnings, syncState, costs: ops.costs, trusted }),
+    [realFleet, totalEarnings, syncState, ops.costs, trusted],
+  );
+  const queue = useMemo(
+    () => buildExceptionQueue({
+      realFleet,
+      totalEarnings,
+      syncState,
+      trusted,
+      costs: ops.costs,
+      opsByVehicle: ops.vehicles,
+    }),
+    [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles],
+  );
+
+  const modeled = !economics.anyLiveGross;
+  const amountColor = economics.headline == null
+    ? monument.inkMuted
+    : modeled
+      ? monument.projected
+      : monument.ink;
+
+  const handleAction = (item) => {
+    if (item.action === 'wake') {
+      onWake?.(item.vehicle);
+      return;
+    }
+    if (item.action === 'charge') {
+      onQueueCharge?.(item.vehicle);
+      return;
+    }
+    if (item.action === 'view') {
+      onOpenVehicle?.(item.vehicle);
+      return;
+    }
+    if (item.action === 'crew') {
+      setCrewOpen(true);
+      return;
+    }
+    if (item.action === 'clear-downtime') {
+      update({ vehicles: { [item.key]: { downtime: false, downtimeNote: '', downtimeSince: null } } });
+      appendOwnerActivity([{
+        ruleId: 'downtime',
+        outcome: 'checked',
+        mode: 'preview',
+        text: `${item.vehicle?.name || 'Tesla'} marked available. Tesla was not contacted.`,
+      }]);
+      return;
+    }
+    if (item.action === 'costs') setEditing(true);
+  };
+
+  const exportPnl = () => {
+    const csv = economicsToCsv(economics);
+    downloadCsv(`roboagent-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+  };
+
+  return (
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
+        <section data-testid="command-net-profit">
+          <p className={monumentType.label} style={{ color: monument.ink }}>
+            {economics.headlineLabel}
+          </p>
+          <p
+            className="mt-3 font-medium leading-none tracking-[-0.05em] tabular-nums text-[3.25rem] sm:text-[4.25rem]"
+            style={{ color: amountColor }}
+          >
+            {formatOwnerDollars(economics.headline)}
+          </p>
+          <p className={`mt-3 ${monumentType.subline}`} style={{ color: modeled ? monument.projected : monument.inkMuted }} data-testid="command-net-source">
+            {economics.sourceLabel}
+          </p>
+          <p className={`mt-2 max-w-xl ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
+            {economics.rows.length > 1
+              ? 'The large number is the average net per car today.'
+              : 'One car. This is that car’s net for today.'}
+            {economics.anyLiveGross
+              ? ' Gross is live Tesla revenue. Costs are your assumptions.'
+              : ' No live trips yet, so this number is only today’s modeled cost. It is not money lost on a trip.'}
+          </p>
+
+          <div className="mt-6 border-t pt-4" style={{ borderColor: monument.hairline }} data-testid="command-cost-math">
+            <p className={monumentType.revealHint} style={{ color: monument.inkMuted }}>How today is calculated</p>
+            <ul className="mt-3">
+              {economics.breakdown.lines.map((line) => (
+                <li key={line.key} className={`flex items-baseline justify-between gap-4 py-1.5 ${monumentType.monoSm}`}>
+                  <span style={{ color: monument.inkMuted }}>
+                    {line.label}
+                    <span className="mt-0.5 block" style={{ color: monument.inkGhost }}>{line.detail}</span>
+                  </span>
+                  <span style={{ color: monument.ink }}>{formatOwnerDollars(line.amount)}</span>
+                </li>
+              ))}
+              <li className={`flex items-baseline justify-between gap-4 border-t py-2 ${monumentType.monoSm}`} style={{ borderColor: monument.hairline }}>
+                <span style={{ color: monument.ink }}>Modeled cost today</span>
+                <span style={{ color: monument.projected }}>{formatOwnerDollars(economics.breakdown.dailyTotal)}</span>
+              </li>
+              <li className={`flex items-baseline justify-between gap-4 py-1.5 ${monumentType.monoSm}`}>
+                <span style={{ color: monument.inkMuted }}>Verified gross</span>
+                <span style={{ color: economics.anyLiveGross ? monument.ink : monument.inkMuted }}>
+                  {economics.anyLiveGross ? formatOwnerDollars(economics.verifiedGrossTotal) : 'None yet'}
+                </span>
+              </li>
+            </ul>
+            <p className={`mt-3 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{economics.formula}</p>
+            <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkGhost }}>
+              These costs are yours to edit. They are not read from Tesla.
+            </p>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
+            <button type="button" onClick={() => setEditing((open) => !open)} className={monumentType.actionLink} style={{ color: monument.action }}>
+              {editing ? 'Close costs' : 'Edit costs'}
+            </button>
+            <button type="button" onClick={exportPnl} className={monumentType.actionLink} style={{ color: monument.inkMuted }} data-testid="export-pnl">
+              Export P&L
+            </button>
+          </div>
+
+          {editing && (
+            <form className="mt-4 grid gap-3 sm:grid-cols-2" onSubmit={(event) => event.preventDefault()}>
+              {COST_FIELDS.map((field) => (
+                <label key={field.key} className="block">
+                  <span className={monumentType.revealHint} style={{ color: monument.inkMuted }}>{field.label}</span>
+                  <span className="mt-1 flex items-center gap-2 border-b py-1" style={{ borderColor: monument.hairline }}>
+                    <input
+                      type="number"
+                      min="0"
+                      step={field.step}
+                      value={ops.costs[field.key]}
+                      onChange={(event) => update({ costs: { [field.key]: event.target.value === '' ? 0 : Number(event.target.value) } })}
+                      className={`w-full bg-transparent ${monumentType.mono}`}
+                      style={{ color: monument.ink }}
+                      aria-label={field.label}
+                    />
+                    <span className={monumentType.revealHint} style={{ color: monument.inkGhost }}>{field.suffix}</span>
+                  </span>
+                </label>
+              ))}
+            </form>
+          )}
+        </section>
+
+        <aside className="lg:sticky lg:top-6">
+          <ExceptionQueue queue={queue} onAction={handleAction} />
+          <button
+            type="button"
+            onClick={() => setCrewOpen((open) => !open)}
+            className={`mt-5 ${monumentType.actionLink}`}
+            style={{ color: monument.inkMuted }}
+          >
+            {crewOpen ? 'Hide crew handoff' : 'Crew handoff'}
+          </button>
+          {crewOpen && (
+            <div className="mt-4">
+              <CrewHandoff
+                realFleet={realFleet}
+                opsByVehicle={ops.vehicles}
+                onChangeVehicle={(key, patch) => update({ vehicles: { [key]: patch } })}
+              />
+            </div>
+          )}
+        </aside>
+      </div>
+
+      <MonumentActionFooter
+        line={footer?.line}
+        onDoIt={onDoIt}
+        doItLabel={footer?.doItLabel}
+        secondaryLabel={footer?.secondaryLabel}
+        onSecondary={footer?.onSecondary || onViewVehicle}
+        tertiaryLabel={footer?.tertiaryLabel}
+        onTertiary={footer?.onTertiary}
+      />
+    </div>
+  );
+}

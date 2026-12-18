@@ -126,6 +126,30 @@ export default function MonumentChainShell({
   const commandActive = chainIndex <= 2 ? chainEntryFromIndex(chainIndex).id : null;
   const swipeHint = chainSwipeHint(chainIndex);
 
+  const queueCharge = useCallback((vehicle) => {
+    const name = vehicle?.name || vehicle?.display_name || 'Tesla';
+    if (!vehicle?.vin) {
+      onQueueCommand(`Charge ${name} before the evening peak`, 'HIGH');
+      return;
+    }
+    setChargeConfirm({
+      title: `Start charging ${name}?`,
+      body: `Ask Tesla to start charging ${name}. Tesla still decides if the car can charge. Nothing is sent until you confirm.`,
+      primaryLabel: 'Send to Tesla',
+      command: `Start charging ${name}`,
+      teslaAction: { vin: vehicle.vin, action: 'start' },
+    });
+  }, [onQueueCommand]);
+
+  const openDeskVehicle = useCallback((vehicle) => {
+    if (!vehicle) return;
+    command.openAssetSheet({
+      vehicle,
+      cab: vehicle.name || vehicle.display_name || 'Tesla',
+      index: 0,
+    });
+  }, [command]);
+
   const handleOwnerAlertAction = useCallback((alert) => {
     if (alert?.action === 'charge') {
       setChargeConfirm(chargeConfirmFromAlert(alert));
@@ -202,9 +226,15 @@ export default function MonumentChainShell({
                     key={page.id}
                     page={page}
                     strip={command.strip}
+                    realFleet={realFleet}
+                    totalEarnings={command.totalEarnings}
+                    syncState={command.syncState}
                     onHeroTap={command.handleHeroTap}
                     onDoIt={command.handleDoIt}
                     onFleetStatusSelect={command.handleFleetStatusSelect}
+                    onWake={command.requestWake}
+                    onQueueCharge={queueCharge}
+                    onOpenVehicle={openDeskVehicle}
                   />
                 ) : null
               ))}
@@ -236,9 +266,15 @@ export default function MonumentChainShell({
             <MonumentCommandSlide
               page={page}
               strip={command.strip}
+              realFleet={realFleet}
+              totalEarnings={command.totalEarnings}
+              syncState={command.syncState}
               onHeroTap={command.handleHeroTap}
               onDoIt={command.handleDoIt}
               onFleetStatusSelect={command.handleFleetStatusSelect}
+              onWake={command.requestWake}
+              onQueueCharge={queueCharge}
+              onOpenVehicle={openDeskVehicle}
             />
           </section>
         ))}

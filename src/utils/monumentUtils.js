@@ -233,10 +233,17 @@ export function getMonumentAction(fleet, realFleet, realSyncStatus, commandQueue
       command: action,
       priority: /charg|offline|critical/i.test(action) ? 'HIGH' : 'NORMAL',
       metrics: [
-        { label: 'est. gain', value: plan.expectedRevenueImpact || '+$140 tonight', positive: true },
-        { label: 'confidence', value: plan.confidenceLabel || '87%' },
+        {
+          label: 'modeled gain',
+          value: plan.expectedRevenueImpact && plan.expectedRevenueImpact !== '—' ? plan.expectedRevenueImpact : '—',
+          positive: false,
+        },
+        { label: 'confidence', value: plan.confidenceLabel || '—' },
         { label: 'queue', value: String(plan.pendingCount || 0) },
       ],
+      note: plan.expectedRevenueImpact && plan.expectedRevenueImpact !== '—'
+        ? 'Modeled from a fixed staging guess, not from live trips. It is not verified earnings.'
+        : 'No dollar gain is shown. Nothing here is live earnings.',
       primaryLabel: /charg/i.test(action) ? 'Confirm charge plan' : /move|dispatch|mco/i.test(action) ? 'Confirm dispatch' : 'Confirm plan',
     },
   };

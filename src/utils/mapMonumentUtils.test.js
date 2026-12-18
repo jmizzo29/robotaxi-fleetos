@@ -42,6 +42,17 @@ describe('mapMonumentUtils', () => {
     expect(line).toMatch(/connect tesla|no vehicle/i);
   });
 
+  it('uses the same GPS count when the car is asleep', () => {
+    const asleep = { ...realTesla, status: 'ASLEEP', city: '' };
+    const hero = getMapMonumentHero([], [asleep], 0, 'success');
+    const line = getMapFooterLine([], [asleep], 0, 'success');
+    expect(hero.amount).toBe('1/1');
+    expect(hero.subline).toMatch(/1 of 1 with GPS/);
+    expect(hero.subline).toMatch(/asleep/i);
+    expect(line).toMatch(/1 of 1 with live GPS/);
+    expect(`${hero.amount} ${hero.subline} ${line}`).not.toMatch(/0\/1/);
+  });
+
   it('labels mock preview honestly', () => {
     const hero = getMapMonumentHero(demoFleet, [], 0, 'idle', { mock: true });
     expect(hero.subline).toMatch(/demo preview/i);

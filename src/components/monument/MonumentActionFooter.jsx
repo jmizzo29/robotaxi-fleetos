@@ -16,11 +16,12 @@ export default function MonumentActionFooter({
   onTertiary,
 }) {
   return (
-    <div className="shrink-0 px-7 pb-2 text-center">
+    <div className="shrink-0 px-7 pb-[max(1.75rem,env(safe-area-inset-bottom))] text-center">
       <Hairline />
       <p
-        className={`mx-auto mt-6 max-w-xl break-words ${monumentType.actionLine}`}
+        className={`mx-auto mt-4 max-w-xl break-words ${monumentType.actionLine}`}
         style={{ color: monument.ink }}
+        data-testid="monument-action-line"
       >
         {line}
       </p>
