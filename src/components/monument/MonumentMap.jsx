@@ -87,9 +87,9 @@ export default function MonumentMap({
           style={{ color: monument.ink }}
         >
           <span className="command-hero-bloom command-hero-glow" aria-hidden="true" />
-          <span className="relative">{hero.amount}</span>
+          <span className="relative" data-testid="map-gps-count">{hero.amount}</span>
         </button>
-        <p className={`mt-2 ${monumentType.subline}`} style={{ color: monument.inkMuted }}>{hero.subline}</p>
+        <p className={`mt-2 ${monumentType.subline}`} style={{ color: monument.inkMuted }} data-testid="map-gps-subline">{hero.subline}</p>
       </div>
 
       <div className="relative min-h-0 flex-1 px-3 pb-2">

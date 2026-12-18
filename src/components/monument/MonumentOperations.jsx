@@ -8,8 +8,9 @@ import MonumentBottomChrome from './MonumentBottomChrome';
 import MonumentSwipeStrip from './MonumentSwipeStrip';
 import MonumentChargePanel from './MonumentChargePanel';
 import OperationsLedgerStrip from './OperationsLedgerStrip';
-import OperationsMonumentPanel from './OperationsMonumentPanel';
 import { sendTeslaChargingCommand } from '../../services/teslaChargingService';
+import { wakeTeslaVehicle } from '../../services/teslaService';
+import OperationsDesk from './OperationsDesk';
 import PlanDetailSheet from './PlanDetailSheet';
 import TelemetryDetailSheet from './TelemetryDetailSheet';
 import { monument, monumentType } from './monumentTokens';
@@ -79,6 +80,7 @@ export default function MonumentOperations({
   const [tab, setTab] = useState(initialTab);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [chargeConfirm, setChargeConfirm] = useState(null);
+  const [wakeTarget, setWakeTarget] = useState(null);
   const [planOpen, setPlanOpen] = useState(false);
   const [assetOpen, setAssetOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -192,18 +194,6 @@ export default function MonumentOperations({
     if (target) openAssetSheet(target);
   };
 
-  const handleTileSelect = (tileKey) => {
-    if (tileKey === 'charge') {
-      scrollToTab('charge');
-      return;
-    }
-    if (tileKey === 'alert') {
-      scrollToTab('alerts');
-      return;
-    }
-    setPlanOpen(true);
-  };
-
   const handleHeroTap = (pageId) => {
     if (pageId === 'plan') {
       setPlanOpen(true);
@@ -226,6 +216,33 @@ export default function MonumentOperations({
       onQueueCommand(confirm.command, confirm.priority);
       setActionDone('Tonight\'s plan queued.');
       setConfirmOpen(false);
+      window.setTimeout(() => setActionDone(''), 4000);
+    } finally {
+      setConfirming(false);
+    }
+  };
+
+  const requestDeskCharge = (vehicle) => {
+    const name = vehicle?.name || vehicle?.display_name || 'Tesla';
+    if (!vehicle?.vin) {
+      onQueueCommand(`Charge ${name} before the evening peak`, 'HIGH');
+      setActionDone('Charge noted. No Tesla id on this car, so nothing was sent.');
+      window.setTimeout(() => setActionDone(''), 4000);
+      return;
+    }
+    requestChargeCommand({ vin: vehicle.vin, name, action: 'start' });
+  };
+
+  const handleWakeConfirm = async () => {
+    if (!wakeTarget) return;
+    setConfirming(true);
+    try {
+      await wakeTeslaVehicle(wakeTarget);
+      setWakeTarget(null);
+      setActionDone('Wake sent. Tesla decides when the car comes online.');
+      window.setTimeout(() => setActionDone(''), 4000);
+    } catch (error) {
+      setActionDone(error.message || 'Wake request failed.');
       window.setTimeout(() => setActionDone(''), 4000);
     } finally {
       setConfirming(false);
@@ -284,7 +301,7 @@ export default function MonumentOperations({
     setSigningOut(true);
     try {
       clearLocalComplianceState();
-      try { sessionStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch { /* ignore */ }
       await logoutFleetOsAccount().catch(() => {});
       if (window.Clerk?.loaded && typeof window.Clerk.signOut === 'function') {
         await window.Clerk.signOut();
@@ -299,7 +316,6 @@ export default function MonumentOperations({
   };
 
   const secondaryCab = action.secondary?.cab;
-  const offline = Number(convoy.strip?.offline?.value) || 0;
 
   const pages = useMemo(() => TAB_ORDER.map((pageId) => {
     const hero = getOperationsHero(convoy, pageId);
@@ -360,47 +376,50 @@ export default function MonumentOperations({
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
           {pages.filter((page) => page.id === tab).map((page) => (
-            <section key={page.id} className="flex h-full min-h-0 min-w-0 flex-col" aria-label={page.id}>
-              <MonumentHero
-                {...page.hero}
-                onTapAmount={() => handleHeroTap(page.id)}
-              />
-              {page.showConvoy && (
-                <OperationsMonumentPanel
-                  convoy={convoy}
-                  onSelectTile={handleTileSelect}
-                />
-              )}
-              {page.planRows?.length > 0 && (
-                <OperationsLedgerStrip
-                  rows={page.planRows}
-                  onSelectRow={handleLedgerRow}
-                />
-              )}
-              {page.ledgerRows.length > 0 && (
-                <OperationsLedgerStrip
-                  rows={page.ledgerRows}
-                  onSelectRow={handleLedgerRow}
-                />
-              )}
-              {page.id === 'charge' && (
-                <MonumentChargePanel
+            <section key={page.id} className="flex min-h-full min-w-0 flex-col" aria-label={page.id}>
+              {page.id === 'plan' ? (
+                <OperationsDesk
                   realFleet={realFleet}
-                  teslaConnected={teslaConnected}
-                  onRequestChargeCommand={requestChargeCommand}
+                  totalEarnings={totalEarnings}
+                  syncState={syncState}
+                  onWake={setWakeTarget}
+                  onQueueCharge={requestDeskCharge}
+                  onOpenVehicle={(vehicle) => openAssetSheet({
+                    vehicle,
+                    cab: vehicle?.name || vehicle?.display_name || 'Tesla',
+                    index: 0,
+                  })}
                 />
+              ) : (
+                <>
+                  <MonumentHero
+                    {...page.hero}
+                    onTapAmount={() => handleHeroTap(page.id)}
+                  />
+                  {page.ledgerRows.length > 0 && (
+                    <OperationsLedgerStrip
+                      rows={page.ledgerRows}
+                      onSelectRow={handleLedgerRow}
+                    />
+                  )}
+                  {page.id === 'charge' && (
+                    <MonumentChargePanel
+                      realFleet={realFleet}
+                      teslaConnected={teslaConnected}
+                      onRequestChargeCommand={requestChargeCommand}
+                    />
+                  )}
+                  <MonumentActionFooter
+                    line={page.footer.line}
+                    onDoIt={handleDoIt}
+                    doItLabel={page.footer.doItLabel}
+                    secondaryLabel={page.footer.secondaryLabel}
+                    onSecondary={page.footer.onSecondary}
+                    tertiaryLabel={page.footer.tertiaryLabel}
+                    onTertiary={page.footer.onTertiary}
+                  />
+                </>
               )}
-              <MonumentActionFooter
-                line={page.id === 'plan' && offline > 0 && !actionDone
-                  ? 'CAB offline — resolve before peak.'
-                  : page.footer.line}
-                onDoIt={handleDoIt}
-                doItLabel={page.footer.doItLabel}
-                secondaryLabel={page.footer.secondaryLabel}
-                onSecondary={page.footer.onSecondary}
-                tertiaryLabel={page.footer.tertiaryLabel}
-                onTertiary={page.footer.onTertiary}
-              />
             </section>
           ))}
         </div>
@@ -415,49 +434,52 @@ export default function MonumentOperations({
         {pages.map((page) => (
           <section
             key={page.id}
-            className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col"
+            className="flex h-full min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col overflow-y-auto"
             aria-label={page.id}
           >
-            <MonumentHero
-              {...page.hero}
-              onTapAmount={() => handleHeroTap(page.id)}
-            />
-            {page.showConvoy && (
-              <OperationsMonumentPanel
-                convoy={convoy}
-                onSelectTile={handleTileSelect}
-              />
-            )}
-            {page.planRows?.length > 0 && (
-              <OperationsLedgerStrip
-                rows={page.planRows}
-                onSelectRow={handleLedgerRow}
-              />
-            )}
-            {page.ledgerRows.length > 0 && (
-              <OperationsLedgerStrip
-                rows={page.ledgerRows}
-                onSelectRow={handleLedgerRow}
-              />
-            )}
-            {page.id === 'charge' && (
-              <MonumentChargePanel
+            {page.id === 'plan' ? (
+              <OperationsDesk
                 realFleet={realFleet}
-                teslaConnected={teslaConnected}
-                onRequestChargeCommand={requestChargeCommand}
+                totalEarnings={totalEarnings}
+                syncState={syncState}
+                onWake={setWakeTarget}
+                onQueueCharge={requestDeskCharge}
+                onOpenVehicle={(vehicle) => openAssetSheet({
+                  vehicle,
+                  cab: vehicle?.name || vehicle?.display_name || 'Tesla',
+                  index: 0,
+                })}
               />
+            ) : (
+              <>
+                <MonumentHero
+                  {...page.hero}
+                  onTapAmount={() => handleHeroTap(page.id)}
+                />
+                {page.ledgerRows.length > 0 && (
+                  <OperationsLedgerStrip
+                    rows={page.ledgerRows}
+                    onSelectRow={handleLedgerRow}
+                  />
+                )}
+                {page.id === 'charge' && (
+                  <MonumentChargePanel
+                    realFleet={realFleet}
+                    teslaConnected={teslaConnected}
+                    onRequestChargeCommand={requestChargeCommand}
+                  />
+                )}
+                <MonumentActionFooter
+                  line={page.footer.line}
+                  onDoIt={handleDoIt}
+                  doItLabel={page.footer.doItLabel}
+                  secondaryLabel={page.footer.secondaryLabel}
+                  onSecondary={page.footer.onSecondary}
+                  tertiaryLabel={page.footer.tertiaryLabel}
+                  onTertiary={page.footer.onTertiary}
+                />
+              </>
             )}
-            <MonumentActionFooter
-              line={page.id === 'plan' && offline > 0 && !actionDone
-                ? 'CAB offline — resolve before peak.'
-                : page.footer.line}
-              onDoIt={handleDoIt}
-              doItLabel={page.footer.doItLabel}
-              secondaryLabel={page.footer.secondaryLabel}
-              onSecondary={page.footer.onSecondary}
-              tertiaryLabel={page.footer.tertiaryLabel}
-              onTertiary={page.footer.onTertiary}
-            />
           </section>
         ))}
       </div>
@@ -479,6 +501,18 @@ export default function MonumentOperations({
         confirming={confirming}
         onClose={() => setConfirmOpen(false)}
         onConfirm={handleConfirm}
+      />
+
+      <ConfirmActionSheet
+        open={Boolean(wakeTarget)}
+        payload={{
+          title: `Wake ${wakeTarget?.name || wakeTarget?.display_name || 'this car'}?`,
+          body: 'This asks Tesla to bring the car online. It may use a little power. RoboAgent does not start a trip.',
+          primaryLabel: 'Wake & sync',
+        }}
+        confirming={confirming}
+        onClose={() => setWakeTarget(null)}
+        onConfirm={handleWakeConfirm}
       />
 
       <ConfirmActionSheet

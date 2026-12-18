@@ -7,6 +7,28 @@ import {
 } from './networkMonumentUtils';
 
 describe('networkMonumentUtils live events', () => {
+  it('shows a timeout instead of staying on loading', () => {
+    const convoy = getNetworkConvoy([], {
+      loading: false,
+      timedOut: true,
+      error: 'Public events took too long to answer.',
+      configured: false,
+      events: [],
+    });
+    const hero = getNetworkHero(convoy);
+    expect(hero.subline).toMatch(/timed out/i);
+    expect(getNetworkFooterLine(convoy)).toMatch(/too long/i);
+    const failed = getNetworkConvoy([], {
+      loading: false,
+      error: 'Request failed with 502',
+      configured: false,
+      events: [],
+    });
+    expect(getNetworkFooterLine(failed)).toMatch(/nothing was invented/i);
+    expect(getNetworkFooterLine(failed)).not.toMatch(/502/);
+    expect(hero.subline).not.toMatch(/loading/i);
+  });
+
   it('renders an honest empty hero when the feed is not configured', () => {
     const convoy = getNetworkConvoy([], {
       configured: false,

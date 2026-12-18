@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import AccountSheet from './AccountSheet';
 import ConfirmActionSheet from './ConfirmActionSheet';
@@ -9,7 +9,7 @@ import MonumentHero from './MonumentHero';
 import MonumentBottomChrome from './MonumentBottomChrome';
 import { monument } from './monumentTokens';
 import { clearLocalComplianceState } from '../../services/betaCompliance';
-import { logoutFleetOsAccount } from '../../services/sessionService';
+import { getFleetOsSession, logoutFleetOsAccount } from '../../services/sessionService';
 import useMonumentTeslaDisconnect from '../../hooks/useMonumentTeslaDisconnect';
 import { getAccountSheetPayload, isTeslaConnected } from '../../utils/monumentUtils';
 import {
@@ -30,11 +30,36 @@ export default function MonumentIntegrations({
   onDisconnect = null,
   embedded = false,
 }) {
-  const { user } = useFleetAuthStatus();
+  const { user, isSignedIn, isAuthReady } = useFleetAuthStatus();
+  const [sessionLive, setSessionLive] = useState(null);
+  const knownSignedIn = Boolean(isSignedIn || user);
   const [accountOpen, setAccountOpen] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailKey, setDetailKey] = useState('tesla');
   const [signingOut, setSigningOut] = useState(false);
+
+  useEffect(() => {
+    if (knownSignedIn || !isAuthReady) return undefined;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      if (!cancelled) setSessionLive(false);
+    }, 8000);
+    getFleetOsSession()
+      .then((session) => {
+        if (!cancelled) setSessionLive(Boolean(session?.authenticated));
+      })
+      .catch(() => {
+        if (!cancelled) setSessionLive(false);
+      })
+      .finally(() => window.clearTimeout(timer));
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [knownSignedIn, isAuthReady]);
+
+  const signedIn = knownSignedIn || sessionLive === true;
+  const authPending = !knownSignedIn && sessionLive == null;
 
   const teslaConnected = useMemo(
     () => isTeslaConnected(realFleet, realSyncStatus),
@@ -50,8 +75,8 @@ export default function MonumentIntegrations({
   } = useMonumentTeslaDisconnect(onDisconnect);
 
   const convoy = useMemo(
-    () => getIntegrationsConvoy(realSyncStatus, aiAnalysis, { signedIn: Boolean(user) }),
-    [realSyncStatus, aiAnalysis, user],
+    () => getIntegrationsConvoy(realSyncStatus, aiAnalysis, { signedIn, authPending }),
+    [realSyncStatus, aiAnalysis, signedIn, authPending],
   );
   const hero = useMemo(() => getIntegrationsHero(convoy), [convoy]);
   const footerLine = useMemo(() => getIntegrationsFooterLine(convoy), [convoy]);
@@ -74,7 +99,7 @@ export default function MonumentIntegrations({
     setSigningOut(true);
     try {
       clearLocalComplianceState();
-      try { sessionStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch { /* ignore */ }
       await logoutFleetOsAccount().catch(() => {});
       if (window.Clerk?.loaded && typeof window.Clerk.signOut === 'function') {
         await window.Clerk.signOut();

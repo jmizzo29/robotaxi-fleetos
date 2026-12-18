@@ -1,28 +1,30 @@
 export function getIntegrationsConvoy(realSyncStatus = null, aiAnalysis = null, options = {}) {
-  const { signedIn = true } = options;
+  const { signedIn = false, authPending = false } = options;
   const teslaLive = realSyncStatus?.state === 'success';
   const aiReady = Boolean(aiAnalysis?.provider);
   const mapboxLive = Boolean(import.meta.env.VITE_MAPBOX_TOKEN);
-  const memoryPlanned = false;
-  const authLive = signedIn;
-  const signalsPlanned = false;
+  const authLive = Boolean(signedIn);
+  const memoryLive = false;
+  const signalsLive = false;
 
-  const liveFlags = [teslaLive, mapboxLive, aiReady, authLive, memoryPlanned, signalsPlanned];
+  const liveFlags = [teslaLive, mapboxLive, aiReady, authLive];
   const connected = liveFlags.filter(Boolean).length;
 
   return {
-    total: liveFlags.length,
+    total: 6,
     connected,
-    tesla: teslaLive ? 'On' : '—',
-    mapbox: mapboxLive ? 'On' : '—',
-    ai: aiReady ? 'On' : '—',
-    memory: memoryPlanned ? 'On' : '—',
-    auth: authLive ? 'On' : '—',
-    signals: signalsPlanned ? 'On' : '—',
+    tesla: teslaLive ? 'On' : 'Off',
+    mapbox: mapboxLive ? 'On' : 'Off',
+    ai: aiReady ? 'On' : 'Waiting',
+    memory: memoryLive ? 'On' : 'Planned',
+    auth: authPending ? 'Checking' : authLive ? 'On' : 'Off',
+    signals: signalsLive ? 'On' : 'Planned',
     teslaLive,
     mapboxLive,
     aiReady,
     authLive,
+    memoryLive,
+    signalsLive,
   };
 }
 
@@ -60,17 +62,17 @@ export function getIntegrationDetail(ckey, convoy) {
     memory: {
       title: 'Fleet Memory',
       body: 'Historical events, recommendations, and retrieval memory.',
-      status: 'Planned',
+      status: convoy.memoryLive ? 'Live' : 'Planned',
     },
     auth: {
-      title: 'Clerk Auth',
-      body: 'Secure sign-in, session management, and fleet owner identity.',
-      status: convoy.authLive ? 'Live' : 'Setup',
+      title: 'Sign-in',
+      body: 'Secure sign-in, session, and fleet owner identity.',
+      status: convoy.auth === 'Checking' ? 'Checking' : convoy.authLive ? 'On' : 'Off',
     },
     signals: {
       title: 'Social Signals',
-      body: 'Tesla and market updates from X for expansion timing.',
-      status: 'Planned',
+      body: 'Tesla and market updates for expansion timing. Not connected.',
+      status: convoy.signalsLive ? 'On' : 'Planned',
     },
   };
   return catalog[ckey] || catalog.tesla;

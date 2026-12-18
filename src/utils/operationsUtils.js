@@ -39,19 +39,12 @@ function needsCharge(vehicle) {
 function isAlertVehicle(vehicle) {
   const state = vehicleStateLabel(vehicle);
   const raw = String(vehicle?.status || '').toUpperCase();
-  return state === 'Offline' || state === 'Asleep' || raw.includes('SERVICE');
+  if (raw.includes('IN SERVICE')) return false;
+  return state === 'Offline' || state === 'Asleep' || raw.includes('MAINT') || raw.includes('DOWNTIME') || raw.includes('SERVICE');
 }
 
 function needsPlan(vehicle) {
-  if (needsCharge(vehicle)) return true;
-  const state = vehicleStateLabel(vehicle);
-  const raw = String(vehicle?.status || '').toLowerCase();
-  return state === 'Parked' || raw.includes('park');
-}
-
-function formatUplift(value) {
-  if (!Number.isFinite(value) || value <= 0) return '—';
-  return `+$${Math.round(value)}`;
+  return needsCharge(vehicle) || isAlertVehicle(vehicle);
 }
 
 function buildPlanRow(vehicle, index) {
@@ -59,14 +52,25 @@ function buildPlanRow(vehicle, index) {
   const battery = vehicleBatteryPercent(vehicle);
 
   if (needsCharge(vehicle)) {
-    const target = Math.max(70, Math.min(90, (battery || 38) + 44));
-    return { cab, event: 'Charge first', value: `${target}%`, tone: 'alert', vehicle };
+    return {
+      cab,
+      event: 'Charge first',
+      value: battery !== null ? `${battery}%` : 'Low',
+      tone: 'alert',
+      vehicle,
+      note: 'Battery is under 55%. No dollar bonus is attached.',
+    };
   }
 
-  const raw = String(vehicle?.status || '').toUpperCase();
-  const zone = raw.includes('MCO') || raw.includes('AIRPORT') ? 'MCO' : ownerCityLabel([vehicle]);
-  const uplift = 72 + ((index + 1) * 17) % 48;
-  return { cab, event: `Stage ${zone}`, value: formatUplift(uplift), tone: 'positive', vehicle };
+  const state = vehicleStateLabel(vehicle);
+  return {
+    cab,
+    event: state === 'Offline' || state === 'Asleep' ? `${state}` : 'Needs a look',
+    value: 'Review',
+    tone: 'alert',
+    vehicle,
+    note: 'No modeled dollar figure. This row is a status, not earnings.',
+  };
 }
 
 function buildChargeRow(vehicle, index) {
@@ -74,10 +78,11 @@ function buildChargeRow(vehicle, index) {
   const battery = vehicleBatteryPercent(vehicle);
   return {
     cab,
-    event: 'Supercharger · 4.2 mi',
+    event: 'Needs a charge',
     value: battery !== null ? `${battery}%` : '—',
     tone: 'alert',
     vehicle,
+    note: 'Distance to a charger is not live here.',
   };
 }
 
@@ -136,21 +141,9 @@ export function getOperationsConvoy(
 
   const aiPlan = getCommandAiPlan(fleet, realFleet, realSyncStatus, commandQueue, totalEarnings);
 
-  if (planCount === 0 && aiPlan.pendingCount > 0) {
-    planCount = Math.min(Math.max(aiPlan.pendingCount, 1), Math.max(total, 1));
-    actionCount = Math.max(actionCount, Math.min(planCount, total || planCount));
-  }
-
-  if (actionCount === 0 && total > 0) {
-    planCount = Math.max(planCount, Math.min(2, total));
-    chargeCount = Math.max(chargeCount, Math.min(2, Math.max(Number(strip?.charging?.value) || 0, 1)));
-    alertCount = Math.max(alertCount, Math.min(1, Math.max(Number(strip?.offline?.value) + Number(strip?.service?.value) || 0, 1)));
-    actionCount = Math.min(Math.max(planCount, 1) + alertCount, total);
-  }
-
   return {
     total,
-    actionCount: actionCount || Math.min(3, total),
+    actionCount,
     plan: planCount,
     charge: chargeCount,
     alert: alertCount,
@@ -199,7 +192,11 @@ export function getOperationsFooterLine(convoy, tab, actionDone = '') {
   const offline = Number(strip?.offline?.value) || 0;
 
   if (tab === 'charge') {
-    return 'Route both before 6 PM demand window.';
+    const count = convoy.charge || 0;
+    if (!count) return 'No vehicle is under the charge line.';
+    return count === 1
+      ? 'One vehicle is low. Tesla is contacted only after you confirm.'
+      : `${count} vehicles are low. Tesla is contacted only after you confirm.`;
   }
 
   if (tab === 'alerts') {
@@ -219,19 +216,16 @@ export function getOperationsAction(fleet, realFleet, realSyncStatus, commandQue
 export function getPlanDetailPayload(fleet, realFleet, totalEarnings, syncState) {
   const source = getCommandOperationalSource(fleet, realFleet, totalEarnings, syncState);
   const rows = source
-    .filter((vehicle, index) => needsPlan(vehicle) || index < 3)
+    .filter((vehicle) => needsPlan(vehicle))
     .slice(0, 6)
     .map((vehicle, index) => buildPlanRow(vehicle, index));
-
-  const uplift = rows.reduce((sum, row) => {
-    const match = String(row.value).match(/\$(\d+)/);
-    return sum + (match ? Number(match[1]) : 0);
-  }, 0);
 
   return {
     title: 'Tonight',
     amount: String(rows.length),
-    subtitle: `vehicles staged · ${formatUplift(uplift)} uplift`,
+    subtitle: rows.length
+      ? 'Cars that need a look. No guessed dollar bonus.'
+      : 'Nothing needs a plan.',
     rows,
   };
 }
@@ -251,11 +245,7 @@ export function getAlertsLedgerRows(fleet, realFleet, totalEarnings, syncState, 
     .slice(0, limit)
     .map((vehicle, index) => buildAlertRow(vehicle, index));
 
-  if (rows.length > 0) return rows;
-
-  return [
-    { cab: 'MCO', event: 'Surge +18% after 4 PM', value: 'Stage', tone: 'positive' },
-  ];
+  return rows;
 }
 
 export function routeToOperationsTab(route) {
