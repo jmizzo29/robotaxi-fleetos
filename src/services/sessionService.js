@@ -1,9 +1,35 @@
+import { SESSION_CHECK_TIMEOUT_MS } from '../auth/authTimeouts';
 import { fetchApiJson } from './apiClient';
 import { clearTeslaConnectionLocalState } from './betaCompliance';
 import { logTeslaDisconnect, mapTeslaDisconnectError } from './teslaDisconnectUtils';
 
-export async function getFleetOsSession() {
-  return fetchApiJson('/auth/session');
+function sessionTimeoutError() {
+  const error = new Error('Session check timed out');
+  error.code = 'SESSION_TIMEOUT';
+  return error;
+}
+
+export async function getFleetOsSession(options = {}) {
+  const timeoutMs = options.timeoutMs ?? SESSION_CHECK_TIMEOUT_MS;
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer;
+
+  const timeoutPromise = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller?.abort();
+      reject(sessionTimeoutError());
+    }, timeoutMs);
+  });
+
+  const request = fetchApiJson('/auth/session', controller ? { signal: controller.signal } : {});
+  // If the timeout wins the race, swallow the later abort so it is not unhandled.
+  request.catch(() => {});
+
+  try {
+    return await Promise.race([request, timeoutPromise]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Fail closed: uncertain session errors must not open Command with a fake fleet. */

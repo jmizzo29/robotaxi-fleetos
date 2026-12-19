@@ -50,6 +50,7 @@ import weatherZones from './data/weatherZones';
 import useAiFleetAnalysis from './hooks/useAiFleetAnalysis';
 import useHashRoute from './hooks/useHashRoute';
 import { useFleetSimulation } from './hooks/useFleetSimulation';
+import { AUTH_INIT_TIMEOUT_MS, SESSION_CHECK_TIMEOUT_MS } from './auth/authTimeouts';
 import { useFleetAuthStatus } from './auth/FleetAuthContext';
 import { canUseTeslaTelemetry } from './services/betaCompliance';
 import { getFleetOsSession, sessionCheckFromError, sessionCheckFromPayload } from './services/sessionService';
@@ -288,34 +289,35 @@ function FleetApp() {
   // who type #/overview etc. are redirected to the landing page.
   const { isAuthReady, isSignedIn } = useFleetAuthStatus();
   const [sessionCheck, setSessionCheck] = useState('checking'); // 'checking' | 'authed' | 'guest'
-  const [startupTeslaRestore, setStartupTeslaRestore] = useState({ route: null, status: 'idle' });
+  const [authWaitExpired, setAuthWaitExpired] = useState(false);
   // Clerk-signed-in users are authenticated without a server round trip.
   const sessionAllowed = isSignedIn || sessionCheck === 'authed';
+  const authResolved = isAuthReady || authWaitExpired;
+
+  useEffect(() => {
+    if (isAuthReady) return undefined;
+
+    const timer = window.setTimeout(() => setAuthWaitExpired(true), AUTH_INIT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [isAuthReady]);
 
   useEffect(() => {
     if (!shouldRestoreTeslaLaunchRoute) return undefined;
-    if (!isAuthReady) return undefined;
+    if (!authResolved) return undefined;
 
     let cancelled = false;
 
     async function restoreTeslaSession() {
-      await Promise.resolve();
-      if (cancelled) return;
-      setStartupTeslaRestore({ route, status: 'checking' });
-
       try {
         const session = await getFleetOsSession();
         if (cancelled) return;
         if (session?.authenticated && session?.teslaConnected) {
           setSessionCheck('authed');
           navigate('overview');
-          return;
         }
       } catch {
-        // If the session endpoint is unavailable, leave the connect route usable.
+        // If the session endpoint is unavailable or stalls, leave the connect route usable.
       }
-
-      if (!cancelled) setStartupTeslaRestore({ route, status: 'done' });
     }
 
     restoreTeslaSession();
@@ -326,15 +328,20 @@ function FleetApp() {
     // navigate sets window.location.hash; it is intentionally omitted to avoid
     // repeating the startup session probe on every render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shouldRestoreTeslaLaunchRoute, isAuthReady, route]);
+  }, [shouldRestoreTeslaLaunchRoute, authResolved, route]);
 
   useEffect(() => {
-    if (!isProtectedRoute || !isAuthReady || isSignedIn) return undefined;
+    if (!isProtectedRoute || !authResolved || isSignedIn) return undefined;
     let cancelled = false;
     // Reset a stale 'guest' verdict to 'checking' so a user who just completed
     // Tesla OAuth is not bounced to landing before the fresh check resolves.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSessionCheck((current) => (current === 'authed' ? current : 'checking'));
+    const timer = window.setTimeout(() => {
+      if (!cancelled) {
+        setSessionCheck((current) => (current === 'checking' ? 'guest' : current));
+      }
+    }, SESSION_CHECK_TIMEOUT_MS);
     getFleetOsSession()
       .then((session) => {
         if (!cancelled) setSessionCheck(sessionCheckFromPayload(session));
@@ -345,8 +352,9 @@ function FleetApp() {
       });
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [isProtectedRoute, isAuthReady, isSignedIn, route]);
+  }, [isProtectedRoute, authResolved, isSignedIn, route]);
 
   useEffect(() => {
     if (isProtectedRoute && !isSignedIn && sessionCheck === 'guest') {
@@ -759,36 +767,9 @@ function FleetApp() {
   };
 
   // === PUBLIC ROUTES (Landing, Login, Signup) ===
-  if (isPublicLandingOnly && !isAuthReady) {
-    return (
-      <div
-        className="flex min-h-screen items-center justify-center"
-        style={{ backgroundColor: colors.canvas, backgroundImage: colors.canvasWash }}
-      >
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin" style={{ color: '#C6C8CE' }} />
-          <p className="text-sm" style={{ color: '#C6C8CE' }}>Loading…</p>
-        </div>
-      </div>
-    );
-  }
-
-  const isRestoringTeslaSession = (
-    shouldRestoreTeslaLaunchRoute &&
-    (!isAuthReady || startupTeslaRestore.route !== route || startupTeslaRestore.status === 'checking')
-  );
+  // Public screens render immediately. Session restore still runs in the
+  // background and can send a connected owner to Command once it resolves.
   const hideFloatingDeleteAccount = isMockPreview || route === 'fleet';
-
-  if (isRestoringTeslaSession) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#08090B] text-white">
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="h-6 w-6 animate-spin text-white/60" />
-          <p className="text-sm text-white/60">Checking your Tesla connection...</p>
-        </div>
-      </div>
-    );
-  }
 
   if (isPublicRoute) {
     return <Landing onNavigate={navigate} />;
@@ -870,7 +851,11 @@ function FleetApp() {
   // === AUTH ROUTE GUARD ===
   // All routes below are protected. Block rendering until the session check
   // passes; guests are redirected to #/landing by the guard effect above.
+  // authResolved includes the Clerk/session timeout so this spinner cannot last forever.
   if (!sessionAllowed) {
+    if (sessionCheck === 'guest') {
+      return <Landing onNavigate={navigate} />;
+    }
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#08090B] text-white">
         <div className="flex flex-col items-center gap-3">

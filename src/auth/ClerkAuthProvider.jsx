@@ -1,16 +1,24 @@
 import { ClerkProvider, useAuth, useUser, AuthenticateWithRedirectCallback } from '@clerk/react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import useHashRoute from '../hooks/useHashRoute';
 import { setAuthTokenProvider } from '../services/authTokenStore';
+import { AUTH_INIT_TIMEOUT_MS } from './authTimeouts';
 import { clerkPublishableKey, isClerkConfigured } from './clerkConfig';
 import { FleetAuthContext } from './FleetAuthContext';
+import { isClerkBypassRoute } from './publicRoutes';
 import { SsoCallbackPage } from '../App';
-
-const PUBLIC_AUTH_ROUTES = new Set(['landing', 'landing-entry', 'login', 'signup', 'onboarding']);
 
 function ClerkSessionBridge({ children }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
   const { user } = useUser();
+  const [loadTimedOut, setLoadTimedOut] = useState(false);
+
+  useEffect(() => {
+    if (isLoaded) return undefined;
+
+    const timer = window.setTimeout(() => setLoadTimedOut(true), AUTH_INIT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [isLoaded]);
 
   useEffect(() => {
     if (!isSignedIn) {
@@ -22,12 +30,13 @@ function ClerkSessionBridge({ children }) {
     return () => setAuthTokenProvider(null);
   }, [getToken, isSignedIn]);
 
+  const clerkReady = Boolean(isLoaded);
   return (
     <FleetAuthContext.Provider value={{
-      isAuthReady: Boolean(isLoaded),
-      isSignedIn: Boolean(isSignedIn),
+      isAuthReady: clerkReady || loadTimedOut,
+      isSignedIn: clerkReady && Boolean(isSignedIn),
       authMode: 'clerk',
-      user,
+      user: clerkReady ? user : null,
     }}
     >
       {children}
@@ -39,14 +48,15 @@ export default function ClerkAuthProvider({ children }) {
   const [route] = useHashRoute();
   const isSsoCallback = typeof window !== 'undefined' && window.location.pathname === '/sso-callback';
 
-  // First-connect Tesla-first routes bypass Clerk UI. Add-vehicle stays inside
-  // ClerkProvider so a signed-in owner cannot mint a guest OAuth session.
-  const isPublicAuthRoute = PUBLIC_AUTH_ROUTES.has(route);
+  // Public marketing, legal, and Tesla-first routes bypass Clerk UI. Add-vehicle
+  // stays inside ClerkProvider so a signed-in owner cannot mint a guest OAuth session.
+  const isPublicAuthRoute = isClerkBypassRoute(route);
 
   if (isPublicAuthRoute) {
     // Render custom dark auth pages completely outside ClerkProvider.
     // This guarantees the "Continue with Tesla Account" / "Connect Tesla Account" buttons
     // do a direct backend redirect to Tesla OAuth with no Clerk UI interference.
+    // It also keeps iOS Safari ITP from stalling these pages on Clerk's cross-domain load.
     return (
       <FleetAuthContext.Provider value={{ isAuthReady: true, isSignedIn: false, authMode: 'native', user: null }}>
         {children}
