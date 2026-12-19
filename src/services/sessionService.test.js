@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { sessionCheckFromError, sessionCheckFromPayload } from './sessionService';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getFleetOsSession, sessionCheckFromError, sessionCheckFromPayload } from './sessionService';
 
 describe('sessionCheckFromError', () => {
   it('fails closed to guest on non-401 server errors', () => {
@@ -25,3 +25,21 @@ describe('sessionCheckFromPayload', () => {
     expect(sessionCheckFromPayload(null)).toBe('guest');
   });
 });
+
+describe('getFleetOsSession timeout', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('rejects when /api/auth/session never responds', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
+
+    const pending = getFleetOsSession({ timeoutMs: 25 });
+    const assertion = expect(pending).rejects.toMatchObject({ code: 'SESSION_TIMEOUT' });
+    await vi.advanceTimersByTimeAsync(25);
+    await assertion;
+  });
+});
+
