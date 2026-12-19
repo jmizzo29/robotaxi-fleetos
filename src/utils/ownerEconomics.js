@@ -1,7 +1,7 @@
 /** Owner cost assumptions and daily net. Gross is live only when Tesla revenue is trusted. */
 
 export const DEFAULT_OWNER_COSTS = {
-  autonomySubscription: 99,
+  autonomySubscription: 299,
   electricityRate: 0.14,
   kwhPerDay: 40,
   cleaningFee: 25,

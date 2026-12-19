@@ -6,6 +6,7 @@ import { monument } from '../monument/monumentTokens';
 
 const NAV_ITEMS = [
   { route: 'how-it-works', label: 'How it works' },
+  { route: 'preview', label: 'Preview' },
   { route: 'login', label: 'Sign in' },
   { route: 'about', label: 'About' },
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const validRoutes = new Set(['landing', 'landing-entry', 'login', 'signup', 'signup-email', 'agent', 'about', 'how-it-works', 'onboarding', 'add-vehicle', 'overview', 'map', 'fleet', 'vehicle', 'assets', 'finance', 'health', 'charging', 'dispatch', 'readiness', 'ai', 'alerts', 'memory', 'reports', 'integrations', 'tesla', 'network', 'account', 'settings', 'admin', 'privacy', 'terms']);
+const validRoutes = new Set(['landing', 'landing-entry', 'login', 'signup', 'signup-email', 'agent', 'about', 'how-it-works', 'onboarding', 'add-vehicle', 'overview', 'map', 'fleet', 'vehicle', 'assets', 'finance', 'health', 'charging', 'dispatch', 'readiness', 'ai', 'alerts', 'memory', 'reports', 'integrations', 'tesla', 'network', 'account', 'settings', 'admin', 'privacy', 'terms', 'preview', 'rescue']);
 
 function normalizeHomeHash() {
   if (typeof window === 'undefined') return;
@@ -21,7 +21,8 @@ function readRoute() {
   normalizeHomeHash();
   const rawHash = window.location.hash.replace('#/', '').replace('#', '');
   if (!rawHash) return 'landing';
-  return validRoutes.has(rawHash) ? rawHash : 'landing';
+  const routeName = rawHash.split('?')[0];
+  return validRoutes.has(routeName) ? routeName : 'landing';
 }
 
 /** @deprecated Landing no longer auto-skips to Command; kept for tests. */
@@ -48,7 +49,10 @@ export default function useHashRoute() {
   }, []);
 
   const navigate = (nextRoute) => {
-    window.location.hash = `/${validRoutes.has(nextRoute) ? nextRoute : 'landing'}`;
+    const raw = String(nextRoute || '');
+    const [routeName, query] = raw.split('?');
+    const safe = validRoutes.has(routeName) ? routeName : 'landing';
+    window.location.hash = query ? `/${safe}?${query}` : `/${safe}`;
   };
 
   return [route, navigate];

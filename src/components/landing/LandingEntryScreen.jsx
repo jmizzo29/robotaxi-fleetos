@@ -41,6 +41,14 @@ export default function LandingEntryScreen({
               'Connect Tesla'
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('preview')}
+            className="mt-3 w-full rounded-full border border-white/25 py-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/85 transition hover:border-white/50 hover:text-white"
+            data-testid="pre-delivery-cta"
+          >
+            Preview before delivery
+          </button>
           {oauthError ? (
             <p className="mt-3 text-sm text-[#C45C4A]" role="alert">
               {oauthError}

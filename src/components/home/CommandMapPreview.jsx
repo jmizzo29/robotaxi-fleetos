@@ -198,18 +198,25 @@ export default function CommandMapPreview({
   bare = false,
   flush = false,
   mock = isMockPreviewEnabled(),
+  preview = false,
   teslaConnected = false,
   showChromeFooter = true,
+  hubs = [],
+  spots = [],
+  fallbackView = null,
 }) {
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
-  const showDemoOverlays = shouldShowMapDemoOverlays(mock);
+  const showDemoOverlays = shouldShowMapDemoOverlays(mock) && !preview;
   const source = useMemo(
-    () => getMapTruthSource(fleet, realFleet, { mock }),
-    [fleet, realFleet, mock],
+    () => getMapTruthSource(fleet, realFleet, { mock, preview }),
+    [fleet, realFleet, mock, preview],
   );
   const vehicles = useMemo(() => getMapLocatedVehicles(source), [source]);
-  const fittedView = useMemo(() => getMapViewState(vehicles, { mock }), [vehicles, mock]);
-  const fitKey = `${mock}:${vehicles.map((vehicle) => `${vehicle.id}:${vehicle.latitude}:${vehicle.longitude}`).join('|')}`;
+  const fittedView = useMemo(
+    () => getMapViewState(vehicles, { mock, preview, fallback: fallbackView }),
+    [vehicles, mock, preview, fallbackView],
+  );
+  const fitKey = `${mock}:${preview}:${vehicles.map((vehicle) => `${vehicle.id}:${vehicle.latitude}:${vehicle.longitude}`).join('|')}:${(hubs || []).map((hub) => hub.id).join('|')}`;
 
   const featuredZones = useMemo(
     () => (showDemoOverlays ? [...demandZones].sort((a, b) => b.demand - a.demand).slice(0, 3) : []),
@@ -223,8 +230,9 @@ export default function CommandMapPreview({
     teslaConnected: teslaConnected || realFleet.length > 0,
     sourceCount: source.length,
     locatedCount: vehicles.length,
+    preview,
   });
-  const showEmpty = Boolean(emptyCopy) && vehicles.length === 0 && !showDemoOverlays;
+  const showEmpty = Boolean(emptyCopy) && vehicles.length === 0 && !showDemoOverlays && !(hubs.length || spots.length);
 
   const mapFrame = (
     <div className={flush ? 'flex h-full min-h-0 w-full flex-col' : bare ? 'w-full px-5' : `${radius.cardLg} bg-[#121316] p-px`}>
@@ -234,13 +242,13 @@ export default function CommandMapPreview({
         data-map-mock={mock ? 'true' : 'false'}
         data-map-pins={String(vehicles.length)}
       >
-        {showDemoOverlays && (
+        {(showDemoOverlays || preview) && (
           <p
             className="pointer-events-none absolute left-4 top-4 z-20 rounded-full px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em]"
             style={{ backgroundColor: monument.surface, color: monument.projected }}
             data-testid="map-demo-banner"
           >
-            Demo preview
+            {preview ? 'Preview · sample data' : 'Demo preview'}
           </p>
         )}
 
@@ -248,6 +256,23 @@ export default function CommandMapPreview({
           <div className="absolute inset-0" style={{ backgroundColor: monument.canvas }}>
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(94,212,200,0.16),transparent_55%)]" />
             <div className="command-empty-radar opacity-70" aria-hidden="true" />
+            {(hubs.length > 0 || vehicles.length > 0) && (
+              <div className="absolute inset-x-4 top-12 z-10 rounded-xl border px-4 py-3" style={{ borderColor: monument.hairline, backgroundColor: 'rgba(8,9,11,0.88)' }}>
+                <p className={monumentType.revealHint} style={{ color: monument.inkMuted }}>
+                  Map tiles need a Mapbox token. Pins below are still listed.
+                </p>
+                <ul className="mt-2">
+                  {hubs.map((hub) => (
+                    <li key={hub.id} className={monumentType.monoSm} style={{ color: monument.ink }}>{hub.name}</li>
+                  ))}
+                  {vehicles.map((vehicle, index) => (
+                    <li key={vehicle.id || index} className={monumentType.monoSm} style={{ color: monument.inkMuted }}>
+                      {getMapVehicleLabel(vehicle, index, { mock, preview })}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         ) : (
           <Map
@@ -273,16 +298,46 @@ export default function CommandMapPreview({
                 <DemandZoneLabel zone={zone} />
               </Marker>
             ))}
+            {(hubs || []).map((hub) => (
+              <Marker
+                key={hub.id}
+                longitude={Number(hub.longitude)}
+                latitude={Number(hub.latitude)}
+                anchor="bottom"
+              >
+                <div className="flex flex-col items-center" title={`${hub.name} · reference pin`}>
+                  <div className="h-3.5 w-3.5 rotate-45 border-2 border-white bg-[#5ED4C8] shadow-md" />
+                  <span className="mt-1 max-w-[9rem] truncate rounded-md bg-slate-950/88 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
+                    {hub.name}
+                  </span>
+                </div>
+              </Marker>
+            ))}
+            {(spots || []).map((spot) => (
+              <Marker
+                key={spot.id}
+                longitude={Number(spot.longitude)}
+                latitude={Number(spot.latitude)}
+                anchor="bottom"
+              >
+                <div className="flex flex-col items-center" title={`${spot.name} · your spot`}>
+                  <div className="h-3.5 w-3.5 rounded-sm border-2 border-white bg-[#E0B45C] shadow-md" />
+                  <span className="mt-1 max-w-[9rem] truncate rounded-md bg-slate-950/88 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
+                    {spot.name}
+                  </span>
+                </div>
+              </Marker>
+            ))}
             {vehicles.map((vehicle, index) => (
               <Marker
-                key={vehicle.id || getMapVehicleLabel(vehicle, index, { mock })}
+                key={vehicle.id || getMapVehicleLabel(vehicle, index, { mock, preview })}
                 longitude={Number(vehicle.longitude)}
                 latitude={Number(vehicle.latitude)}
                 anchor="bottom"
               >
                 <LiveVehicleMarker
                   vehicle={vehicle}
-                  label={getMapVehicleLabel(vehicle, index, { mock })}
+                  label={getMapVehicleLabel(vehicle, index, { mock, preview })}
                 />
               </Marker>
             ))}

@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import useNetworkEvents from '../../hooks/useNetworkEvents';
+import useOwnerOps from '../../hooks/useOwnerOps';
+import CityAlertStrip from './CityAlertStrip';
 import AccountSheet from './AccountSheet';
 import ExploreMarketSheet from './ExploreMarketSheet';
 import MonumentActionFooter from './MonumentActionFooter';
@@ -108,6 +110,7 @@ export default function MonumentNetwork({
 }) {
   const { user } = useFleetAuthStatus();
   const live = useNetworkEvents();
+  const { ops, update } = useOwnerOps();
   const [accountOpen, setAccountOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [growCity, setGrowCity] = useState('Tampa');
@@ -160,6 +163,14 @@ export default function MonumentNetwork({
           <span className="relative">{hero.amount}</span>
         </p>
         <p className={`mt-2 ${monumentType.subline}`} style={{ color: monument.inkMuted }}>{hero.subline}</p>
+      </div>
+
+      <div className="shrink-0 overflow-y-auto px-5 pb-3" style={{ maxHeight: '38%' }}>
+        <CityAlertStrip
+          homeCity={ops.homeCity}
+          onChangeCity={(homeCity) => update({ homeCity })}
+          compact
+        />
       </div>
 
       <NetworkMonumentPanel convoy={convoy} />

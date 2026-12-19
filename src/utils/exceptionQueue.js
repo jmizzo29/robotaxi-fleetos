@@ -1,5 +1,6 @@
 import { vehicleBatteryPercent, vehicleStateLabel } from './vehicleDisplayUtils';
 import { buildFleetEconomics, ownerVehicleKey } from './ownerEconomics';
+import { stuckCarSummary } from './stuckCar';
 
 export const LOW_BATTERY_PERCENT = 40;
 export const EVENING_PEAK_HOUR = 16;
@@ -46,6 +47,9 @@ export function buildExceptionQueue({
   costs,
   opsByVehicle = {},
   now = new Date(),
+  spots = [],
+  mock = false,
+  preview = false,
 } = {}) {
   const economics = buildFleetEconomics({ realFleet, totalEarnings, syncState, costs, trusted });
   const items = [];
@@ -57,6 +61,21 @@ export function buildExceptionQueue({
     const state = vehicleStateLabel(vehicle);
     const battery = vehicleBatteryPercent(vehicle);
     const name = row.name;
+
+    const stuck = stuckCarSummary(vehicle, { spots, mock, preview });
+    if (stuck.stuck) {
+      push(items, {
+        key,
+        kind: 'stuck',
+        kindLabel: 'Stuck car',
+        title: `${name} is idle away from a charger`,
+        detail: `${stuck.reason} ${stuck.source}. Cybercabs have no wheel or pedals, so a person has to go to the car.`,
+        action: 'rescue',
+        actionLabel: 'Rescue',
+        vehicle,
+        source: stuck.source,
+      });
+    }
 
     if (state === 'Asleep' || state === 'Offline') {
       push(items, {
