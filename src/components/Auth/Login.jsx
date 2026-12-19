@@ -51,6 +51,15 @@ export default function Login({ onNavigate }) {
           <div className="mb-8" />
         )}
 
+        <button
+          type="button"
+          onClick={() => onNavigate('preview')}
+          className="mb-6 w-full rounded-2xl border border-white/20 py-4 text-sm font-semibold uppercase tracking-[0.14em] text-white/85"
+          data-testid="login-pre-delivery-cta"
+        >
+          Preview before delivery
+        </button>
+
         <p className="text-center text-sm text-white/50">
           During beta, sign-in uses your Tesla account. Email sign-in is coming soon.
         </p>

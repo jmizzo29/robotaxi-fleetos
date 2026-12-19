@@ -29,6 +29,8 @@ import AboutMonument from './components/landing/AboutMonument';
 import LegalMonument from './components/landing/LegalMonument';
 import Landing from './pages/Landing';
 import LandingEntry from './pages/LandingEntry';
+import PreDeliveryMode from './pages/PreDeliveryMode';
+import RescuePage from './pages/RescuePage';
 import Login from './components/Auth/Login';
 import Signup from './components/Auth/Signup';
 import LegalPage from './panels/LegalPage';
@@ -250,6 +252,8 @@ function FleetApp() {
   const isPublicOnboardingRoute = route === 'onboarding';
   const isAddVehicleRoute = route === 'add-vehicle';
   const isPublicAccountRoute = route === 'account';
+  const isPublicPreviewRoute = route === 'preview';
+  const isPublicRescueRoute = route === 'rescue';
   const shouldRestoreTeslaLaunchRoute = shouldRestoreConnectedSessionToCommand(route);
   const teslaConsentReady = canUseTeslaTelemetry();
   const isMockPreview = typeof window !== 'undefined'
@@ -266,7 +270,9 @@ function FleetApp() {
     isPublicLegalRoute ||
     isPublicOnboardingRoute ||
     isAddVehicleRoute ||
-    isPublicAccountRoute
+    isPublicAccountRoute ||
+    isPublicPreviewRoute ||
+    isPublicRescueRoute
   );
   // Add-vehicle stays signed-in (Clerk or cookie). It is not a guest OAuth side door.
   const isProtectedRoute = shouldAutoSyncReal || isAddVehicleRoute;
@@ -790,6 +796,14 @@ function FleetApp() {
 
   if (isPublicLandingEntryRoute) {
     return <LandingEntry onNavigate={navigate} />;
+  }
+
+  if (isPublicPreviewRoute) {
+    return <PreDeliveryMode onNavigate={navigate} />;
+  }
+
+  if (isPublicRescueRoute) {
+    return <RescuePage />;
   }
 
   if (isPublicLoginRoute) {

@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { monument, monumentType } from './monumentTokens';
 import { cleaningOverdue } from '../../utils/exceptionQueue';
 import { ownerVehicleKey } from '../../utils/ownerEconomics';
+import { stuckCarSummary } from '../../utils/stuckCar';
+import { buildRescueCard, encodeRescueHash, rescueCardToText, rescueShareUrl } from '../../utils/rescueShare';
+import RescueCard from './RescueCard';
 
 function taskFor(vehicle, ops) {
   const cleaning = cleaningOverdue(ops);
@@ -46,9 +49,39 @@ export default function CrewHandoff({
   realFleet = [],
   opsByVehicle = {},
   onChangeVehicle,
+  spots = [],
+  mock = false,
+  preview = false,
+  rescueFocusKey = null,
 }) {
   const tasks = crewTasksFor(realFleet, opsByVehicle);
   const [copied, setCopied] = useState(false);
+  const [rescueCopied, setRescueCopied] = useState(false);
+  const stuckCars = useMemo(
+    () => realFleet
+      .map((vehicle) => ({ vehicle, summary: stuckCarSummary(vehicle, { spots, mock, preview }) }))
+      .filter((entry) => entry.summary.stuck),
+    [realFleet, spots, mock, preview],
+  );
+  const [pickedKey, setPickedKey] = useState(rescueFocusKey);
+  useEffect(() => {
+    if (rescueFocusKey) setPickedKey(rescueFocusKey);
+  }, [rescueFocusKey]);
+  const focused = stuckCars.find((entry) => ownerVehicleKey(entry.vehicle) === (pickedKey || rescueFocusKey)) || stuckCars[0] || null;
+  const rescueCard = focused ? buildRescueCard({ vehicle: focused.vehicle, mock, preview }) : null;
+
+  const copyRescue = async () => {
+    if (!rescueCard) return;
+    const url = rescueShareUrl(rescueCard);
+    const text = `${rescueCardToText(rescueCard)}\n\n${url}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setRescueCopied(true);
+      window.setTimeout(() => setRescueCopied(false), 2000);
+    } catch {
+      setRescueCopied(false);
+    }
+  };
 
   const copy = async () => {
     const text = crewHandoffText(tasks);
@@ -72,6 +105,47 @@ export default function CrewHandoff({
       <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
         Share this with a cleaner or a charger. It has no Tesla login.
       </p>
+
+      {stuckCars.length > 0 && (
+        <div className="mt-4 border-t pt-4" style={{ borderColor: monument.hairline }} data-testid="stuck-car-rescue">
+          <p className={monumentType.revealHint} style={{ color: monument.projected }}>Idle away from a charger</p>
+          <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
+            One tap makes a crew card with GPS, battery, and a recovery checklist. No Tesla login is shared.
+          </p>
+          {stuckCars.length > 1 && (
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+              {stuckCars.map((entry) => {
+                const key = ownerVehicleKey(entry.vehicle);
+                const name = entry.vehicle.name || entry.vehicle.display_name || 'Car';
+                const active = focused && ownerVehicleKey(focused.vehicle) === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setPickedKey(key)}
+                    className={monumentType.actionLink}
+                    style={{ color: active ? monument.action : monument.inkMuted }}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {rescueCard && (
+            <div className="mt-3">
+              <RescueCard card={rescueCard} onCopy={copyRescue} copied={rescueCopied} />
+              <a
+                href={encodeRescueHash(rescueCard)}
+                className={`mt-3 inline-block ${monumentType.actionLink}`}
+                style={{ color: monument.inkMuted }}
+              >
+                Open shareable card
+              </a>
+            </div>
+          )}
+        </div>
+      )}
 
       {tasks.length === 0 ? (
         <p className="mt-4 text-[15px]" style={{ color: monument.inkMuted }}>

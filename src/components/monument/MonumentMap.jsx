@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
+import useOwnerOps from '../../hooks/useOwnerOps';
+import { cityById, hubsForCity } from '../../data/robotaxiMarkets';
+import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
 import AccountSheet from './AccountSheet';
+import HubReachPanel from './HubReachPanel';
 import CommandMapPreview from '../home/CommandMapPreview';
 import MapDetailSheet from './MapDetailSheet';
 import MonumentActionFooter from './MonumentActionFooter';
@@ -21,9 +25,12 @@ export default function MonumentMap({
   onDisconnect = null,
   embedded = false,
   mock = isMockPreviewEnabled(),
+  preview = false,
 }) {
   const { user } = useFleetAuthStatus();
+  const { ops, update } = useOwnerOps();
   const [mapOpen, setMapOpen] = useState(false);
+  const [hubsOpen, setHubsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -33,6 +40,18 @@ export default function MonumentMap({
     [realFleet, realSyncStatus],
   );
   const totalEarnings = realFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
+  const hubs = useMemo(
+    () => hubsForCity(ops.homeCity, { allCities: ops.homeCity === 'all' }),
+    [ops.homeCity],
+  );
+  const locatedVehicles = useMemo(
+    () => getMapLocatedVehicles(getMapTruthSource(fleet, realFleet, { mock, preview })),
+    [fleet, realFleet, mock, preview],
+  );
+  const fallbackView = useMemo(() => {
+    const city = cityById(ops.homeCity === 'all' ? 'austin' : ops.homeCity);
+    return { latitude: city.latitude, longitude: city.longitude, zoom: 10 };
+  }, [ops.homeCity]);
 
   const hero = useMemo(
     () => getMapMonumentHero(fleet, realFleet, totalEarnings, syncState, { mock }),
@@ -100,6 +119,10 @@ export default function MonumentMap({
           syncState={syncState}
           teslaConnected={teslaConnected}
           mock={mock}
+          preview={preview}
+          hubs={hubs}
+          spots={ops.spots}
+          fallbackView={fallbackView}
           mapHeightClass="h-full"
           bare
           flush
@@ -108,6 +131,44 @@ export default function MonumentMap({
       </div>
 
       <div className="relative z-10 shrink-0" style={{ backgroundColor: monument.canvas }}>
+        <div className="flex items-center justify-between gap-3 px-5 pb-1">
+          <button
+            type="button"
+            onClick={() => setHubsOpen((open) => !open)}
+            className={monumentType.actionLink}
+            style={{ color: monument.action }}
+          >
+            {hubsOpen ? 'Hide hubs' : 'Hubs and spots'}
+          </button>
+          <label className="flex items-center gap-2">
+            <span className={monumentType.revealHint} style={{ color: monument.inkMuted }}>City</span>
+            <select
+              value={ops.homeCity}
+              onChange={(event) => update({ homeCity: event.target.value })}
+              className={`bg-transparent ${monumentType.monoSm}`}
+              style={{ color: monument.ink }}
+              aria-label="Map home city"
+            >
+              <option value="all">All cities</option>
+              <option value="austin">Austin</option>
+              <option value="miami">Miami</option>
+              <option value="orlando">Orlando</option>
+              <option value="phoenix">Phoenix</option>
+            </select>
+          </label>
+        </div>
+        {hubsOpen && (
+          <div className="max-h-56 overflow-y-auto px-5 pb-3">
+            <HubReachPanel
+              vehicles={locatedVehicles}
+              homeCity={ops.homeCity}
+              spots={ops.spots}
+              preview={preview}
+              onAddSpot={(spot) => update({ spots: [...ops.spots, spot] })}
+              onRemoveSpot={(id) => update({ spots: ops.spots.filter((spot) => spot.id !== id) })}
+            />
+          </div>
+        )}
         <MonumentActionFooter
           line={footerLine}
           doItLabel="Open map"
@@ -132,6 +193,10 @@ export default function MonumentMap({
         syncState={syncState}
         teslaConnected={teslaConnected}
         mock={mock}
+        preview={preview}
+        hubs={hubs}
+        spots={ops.spots}
+        fallbackView={fallbackView}
       />
 
       <AccountSheet
