@@ -111,7 +111,7 @@ export default function AccountSheet({
         open={confirmDisconnect}
         payload={{
           title: 'Disconnect Tesla?',
-          body: 'ROBOAGENT will stop syncing your fleet. Reconnect anytime from the home screen. For a full revoke, also remove ROBOAGENT from Tesla third-party access in your Tesla app.',
+          body: 'OwnerFleet will stop syncing your fleet. Reconnect anytime from the home screen. For a full revoke, also remove OwnerFleet from Tesla third-party access in your Tesla app.',
           primaryLabel: 'Disconnect',
         }}
         confirming={disconnecting}

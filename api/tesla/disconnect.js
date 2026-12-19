@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   }
 
   if (!hasPostgres()) {
-    console.error('[ROBOAGENT][TeslaDisconnect] database_unavailable');
+    console.error('[OwnerFleet][TeslaDisconnect] database_unavailable');
     res.status(503).json({
       error: 'DATABASE_REQUIRED',
       message: 'Postgres is required for Tesla connections.',
@@ -56,7 +56,7 @@ export default async function handler(req, res) {
       message: result.message,
     });
   } catch (error) {
-    console.error('[ROBOAGENT][TeslaDisconnect] failed', {
+    console.error('[OwnerFleet][TeslaDisconnect] failed', {
       status: error.status,
       code: error.code,
       message: error.message,

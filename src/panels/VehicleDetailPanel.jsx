@@ -286,7 +286,7 @@ export default function VehicleDetailPanel({
                 {vehicle.vin && <span className="truncate">{maskVin(vehicle.vin)}</span>}
               </div>
               <h2 className="mt-3 truncate text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{name}</h2>
-              <p className="mt-1 text-sm text-ink-muted">{modelLine || vehicle.assignment || 'ROBOAGENT vehicle record'}</p>
+              <p className="mt-1 text-sm text-ink-muted">{modelLine || vehicle.assignment || 'OwnerFleet vehicle record'}</p>
               <div className="mt-3 flex items-center gap-2 text-sm text-ink">
                 <StatusDot tone={status.tone} pulse={status.tone === 'active'} />
                 <span className="font-medium">{status.label}</span>

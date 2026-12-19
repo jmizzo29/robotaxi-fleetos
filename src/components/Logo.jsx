@@ -1,8 +1,12 @@
+import RoboLogo from './RoboLogo';
 import RoboWordmark from './RoboWordmark';
 
 export default function Logo({ className = '', onClick }) {
   const mark = (
-    <RoboWordmark className="text-[1.05rem] tracking-[0.22em]" colorClass="text-white" />
+    <span className="inline-flex items-center gap-2">
+      <RoboLogo className="h-8 w-8" title="" />
+      <RoboWordmark className="text-[1.05rem] tracking-[0.08em]" colorClass="text-white" />
+    </span>
   );
 
   if (!onClick) {
@@ -14,7 +18,7 @@ export default function Logo({ className = '', onClick }) {
       type="button"
       onClick={onClick}
       className={`inline-flex items-center bg-transparent p-0 ${className}`}
-      aria-label="ROBOAGENT"
+      aria-label="OwnerFleet"
     >
       {mark}
     </button>

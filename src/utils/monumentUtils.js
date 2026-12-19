@@ -419,13 +419,13 @@ export function isTeslaConnected(realFleet = [], realSyncStatus = null) {
 
 export const TESLA_DISCONNECT_CONFIRM = {
   title: 'Disconnect Tesla?',
-  body: 'ROBOAGENT will stop syncing your fleet. Reconnect anytime from the home screen. For a full revoke, also remove ROBOAGENT from Tesla third-party access in your Tesla app.',
+  body: 'OwnerFleet will stop syncing your fleet. Reconnect anytime from the home screen. For a full revoke, also remove OwnerFleet from Tesla third-party access in your Tesla app.',
   primaryLabel: 'Disconnect',
 };
 
 /** Sheet E — account summary. */
 export function getAccountSheetPayload({
-  userName = 'ROBOAGENT Owner',
+  userName = 'OwnerFleet Owner',
   fleet = [],
   realFleet = [],
   realSyncStatus = null,

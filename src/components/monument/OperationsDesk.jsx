@@ -170,7 +170,7 @@ export default function OperationsDesk({
           </ul>
         </section>
 
-        <section aria-label="What RoboAgent did">
+        <section aria-label="What OwnerFleet did">
           <p className={monumentType.label} style={{ color: monument.ink }}>Activity</p>
           <ul className="mt-3 max-h-72 overflow-y-auto" data-testid="agent-activity">
             {(ops.activity.length ? ops.activity : review.logs).map((entry) => (

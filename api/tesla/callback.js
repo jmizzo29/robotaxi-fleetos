@@ -20,12 +20,12 @@ export default async function handler(req, res) {
   if (!code || !state) {
     res.status(400).send(`
       <html>
-        <head><title>ROBOAGENT</title></head>
+        <head><title>OwnerFleet</title></head>
         <body style="font-family: system-ui; background: #0b1120; color: white; padding: 32px; line-height: 1.5;">
           <h1>Tesla connection was not started correctly</h1>
-          <p>This callback URL must be opened by Tesla after you click Connect Tesla inside ROBOAGENT.</p>
-          <p>Go back to ROBOAGENT onboarding and click Connect Tesla again.</p>
-          <p><a style="color: #7dd3fc;" href="/#/overview">Return to ROBOAGENT</a></p>
+          <p>This callback URL must be opened by Tesla after you click Connect Tesla inside OwnerFleet.</p>
+          <p>Go back to OwnerFleet onboarding and click Connect Tesla again.</p>
+          <p><a style="color: #7dd3fc;" href="/#/overview">Return to OwnerFleet</a></p>
         </body>
       </html>
     `);
@@ -44,12 +44,12 @@ export default async function handler(req, res) {
   if (!oauthState) {
     res.status(400).send(`
       <html>
-        <head><title>ROBOAGENT</title></head>
+        <head><title>OwnerFleet</title></head>
         <body style="font-family: system-ui; background: #0b1120; color: white; padding: 32px; line-height: 1.5;">
           <h1>Tesla connection expired</h1>
           <p>The Tesla authorization state was invalid or expired. This can happen if the callback URL was opened directly, the browser session changed, or the redirect URI pointed at an old localhost callback.</p>
-          <p>Please return to ROBOAGENT and start Connect Tesla again.</p>
-          <p><a style="color: #7dd3fc;" href="/#/overview">Return to ROBOAGENT</a></p>
+          <p>Please return to OwnerFleet and start Connect Tesla again.</p>
+          <p><a style="color: #7dd3fc;" href="/#/overview">Return to OwnerFleet</a></p>
         </body>
       </html>
     `);
@@ -59,7 +59,7 @@ export default async function handler(req, res) {
   const sessionRows = await query('select user_id from fleetos_sessions where id = $1 and expires_at > now()', [oauthState.session_id]);
   const session = sessionRows.rows[0];
   if (!session) {
-    res.status(400).send('ROBOAGENT session expired before Tesla authorization completed.');
+    res.status(400).send('OwnerFleet session expired before Tesla authorization completed.');
     return;
   }
 

@@ -6,7 +6,7 @@ export const DEFAULT_AUTOMATIONS = [
   {
     id: 'off-peak-charge',
     title: 'Charge before the rush',
-    plain: 'If the battery is under your line before 4:00 PM, RoboAgent recommends charging while the car is still free.',
+    plain: 'If the battery is under your line before 4:00 PM, OwnerFleet recommends charging while the car is still free.',
     enabled: true,
     mode: 'preview',
     batteryBelow: 50,
@@ -14,7 +14,7 @@ export const DEFAULT_AUTOMATIONS = [
   {
     id: 'cleaner-after-trips',
     title: 'Tell the cleaner after a set number of trips',
-    plain: 'After this many trips since the last clean, RoboAgent asks you to hand the car to your cleaner.',
+    plain: 'After this many trips since the last clean, OwnerFleet asks you to hand the car to your cleaner.',
     enabled: true,
     mode: 'preview',
     trips: 8,
@@ -22,7 +22,7 @@ export const DEFAULT_AUTOMATIONS = [
   {
     id: 'margin-drop',
     title: 'Warn me if the day’s margin drops',
-    plain: 'If net for the day is under your line, RoboAgent flags it. Costs are your assumptions. Gross is live only when Tesla has reported revenue.',
+    plain: 'If net for the day is under your line, OwnerFleet flags it. Costs are your assumptions. Gross is live only when Tesla has reported revenue.',
     enabled: true,
     mode: 'preview',
     dailyNetFloor: 0,
@@ -30,7 +30,7 @@ export const DEFAULT_AUTOMATIONS = [
   {
     id: 'weather-pause',
     title: 'Pause for weather or the service area',
-    plain: 'RoboAgent can recommend leaving the car parked. It does not move the car, and it does not invent a storm.',
+    plain: 'OwnerFleet can recommend leaving the car parked. It does not move the car, and it does not invent a storm.',
     enabled: false,
     mode: 'preview',
   },
@@ -85,7 +85,7 @@ export function evaluateAutomations({
         ruleId: rule.id,
         outcome: 'checked',
         mode: rule.mode,
-        text: `${rule.title} is off, so RoboAgent skipped it.`,
+        text: `${rule.title} is off, so OwnerFleet skipped it.`,
       });
       continue;
     }
@@ -100,21 +100,21 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked charge-before-rush. No Tesla is connected, so there is nothing to charge. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked charge-before-rush. No Tesla is connected, so there is nothing to charge. ${modeSentence(rule)}`,
         });
       } else if (hour >= 16) {
         logs.push({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked charge-before-rush. It is already past 4:00 PM, so the before-rush window is closed. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked charge-before-rush. It is already past 4:00 PM, so the before-rush window is closed. ${modeSentence(rule)}`,
         });
       } else if (!low.length) {
         logs.push({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked ${vehicles.length} car${vehicles.length === 1 ? '' : 's'}. None are under ${rule.batteryBelow}% before 4:00 PM. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked ${vehicles.length} car${vehicles.length === 1 ? '' : 's'}. None are under ${rule.batteryBelow}% before 4:00 PM. ${modeSentence(rule)}`,
         });
       } else {
         const names = low.map(vehicleName).join(', ');
@@ -122,7 +122,7 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'recommended',
           mode: rule.mode,
-          text: `RoboAgent recommends charging ${names} before 4:00 PM. Battery is under ${rule.batteryBelow}%. ${modeSentence(rule)}`,
+          text: `OwnerFleet recommends charging ${names} before 4:00 PM. Battery is under ${rule.batteryBelow}%. ${modeSentence(rule)}`,
         });
         recommendations.push({ ruleId: rule.id, action: 'charge', vehicles: low });
       }
@@ -140,14 +140,14 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked cleaning. No car is past your ${rule.trips}-trip or cleaning-date line. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked cleaning. No car is past your ${rule.trips}-trip or cleaning-date line. ${modeSentence(rule)}`,
         });
       } else {
         logs.push({
           ruleId: rule.id,
           outcome: 'recommended',
           mode: rule.mode,
-          text: `RoboAgent recommends a cleaner for ${due.map(vehicleName).join(', ')}. ${modeSentence(rule)}`,
+          text: `OwnerFleet recommends a cleaner for ${due.map(vehicleName).join(', ')}. ${modeSentence(rule)}`,
         });
         recommendations.push({ ruleId: rule.id, action: 'crew', vehicles: due });
       }
@@ -163,28 +163,28 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked today’s margin. No car is on the ledger yet. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked today’s margin. No car is on the ledger yet. ${modeSentence(rule)}`,
         });
       } else if (!liveRows.length) {
         logs.push({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked today’s margin. No live gross yet, so the modeled daily cost was not treated as a drop. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked today’s margin. No live gross yet, so the modeled daily cost was not treated as a drop. ${modeSentence(rule)}`,
         });
       } else if (!soft.length) {
         logs.push({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked live gross against your ${rule.dailyNetFloor} line. Nothing is under it. Costs stay modeled. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked live gross against your ${rule.dailyNetFloor} line. Nothing is under it. Costs stay modeled. ${modeSentence(rule)}`,
         });
       } else {
         logs.push({
           ruleId: rule.id,
           outcome: 'recommended',
           mode: rule.mode,
-          text: `RoboAgent flagged ${soft.map((row) => row.name).join(', ')} under your daily net line. Gross is live Tesla revenue. Costs are your assumptions. ${modeSentence(rule)}`,
+          text: `OwnerFleet flagged ${soft.map((row) => row.name).join(', ')} under your daily net line. Gross is live Tesla revenue. Costs are your assumptions. ${modeSentence(rule)}`,
         });
         recommendations.push({ ruleId: rule.id, action: 'costs', vehicles: soft.map((row) => row.vehicle) });
       }
@@ -197,14 +197,14 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: 'RoboAgent checked weather and service area. No live weather feed is connected, so it did not pause any car and did not invent a storm.',
+          text: 'OwnerFleet checked weather and service area. No live weather feed is connected, so it did not pause any car and did not invent a storm.',
         });
       } else if (weather.pause) {
         logs.push({
           ruleId: rule.id,
           outcome: 'recommended',
           mode: rule.mode,
-          text: `RoboAgent recommends keeping cars parked. ${weather.summary} This does not move the car. ${modeSentence(rule)}`,
+          text: `OwnerFleet recommends keeping cars parked. ${weather.summary} This does not move the car. ${modeSentence(rule)}`,
         });
         recommendations.push({ ruleId: rule.id, action: 'view', vehicles });
       } else {
@@ -212,7 +212,7 @@ export function evaluateAutomations({
           ruleId: rule.id,
           outcome: 'checked',
           mode: rule.mode,
-          text: `RoboAgent checked weather. ${weather.summary} No pause. ${modeSentence(rule)}`,
+          text: `OwnerFleet checked weather. ${weather.summary} No pause. ${modeSentence(rule)}`,
         });
       }
     }

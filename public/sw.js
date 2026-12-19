@@ -14,7 +14,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' };
   }
 
-  const title = data.title || 'ROBOAGENT';
+  const title = data.title || 'OwnerFleet';
   const options = {
     body: data.body || 'Your Tesla needs you.',
     tag: data.tag || `${data.vin || 'fleet'}-${data.trigger || 'alert'}`,

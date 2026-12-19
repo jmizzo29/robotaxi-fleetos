@@ -15,7 +15,7 @@ export default function OwnerOutcomePanel() {
     <aside className="min-h-screen bg-gradient-to-b from-slate-950 to-black p-4 pb-20 text-white md:min-h-0 md:rounded-[2rem] md:p-6 lg:p-8" data-testid="agent-command-center">
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase text-teal-400">ROBOAGENT Command Center</p>
+          <p className="text-sm font-bold uppercase text-teal-400">OwnerFleet Command Center</p>
           <h2 className="mt-1 text-3xl font-bold tracking-tight text-white">The AI agent is the product.</h2>
         </div>
         <span className="shrink-0 rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">

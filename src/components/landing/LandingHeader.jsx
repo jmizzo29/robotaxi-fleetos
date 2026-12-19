@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import RoboLogo from '../RoboLogo';
 import RoboWordmark from '../RoboWordmark';
 import MonumentBetaBadge from '../monument/MonumentBetaBadge';
 import { monument } from '../monument/monumentTokens';
@@ -48,8 +49,9 @@ export default function LandingHeader({
             type="button"
             onClick={() => go(homeRoute)}
             className="relative z-10 flex min-w-0 shrink items-center gap-2 text-left"
-            aria-label="ROBOAGENT home"
+            aria-label="OwnerFleet home"
           >
+            <RoboLogo className="h-7 w-7 shrink-0" title="" />
             <RoboWordmark
               variant="header"
               className="truncate text-[0.78rem] sm:text-[0.88rem]"

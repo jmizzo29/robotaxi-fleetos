@@ -1,4 +1,4 @@
-/** ROBOAGENT design system — Tesla-slick command layer. Single source of truth. */
+/** OwnerFleet design system — Tesla-slick command layer. Single source of truth. */
 
 export const colors = {
   primary: '#5ED4C8',
@@ -47,7 +47,7 @@ export const semantic = {
 };
 
 export const typography = {
-  wordmark: 'text-[0.92rem] font-semibold uppercase tracking-[0.28em]',
+  wordmark: 'text-[0.92rem] font-semibold tracking-[0.08em]',
   wordmarkColor: 'text-[#F7F7F5]',
   screenBadge: 'text-[11px] font-medium uppercase tracking-[0.22em] text-[#C6C8CE]',
   display: 'text-[4.5rem] font-semibold leading-[0.88] tracking-[-0.05em]',

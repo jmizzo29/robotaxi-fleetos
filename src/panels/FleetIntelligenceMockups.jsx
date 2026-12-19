@@ -667,8 +667,8 @@ export default function FleetIntelligenceMockups({ fleet = [] }) {
             </h1>
             <p className="mt-4 text-[14px] leading-snug" style={{ color: monument.inkMuted }}>
               {showMockupBoard
-                ? 'Eight ways ROBOAGENT can turn Tesla/fleet fields into decisions about revenue, risk, deployment, charging, and expansion.'
-                : 'ROBOAGENT ranks each asset by availability, health, energy, and risk so owners know what can earn and what should be held back.'}
+                ? 'Eight ways OwnerFleet can turn Tesla/fleet fields into decisions about revenue, risk, deployment, charging, and expansion.'
+                : 'OwnerFleet ranks each asset by availability, health, energy, and risk so owners know what can earn and what should be held back.'}
             </p>
           </div>
 

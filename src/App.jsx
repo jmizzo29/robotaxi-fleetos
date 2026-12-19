@@ -575,7 +575,7 @@ function FleetApp() {
         <PageHeader
           eyebrow="Owner Economics"
           title="Finance"
-          description="Track revenue, operating cost, loan exposure, equity, and ROI so ROBOAGENT can prove whether the fleet is making money."
+          description="Track revenue, operating cost, loan exposure, equity, and ROI so OwnerFleet can prove whether the fleet is making money."
           action={operationsStatus}
         />
         <FleetFinancePanel
@@ -643,7 +643,7 @@ function FleetApp() {
         <PageHeader
           eyebrow="Fleet Memory"
           title="Events"
-          description="Capture telemetry, alerts, recommendations, and commands as future retrieval memory for ROBOAGENT AI."
+          description="Capture telemetry, alerts, recommendations, and commands as future retrieval memory for OwnerFleet AI."
           action={operationsStatus}
         />
         <MemoryEventsPanel
@@ -692,7 +692,7 @@ function FleetApp() {
         <PageHeader
           eyebrow="Tesla Fleet API"
           title="Capabilities"
-          description="See exactly which Tesla APIs ROBOAGENT uses today, which controls are safe to operate, and which commands should be added next."
+          description="See exactly which Tesla APIs OwnerFleet uses today, which controls are safe to operate, and which commands should be added next."
           action={operationsStatus}
         />
         <TeslaCapabilitiesPanel
@@ -741,7 +741,7 @@ function FleetApp() {
         <PageHeader
           eyebrow="Privacy"
           title="Privacy Notice"
-          description="Draft beta privacy language and data handling summary for ROBOAGENT testers."
+          description="Draft beta privacy language and data handling summary for OwnerFleet testers."
         />
         <LegalPage type="privacy" />
       </>

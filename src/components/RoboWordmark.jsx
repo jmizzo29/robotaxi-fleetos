@@ -5,23 +5,23 @@ export default function RoboWordmark({
 }) {
   if (variant === 'calm') {
     return (
-      <span className={`font-semibold tracking-[0.18em] ${colorClass} ${className}`}>
-        ROBOAGENT
+      <span className={`font-semibold tracking-[0.08em] ${colorClass} ${className}`}>
+        OwnerFleet
       </span>
     );
   }
 
   if (variant === 'header') {
     return (
-      <span className={`whitespace-nowrap font-semibold uppercase tracking-[0.18em] ${colorClass} ${className}`}>
-        ROBOAGENT
+      <span className={`whitespace-nowrap font-semibold tracking-[0.08em] ${colorClass} ${className}`}>
+        OwnerFleet
       </span>
     );
   }
 
   return (
-    <span className={`font-semibold uppercase tracking-[0.28em] ${colorClass} ${className}`}>
-      ROBOAGENT
+    <span className={`font-semibold tracking-[0.12em] ${colorClass} ${className}`}>
+      OwnerFleet
     </span>
   );
 }

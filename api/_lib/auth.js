@@ -563,7 +563,7 @@ export async function refreshTeslaTokenForConnection(connection) {
 export async function getTeslaAccessTokenForRequest(req, res) {
   const result = await getTeslaConnectionForSession(req, res);
   if (!result?.connection) {
-    const error = new Error('Connect Tesla for this ROBOAGENT user before syncing telemetry.');
+    const error = new Error('Connect Tesla for this OwnerFleet user before syncing telemetry.');
     error.status = 401;
     throw error;
   }
@@ -662,7 +662,7 @@ export async function disconnectTesla(req, res) {
     throw error;
   }
 
-  console.info('[ROBOAGENT][TeslaDisconnect] start', {
+  console.info('[OwnerFleet][TeslaDisconnect] start', {
     userId: session.userId,
     authProvider: session.authProvider || 'fleetos',
   });
@@ -682,7 +682,7 @@ export async function disconnectTesla(req, res) {
 
   const hadActiveConnection = rows.length > 0;
 
-  console.info('[ROBOAGENT][TeslaDisconnect] complete', {
+  console.info('[OwnerFleet][TeslaDisconnect] complete', {
     userId: session.userId,
     hadActiveConnection,
     revokedConnectionId: rows[0]?.id || null,

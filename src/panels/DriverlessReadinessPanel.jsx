@@ -169,7 +169,7 @@ export default function DriverlessReadinessPanel({ fleet = [], onQueueCommand })
 
       <AppCard variant="subdued" className="mb-4">
         <p className={typography.bodyMd}>
-          ROBOAGENT scores operational readiness across energy, telemetry, maintenance, risk, compliance, and autonomy dependency. Tesla still controls autonomous dispatch eligibility.
+          OwnerFleet scores operational readiness across energy, telemetry, maintenance, risk, compliance, and autonomy dependency. Tesla still controls autonomous dispatch eligibility.
         </p>
       </AppCard>
 

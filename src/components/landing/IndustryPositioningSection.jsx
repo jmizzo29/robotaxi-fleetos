@@ -5,7 +5,7 @@ export default function IndustryPositioningSection({ onConnect, connectLabel, co
       <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-6 md:px-8">
         <h2 className="text-[1.85rem] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-4xl md:text-5xl">
           Tesla Manages Vehicles.
-          <span className="mt-2 block text-white/75">ROBOAGENT Manages Ownership.</span>
+          <span className="mt-2 block text-white/75">OwnerFleet Manages Ownership.</span>
         </h2>
         <p className="mt-6 text-base leading-relaxed text-white/50 sm:text-lg md:text-xl">
           Operate your fleet. Protect your assets. Grow your business.

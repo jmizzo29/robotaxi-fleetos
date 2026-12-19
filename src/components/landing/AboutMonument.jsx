@@ -17,13 +17,13 @@ export default function AboutMonument({ onNavigate }) {
         <div className="flex flex-1 flex-col justify-center">
           <article className="space-y-4 text-left">
             <h1 className={monumentType.sheetTitle} style={{ color: monument.ink }}>
-              About ROBOAGENT
+              About OwnerFleet
             </h1>
             <p className={monumentType.sheetBody} style={{ color: monument.inkMuted }}>
               In 2026, Tesla announced that eligible Tesla owners and future Cybercab owners would be able to place vehicles on the Robotaxi Network and earn revenue.
             </p>
             <p className={monumentType.sheetBody} style={{ color: monument.inkMuted }}>
-              ROBOAGENT was built for this new era of vehicle ownership.
+              OwnerFleet was built for this new era of vehicle ownership.
             </p>
             <p className={monumentType.sheetBody} style={{ color: monument.inkMuted }}>
               As vehicles become income-producing assets, owners need more than a vehicle app. They need a way to monitor their fleet, track revenue, protect assets, and identify growth opportunities.
@@ -32,10 +32,10 @@ export default function AboutMonument({ onNavigate }) {
               Tesla manages the vehicles.
             </p>
             <p className={monumentType.sheetBody} style={{ color: monument.ink }}>
-              ROBOAGENT helps owners manage the business.
+              OwnerFleet helps owners manage the business.
             </p>
             <p className={monumentType.sheetBody} style={{ color: monument.inkMuted }}>
-              Whether you own one Tesla or a fleet of future Cybercabs, ROBOAGENT gives you a single command center to operate, grow, and profit from your transportation business.
+              Whether you own one Tesla or a fleet of future Cybercabs, OwnerFleet gives you a single command center to operate, grow, and profit from your transportation business.
             </p>
             <p className={`${monumentType.actionLine} font-semibold`} style={{ color: monument.money }}>
               Operate. Grow. Profit.

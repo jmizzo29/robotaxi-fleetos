@@ -12,7 +12,7 @@ export default class ErrorBoundary extends React.Component {
 
   componentDidCatch(error, info) {
     // In real beta we would send this to logging service
-    console.error('ROBOAGENT ErrorBoundary caught:', error, info);
+    console.error('OwnerFleet ErrorBoundary caught:', error, info);
   }
 
   render() {
@@ -21,7 +21,7 @@ export default class ErrorBoundary extends React.Component {
         <div className="min-h-[300px] flex items-center justify-center bg-[#f7f7f5] p-6 text-center">
           <div>
             <p className="text-lg font-black text-[#172231]">Something went wrong.</p>
-            <p className="mt-2 text-sm text-slate-600">The ROBOAGENT team has been notified. Please refresh or try again in a moment.</p>
+            <p className="mt-2 text-sm text-slate-600">The OwnerFleet team has been notified. Please refresh or try again in a moment.</p>
             <button
               onClick={() => window.location.reload()}
               className="mt-4 rounded-2xl bg-[#172231] px-6 py-2 text-sm font-black text-white"

@@ -99,7 +99,7 @@ export default function CommandDesk({
 
   const exportPnl = () => {
     const csv = economicsToCsv(economics);
-    downloadCsv(`roboagent-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    downloadCsv(`ownerfleet-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   };
 
   return (

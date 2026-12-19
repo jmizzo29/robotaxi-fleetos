@@ -304,7 +304,7 @@ export function useFleetSimulation({
     appendFleetMemory({
       type: 'Command',
       title: command,
-      detail: 'Operator command queued from ROBOAGENT workflow.',
+      detail: 'Operator command queued from OwnerFleet workflow.',
       source: priority,
       status: 'queued',
       ragReady: false,

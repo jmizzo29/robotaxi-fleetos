@@ -47,7 +47,7 @@ export default function AddVehiclePanel({ onNavigate }) {
             type="button"
             onClick={() => onNavigate('overview')}
             className="inline-flex items-center bg-transparent p-0"
-            aria-label="ROBOAGENT"
+            aria-label="OwnerFleet"
           >
             <RoboWordmark className="text-[1.05rem] tracking-[0.22em]" colorClass="text-white" />
           </button>

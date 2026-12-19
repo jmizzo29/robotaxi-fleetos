@@ -133,7 +133,7 @@ export default function MonumentOperations({
 
   const accountPayload = useMemo(
     () => getAccountSheetPayload({
-      userName: user?.fullName || user?.firstName || 'ROBOAGENT Owner',
+      userName: user?.fullName || user?.firstName || 'OwnerFleet Owner',
       fleet,
       realFleet,
       realSyncStatus,
@@ -507,7 +507,7 @@ export default function MonumentOperations({
         open={Boolean(wakeTarget)}
         payload={{
           title: `Wake ${wakeTarget?.name || wakeTarget?.display_name || 'this car'}?`,
-          body: 'This asks Tesla to bring the car online. It may use a little power. RoboAgent does not start a trip.',
+          body: 'This asks Tesla to bring the car online. It may use a little power. OwnerFleet does not start a trip.',
           primaryLabel: 'Wake & sync',
         }}
         confirming={confirming}

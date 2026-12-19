@@ -40,7 +40,7 @@ export function buildRescueCard({
 
 export function rescueCardToText(card) {
   const lines = [
-    'RoboAgent stuck-car rescue',
+    'OwnerFleet stuck-car rescue',
     card.loginNote,
     card.source,
     '',

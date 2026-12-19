@@ -5,7 +5,7 @@ const initialAnalysis = {
   provider: 'pending',
   model: 'pending',
   generatedAt: null,
-  summary: 'ROBOAGENT AI is preparing an operating assessment.',
+  summary: 'OwnerFleet AI is preparing an operating assessment.',
   alerts: [],
   recommendations: [],
 };
@@ -36,7 +36,7 @@ export default function useAiFleetAnalysis({ fleet, realSyncStatus, enabled = tr
         setAnalysis((current) => ({
           ...current,
           provider: 'unavailable',
-          summary: error.message || 'ROBOAGENT AI analysis is unavailable.',
+          summary: error.message || 'OwnerFleet AI analysis is unavailable.',
         }));
       } finally {
         setIsAnalyzing(false);

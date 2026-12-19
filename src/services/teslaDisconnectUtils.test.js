@@ -4,7 +4,7 @@ import { mapTeslaDisconnectError } from './teslaDisconnectUtils';
 describe('mapTeslaDisconnectError', () => {
   it('maps login required', () => {
     expect(mapTeslaDisconnectError({ code: 'LOGIN_REQUIRED', status: 401 }))
-      .toMatch(/Sign in to ROBOAGENT/);
+      .toMatch(/Sign in to OwnerFleet/);
   });
 
   it('maps database required', () => {
@@ -19,6 +19,6 @@ describe('mapTeslaDisconnectError', () => {
 
   it('maps network failures', () => {
     expect(mapTeslaDisconnectError({ status: 0, message: 'Failed to fetch' }))
-      .toMatch(/Unable to reach ROBOAGENT services/);
+      .toMatch(/Unable to reach OwnerFleet services/);
   });
 });

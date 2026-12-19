@@ -20,7 +20,7 @@ function classifyCommand(command = '', priority = 'NORMAL') {
   return {
     level: 'Safe Queue',
     tone: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100',
-    detail: 'This queues a non-destructive workflow item and records it in ROBOAGENT memory.',
+    detail: 'This queues a non-destructive workflow item and records it in OwnerFleet memory.',
   };
 }
 

@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  console.log('ROBOAGENT early access lead', {
+  console.log('OwnerFleet early access lead', {
     email: lead.email,
     teslaCount: lead.teslaCount,
     useCase: lead.useCase,

@@ -1,7 +1,7 @@
 import { readJsonResponse } from './apiClient';
 
 const OPERATING_BASE = {
-  label: 'ROBOAGENT Central Florida Base',
+  label: 'OwnerFleet Central Florida Base',
   latitude: 28.084192,
   longitude: -81.725751,
 };
