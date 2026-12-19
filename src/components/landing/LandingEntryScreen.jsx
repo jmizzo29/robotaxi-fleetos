@@ -13,7 +13,7 @@ export default function LandingEntryScreen({
 }) {
   return (
     <div className="relative flex min-h-[100dvh] flex-col overflow-hidden bg-[#08090B] text-[#F7F7F5]">
-      <LandingHeroAmbience />
+      <LandingHeroAmbience scene="depot" />
       <LandingHeader onNavigate={onNavigate} variant="cinematic" showBrand={false} />
 
       <div className="relative z-10 flex min-h-0 flex-1 flex-col px-6 pb-[max(1.75rem,env(safe-area-inset-bottom))] pt-[4.75rem]">
