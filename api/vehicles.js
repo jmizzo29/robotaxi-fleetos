@@ -217,7 +217,7 @@ export default async function handler(req, res) {
     if (vehicles.length > billing.coveredVehicles) {
       res.status(402).json({
         error: 'BILLING_REQUIRED',
-        message: 'This ROBOAGENT beta account includes the first Tesla free. Add a paid vehicle plan before syncing additional Teslas.',
+        message: 'This OwnerFleet beta account includes the first Tesla free. Add a paid vehicle plan before syncing additional Teslas.',
         billing,
       });
       return;

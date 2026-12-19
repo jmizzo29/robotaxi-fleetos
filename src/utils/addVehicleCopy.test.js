@@ -29,6 +29,6 @@ describe('getAddVehicleCopy', () => {
     const copy = getAddVehicleCopy({ teslaConnected: false, billing: { coveredVehicles: 1, vehicleCount: 0 } });
     expect(copy.cta).toBe('Connect Tesla');
     expect(copy.body).toMatch(/first Tesla/i);
-    expect(copy.detail).toMatch(/does not invent a second ROBOAGENT account/i);
+    expect(copy.detail).toMatch(/does not invent a second OwnerFleet account/i);
   });
 });

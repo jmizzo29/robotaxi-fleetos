@@ -6,6 +6,8 @@ import { buildExceptionQueue } from '../../utils/exceptionQueue';
 import { appendOwnerActivity } from '../../services/ownerOpsStore';
 import ExceptionQueue from './ExceptionQueue';
 import CrewHandoff from './CrewHandoff';
+import CityAlertStrip from './CityAlertStrip';
+import UnitEconomicsCalculator from './UnitEconomicsCalculator';
 import MonumentActionFooter from './MonumentActionFooter';
 import { monument, monumentType } from './monumentTokens';
 
@@ -29,10 +31,14 @@ export default function CommandDesk({
   onWake,
   onQueueCharge,
   onOpenVehicle,
+  mock = false,
+  preview = false,
 }) {
   const { ops, update } = useOwnerOps();
   const [editing, setEditing] = useState(false);
   const [crewOpen, setCrewOpen] = useState(false);
+  const [rescueFocusKey, setRescueFocusKey] = useState(null);
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
   const trusted = hasTrustedFleetRevenue(realFleet, totalEarnings, syncState);
   const economics = useMemo(
     () => buildFleetEconomics({ realFleet, totalEarnings, syncState, costs: ops.costs, trusted }),
@@ -46,8 +52,11 @@ export default function CommandDesk({
       trusted,
       costs: ops.costs,
       opsByVehicle: ops.vehicles,
+      spots: ops.spots,
+      mock,
+      preview,
     }),
-    [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles],
+    [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles, ops.spots, mock, preview],
   );
 
   const modeled = !economics.anyLiveGross;
@@ -70,8 +79,9 @@ export default function CommandDesk({
       onOpenVehicle?.(item.vehicle);
       return;
     }
-    if (item.action === 'crew') {
+    if (item.action === 'crew' || item.action === 'rescue') {
       setCrewOpen(true);
+      setRescueFocusKey(item.action === 'rescue' ? item.key : null);
       return;
     }
     if (item.action === 'clear-downtime') {
@@ -89,11 +99,16 @@ export default function CommandDesk({
 
   const exportPnl = () => {
     const csv = economicsToCsv(economics);
-    downloadCsv(`roboagent-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+    downloadCsv(`ownerfleet-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
   };
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
+      <CityAlertStrip
+        homeCity={ops.homeCity}
+        onChangeCity={(homeCity) => update({ homeCity })}
+      />
+
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">
         <section data-testid="command-net-profit">
           <p className={monumentType.label} style={{ color: monument.ink }}>
@@ -153,6 +168,14 @@ export default function CommandDesk({
             <button type="button" onClick={exportPnl} className={monumentType.actionLink} style={{ color: monument.inkMuted }} data-testid="export-pnl">
               Export P&L
             </button>
+            <button
+              type="button"
+              onClick={() => setCalculatorOpen((open) => !open)}
+              className={monumentType.actionLink}
+              style={{ color: monument.action }}
+            >
+              {calculatorOpen ? 'Hide calculator' : 'Profit calculator'}
+            </button>
           </div>
 
           {editing && (
@@ -177,6 +200,15 @@ export default function CommandDesk({
               ))}
             </form>
           )}
+
+          {calculatorOpen && (
+            <div className="mt-6 border-t pt-5" style={{ borderColor: monument.hairline }}>
+              <UnitEconomicsCalculator
+                value={ops.unitEconomics}
+                onChange={(patch) => update({ unitEconomics: patch })}
+              />
+            </div>
+          )}
         </section>
 
         <aside className="lg:sticky lg:top-6">
@@ -195,6 +227,10 @@ export default function CommandDesk({
                 realFleet={realFleet}
                 opsByVehicle={ops.vehicles}
                 onChangeVehicle={(key, patch) => update({ vehicles: { [key]: patch } })}
+                spots={ops.spots}
+                mock={mock}
+                preview={preview}
+                rescueFocusKey={rescueFocusKey}
               />
             </div>
           )}

@@ -33,4 +33,6 @@ qa/reports/*.json
 qa/reports/*.png
 design/
 *.png
+!public/*.png
+!public/**/*.png
 src/assets/*mockup*.png

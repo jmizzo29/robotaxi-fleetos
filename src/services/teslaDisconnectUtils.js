@@ -1,11 +1,11 @@
 /** Map Tesla disconnect API errors to owner-facing messages. */
 
 const ERROR_MESSAGES = {
-  LOGIN_REQUIRED: 'Sign in to ROBOAGENT before disconnecting Tesla.',
-  DATABASE_REQUIRED: 'ROBOAGENT account storage is unavailable. Try again shortly.',
+  LOGIN_REQUIRED: 'Sign in to OwnerFleet before disconnecting Tesla.',
+  DATABASE_REQUIRED: 'OwnerFleet account storage is unavailable. Try again shortly.',
   TESLA_DISCONNECT_FAILED: 'Unable to remove the Tesla connection. Try again.',
   NO_ACTIVE_CONNECTION: 'No active Tesla connection found.',
-  NETWORK_ERROR: 'Unable to reach ROBOAGENT services. Check your connection and try again.',
+  NETWORK_ERROR: 'Unable to reach OwnerFleet services. Check your connection and try again.',
 };
 
 export function mapTeslaDisconnectError(error) {
@@ -30,5 +30,5 @@ export function mapTeslaDisconnectError(error) {
 
 export function logTeslaDisconnect(stage, detail = {}) {
   if (typeof console === 'undefined') return;
-  console.info('[ROBOAGENT][TeslaDisconnect]', stage, detail);
+  console.info('[OwnerFleet][TeslaDisconnect]', stage, detail);
 }

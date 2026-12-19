@@ -16,6 +16,8 @@ export default function MonumentCommandSlide({
   onWake,
   onQueueCharge,
   onOpenVehicle,
+  mock = false,
+  preview = false,
 }) {
   if (!page) return null;
 
@@ -31,6 +33,8 @@ export default function MonumentCommandSlide({
           onWake={onWake}
           onQueueCharge={onQueueCharge}
           onOpenVehicle={onOpenVehicle}
+          mock={mock}
+          preview={preview}
         />
       </div>
     );

@@ -21,7 +21,7 @@ import { getExpansionRecommendation, getGrowHero } from '../utils/networkIntelli
 
 export const FLEET_WAKE_CONFIRM = {
   title: 'Wake vehicle?',
-  body: 'This asks Tesla to bring your Cybercab online. It may use vehicle power. After wake, ROBOAGENT refreshes telemetry automatically.',
+  body: 'This asks Tesla to bring your Cybercab online. It may use vehicle power. After wake, OwnerFleet refreshes telemetry automatically.',
   primaryLabel: 'Wake & sync',
 };
 
@@ -101,7 +101,7 @@ export default function useMonumentCommand({
 
   const accountPayload = useMemo(
     () => getAccountSheetPayload({
-      userName: user?.fullName || user?.firstName || 'ROBOAGENT Owner',
+      userName: user?.fullName || user?.firstName || 'OwnerFleet Owner',
       fleet,
       realFleet,
       realSyncStatus,

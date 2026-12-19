@@ -51,6 +51,23 @@ describe('exception queue', () => {
     expect(due.items.some((item) => item.kind === 'cleaning')).toBe(true);
   });
 
+  it('flags a parked car with GPS away from a hub as a stuck-car rescue', () => {
+    const queue = buildExceptionQueue({
+      realFleet: [{
+        ...healthy,
+        latitude: 28.5383,
+        longitude: -81.3792,
+      }],
+      syncState: 'success',
+      now: new Date('2026-12-18T14:00:00'),
+    });
+    const stuck = queue.items.find((item) => item.kind === 'stuck');
+    expect(stuck).toBeTruthy();
+    expect(stuck.action).toBe('rescue');
+    expect(stuck.detail).toMatch(/live tesla/i);
+    expect(stuck.detail).toMatch(/no wheel or pedals/i);
+  });
+
   it('flags under-earning only when live gross is below modeled cost', () => {
     const queue = buildExceptionQueue({
       realFleet: [{ ...healthy, revenue: 4 }],

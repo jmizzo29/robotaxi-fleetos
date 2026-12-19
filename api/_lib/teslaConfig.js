@@ -19,7 +19,7 @@ export function oauthStartErrorPage(message) {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>ROBOAGENT</title>
+    <title>OwnerFleet</title>
   </head>
   <body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#08090B;color:#F7F7F5;font-family:Inter,ui-sans-serif,system-ui,sans-serif;padding:24px;">
     <main style="width:100%;max-width:440px;">

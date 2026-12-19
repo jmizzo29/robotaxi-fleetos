@@ -18,7 +18,7 @@ export default function IntelligentAlertCenter({ analysis, isAnalyzing }) {
     >
       <AppCard variant="subdued" className="mb-4">
         <p className={typography.bodyMd}>
-          {analysis?.summary || 'ROBOAGENT AI is ranking active operating risks.'}
+          {analysis?.summary || 'OwnerFleet AI is ranking active operating risks.'}
         </p>
         <p className={`mt-2 ${typography.caption}`}>
           {isAnalyzing ? 'Analyzing…' : `${analysis?.provider || 'AI'} · ${analysis?.model || 'model pending'}`}
@@ -30,7 +30,7 @@ export default function IntelligentAlertCenter({ analysis, isAnalyzing }) {
           <AppCard className="xl:col-span-3" style={{ borderColor: colors.border, backgroundColor: colors.successBg }}>
             <p className={typography.cardTitle} style={{ color: colors.success }}>No prioritized alerts</p>
             <p className={`mt-1 text-sm font-medium ${typography.muted}`}>
-              ROBOAGENT has not detected a high-priority operating risk in the current snapshot.
+              OwnerFleet has not detected a high-priority operating risk in the current snapshot.
             </p>
           </AppCard>
         )}

@@ -1,0 +1,30 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import PreDeliveryMode from './PreDeliveryMode';
+
+vi.mock('../services/teslaHealthService', () => ({
+  startTeslaOAuth: vi.fn(() => ({ ok: true })),
+}));
+
+vi.mock('../components/home/CommandMapPreview', () => ({
+  default: () => <div data-testid="preview-map">Preview map</div>,
+}));
+
+describe('PreDeliveryMode', () => {
+  it('lets a future buyer pick a city and open the profit calculator without Tesla sign-in', () => {
+    render(<PreDeliveryMode onNavigate={vi.fn()} />);
+    expect(screen.getByTestId('pre-delivery-mode')).toBeInTheDocument();
+    expect(screen.getByText(/preview · sample data/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Connect Tesla' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Miami' }));
+    expect(screen.getByText(/cybercab rides launched at \$5/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Profit' }));
+    expect(screen.getByTestId('unit-economics')).toBeInTheDocument();
+    expect(screen.getByLabelText('Cybercab price')).toHaveValue(29990);
+    expect(screen.getByLabelText('Autonomy subscription')).toHaveValue(299);
+    fireEvent.click(screen.getByTestId('fare-mode-promo'));
+    expect(screen.getByTestId('unit-breakeven-rides')).toBeInTheDocument();
+  });
+});

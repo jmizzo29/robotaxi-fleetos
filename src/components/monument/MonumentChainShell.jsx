@@ -235,6 +235,7 @@ export default function MonumentChainShell({
                     onWake={command.requestWake}
                     onQueueCharge={queueCharge}
                     onOpenVehicle={openDeskVehicle}
+                    mock={mock}
                   />
                 ) : null
               ))}
@@ -275,6 +276,7 @@ export default function MonumentChainShell({
               onWake={command.requestWake}
               onQueueCharge={queueCharge}
               onOpenVehicle={openDeskVehicle}
+              mock={mock}
             />
           </section>
         ))}

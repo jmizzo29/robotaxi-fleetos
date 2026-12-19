@@ -1,4 +1,4 @@
-/** G2 Monument + G6 Ledger — maps to the ROBOAGENT Tesla-slick tokens. */
+/** G2 Monument + G6 Ledger — maps to the OwnerFleet Tesla-slick tokens. */
 
 import { colors, typography } from '../../design/roboagentTokens';
 

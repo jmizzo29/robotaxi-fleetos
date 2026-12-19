@@ -171,7 +171,7 @@ function PlanCard({ plan, onQueueCommand, onShowMap }) {
         <AppCard variant="subdued" className="p-4" style={{ borderLeft: `4px solid ${semantic.caution}` }}>
           <p className={typography.label}>Tesla Boundary</p>
           <p className={`mt-2 ${typography.bodyMd}`}>
-            ROBOAGENT plans; Tesla controls autonomous execution.
+            OwnerFleet plans; Tesla controls autonomous execution.
           </p>
         </AppCard>
       </div>
@@ -227,7 +227,7 @@ export default function DispatchPlannerPanel({
           <p className={typography.sectionSm}>AI Dispatch Planner</p>
           <p className={`mt-3 ${typography.cardTitle}`}>Stage, charge, and revenue windows for tonight</p>
           <p className={`mt-2 ${typography.bodyMd} ${typography.muted}`}>
-            ROBOAGENT recommends where each vehicle should stage and whether it should charge first. Tesla controls autonomous execution.
+            OwnerFleet recommends where each vehicle should stage and whether it should charge first. Tesla controls autonomous execution.
           </p>
           <button
             type="button"

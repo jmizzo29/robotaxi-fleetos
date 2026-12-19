@@ -198,7 +198,7 @@ export default function FleetHealthDashboard({ fleet = [], onQueueCommand }) {
 
       <AppCard variant="subdued" className="mb-4">
         <p className={typography.bodyMd}>
-          ROBOAGENT estimates earnings from utilization, telemetry, battery, health, and owner-entered revenue. The scheduler turns those signals into cleaning and maintenance work before vehicles lose availability.
+          OwnerFleet estimates earnings from utilization, telemetry, battery, health, and owner-entered revenue. The scheduler turns those signals into cleaning and maintenance work before vehicles lose availability.
         </p>
       </AppCard>
 

@@ -11,6 +11,10 @@ export default function MapDetailSheet({
   syncState,
   teslaConnected = false,
   mock = false,
+  preview = false,
+  hubs = [],
+  spots = [],
+  fallbackView = null,
 }) {
   if (!open) return null;
 
@@ -39,6 +43,10 @@ export default function MapDetailSheet({
           syncState={syncState}
           teslaConnected={teslaConnected}
           mock={mock}
+          preview={preview}
+          hubs={hubs}
+          spots={spots}
+          fallbackView={fallbackView}
           mapHeightClass="h-[min(40dvh,360px)]"
           bare
           showChromeFooter={false}

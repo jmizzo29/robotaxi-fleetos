@@ -155,14 +155,14 @@ export default function TeslaSyncHealthPanel({
     return [
       {
         label: 'Backend Reachable',
-        detail: health?.backend?.ok ? `Runtime: ${health.backend.runtime || 'api'}` : healthError || 'ROBOAGENT has not reached the backend diagnostics endpoint.',
+        detail: health?.backend?.ok ? `Runtime: ${health.backend.runtime || 'api'}` : healthError || 'OwnerFleet has not reached the backend diagnostics endpoint.',
         status: health ? Boolean(health.backend?.ok) : null,
       },
       {
         label: 'Tesla Credentials',
         detail: health?.credentials?.ok
-          ? `Connected for this ROBOAGENT user${health.credentials.connectedAt ? ` since ${formatTime(health.credentials.connectedAt)}` : ''}.`
-          : 'Connect Tesla for this ROBOAGENT user. Tokens are stored per user in Postgres.',
+          ? `Connected for this OwnerFleet user${health.credentials.connectedAt ? ` since ${formatTime(health.credentials.connectedAt)}` : ''}.`
+          : 'Connect Tesla for this OwnerFleet user. Tokens are stored per user in Postgres.',
         status: health ? Boolean(health.credentials?.ok) : null,
       },
       {
@@ -205,8 +205,8 @@ export default function TeslaSyncHealthPanel({
         status: syncHealthy,
       },
       {
-        label: 'ROBOAGENT User Session',
-        detail: session?.user?.id ? `Session ${String(session.sessionId || '').slice(0, 18)}...` : 'ROBOAGENT session has not been created.',
+        label: 'OwnerFleet User Session',
+        detail: session?.user?.id ? `Session ${String(session.sessionId || '').slice(0, 18)}...` : 'OwnerFleet session has not been created.',
         status: Boolean(session?.user?.id),
       },
       {

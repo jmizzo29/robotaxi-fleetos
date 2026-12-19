@@ -22,11 +22,13 @@ describe('publicAppOrigins', () => {
     ]);
     expect(ALLOWED_APP_ORIGINS).toContain(CANONICAL_APP_ORIGIN);
     expect(ALLOWED_APP_ORIGINS).toEqual(expect.arrayContaining(LEGACY_APP_ORIGINS));
+    expect(ALLOWED_APP_ORIGINS).toContain('https://ownerfleet.com');
   });
 
   it('recognizes both the new host and leftover autofleeto bookmarks', () => {
     expect(isKnownAppHost('https://roboagent-fleet.vercel.app/#/landing')).toBe(true);
     expect(isKnownAppHost('https://www.autofleeto.com')).toBe(true);
+    expect(isKnownAppHost('https://ownerfleet.com')).toBe(true);
     expect(isKnownAppHost('http://localhost:5173')).toBe(false);
   });
 

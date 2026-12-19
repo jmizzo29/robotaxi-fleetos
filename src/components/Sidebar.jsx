@@ -1,4 +1,5 @@
 import SignOutButton from './SignOutButton';
+import RoboLogo from './RoboLogo';
 import RoboWordmark from './RoboWordmark';
 import MonumentBetaBadge from './monument/MonumentBetaBadge';
 import { colors, mobileNavItems, typography } from '../design/roboagentTokens';
@@ -15,7 +16,8 @@ export default function Sidebar({
     >
       <div className="flex-1 px-6 py-7">
         <div className="mb-14">
-          <button type="button" onClick={() => onNavigate('overview')} className="text-left">
+          <button type="button" onClick={() => onNavigate('overview')} className="flex items-center gap-2.5 text-left">
+            <RoboLogo className="h-8 w-8 shrink-0" title="" />
             <RoboWordmark variant="header" className="text-[0.92rem]" colorClass={typography.wordmarkColor} />
             <MonumentBetaBadge className="mt-3" />
           </button>

@@ -66,8 +66,8 @@ function MobileTrustSection() {
         <h2 className="mt-3 text-3xl font-black tracking-tight text-white">Your Tesla login stays with Tesla.</h2>
         <div className="mt-5 grid gap-3">
           {[
-            ['ROBOAGENT account first', 'Your fleet, billing, and saved AI plans attach to your private app account.'],
-            ['Tesla OAuth second', 'You approve vehicle access directly with Tesla. ROBOAGENT never sees your Tesla password.'],
+            ['OwnerFleet account first', 'Your fleet, billing, and saved AI plans attach to your private app account.'],
+            ['Tesla OAuth second', 'You approve vehicle access directly with Tesla. OwnerFleet never sees your Tesla password.'],
             ['You stay in control', 'Revoke access, disconnect Tesla, or delete data from the app flow.'],
           ].map(([title, detail]) => (
             <article key={title} className="rounded-lg border border-emerald-300/15 bg-emerald-400/[0.06] p-4">
@@ -101,8 +101,8 @@ function buildDemoResponse(goal) {
       steps: [
         'Average speed was 42 mph, which is normal for this route mix.',
         'The trip used 61% battery and returned with enough range for a same-day cleaning and recharge.',
-        'No maintenance exception was triggered, but ROBOAGENT added the 287 miles to tire and service forecasts.',
-        'ROBOAGENT can show the full trip record or compare it against previous rentals.',
+        'No maintenance exception was triggered, but OwnerFleet added the 287 miles to tire and service forecasts.',
+        'OwnerFleet can show the full trip record or compare it against previous rentals.',
       ],
       confidence: 95,
       impact: 'This rental performed well: strong earnings, normal driving profile, and no immediate maintenance flags.',
@@ -112,7 +112,7 @@ function buildDemoResponse(goal) {
   if (lower.includes('health') || lower.includes('prepare')) {
     return {
       title: 'Tomorrow readiness command',
-      summary: 'ROBOAGENT found two vehicles that need action before morning demand and built a low-wake prep plan.',
+      summary: 'OwnerFleet found two vehicles that need action before morning demand and built a low-wake prep plan.',
       metrics: ['94% fleet health', '2 prep tasks', '7:30 AM ready target'],
       steps: [
         'Charge Vehicle 2 from 48% to 82% overnight during the lowest-cost window.',
@@ -128,7 +128,7 @@ function buildDemoResponse(goal) {
   if (wantsPricing) {
     return {
       title: 'Turo revenue plan',
-      summary: 'ROBOAGENT sees stronger weekend demand and recommends price moves only where readiness and health support it.',
+      summary: 'OwnerFleet sees stronger weekend demand and recommends price moves only where readiness and health support it.',
       metrics: ['+$284 projected', '+18% Model Y', '82% utilization target'],
       steps: [
         'Raise the Model Y weekend rate 18% because health score, battery readiness, and utilization are strong.',
@@ -144,7 +144,7 @@ function buildDemoResponse(goal) {
   if (wantsCharging) {
     return {
       title: 'Dynamic charging plan',
-      summary: 'ROBOAGENT found one avoidable charge window conflict and moved charging away from likely earning hours.',
+      summary: 'OwnerFleet found one avoidable charge window conflict and moved charging away from likely earning hours.',
       metrics: ['11:30 PM charge start', '$9 estimated savings', '76 mi buffer'],
       steps: [
         'Start charging after 11:30 PM so Vehicle 1 reaches 85% before its morning rental.',
@@ -160,7 +160,7 @@ function buildDemoResponse(goal) {
   if (wantsWeather) {
     return {
       title: 'Weather and traffic protection plan',
-      summary: 'ROBOAGENT identified pickup risk and moved prep tasks earlier so delays do not eat into utilization.',
+      summary: 'OwnerFleet identified pickup risk and moved prep tasks earlier so delays do not eat into utilization.',
       metrics: ['35 min buffer', '1 weather risk', '2 pickup zones'],
       steps: [
         'Move cleaning for Vehicle 1 earlier because rain risk overlaps the handoff window.',
@@ -176,10 +176,10 @@ function buildDemoResponse(goal) {
   if (wantsOnboarding) {
     return {
       title: 'Owner onboarding plan',
-      summary: 'ROBOAGENT turns signup into a guided checklist so the owner sees value before and after Tesla OAuth.',
+      summary: 'OwnerFleet turns signup into a guided checklist so the owner sees value before and after Tesla OAuth.',
       metrics: ['5 steps', 'Tesla OAuth', 'No password sharing'],
       steps: [
-        'Create a secure ROBOAGENT account and save this plan to the owner profile.',
+        'Create a secure OwnerFleet account and save this plan to the owner profile.',
         'Approve telemetry consent so the owner understands what data is used and why.',
         'Connect Tesla through OAuth, keeping the Tesla password with Tesla.',
         'Run the first sync, then review pricing, finance, health, and map views.',
@@ -192,7 +192,7 @@ function buildDemoResponse(goal) {
   if (lower.includes('summary') || lower.includes('fleet')) {
     return {
       title: 'Fleet summary brief',
-      summary: 'ROBOAGENT combines telemetry, imported earnings, health, and utilization into a single owner action brief.',
+      summary: 'OwnerFleet combines telemetry, imported earnings, health, and utilization into a single owner action brief.',
       metrics: ['3 vehicles', '$1,284 weekend estimate', '1 maintenance watch'],
       steps: [
         'Summarize live battery, location, odometer, charging state, and last sync age.',
@@ -207,7 +207,7 @@ function buildDemoResponse(goal) {
 
   return {
     title: 'Weekend earnings command',
-    summary: 'ROBOAGENT built a weekend plan that balances price, charging, cleaning, and approval-safe Tesla actions.',
+    summary: 'OwnerFleet built a weekend plan that balances price, charging, cleaning, and approval-safe Tesla actions.',
     metrics: ['$1,284 projected', '3 Teslas planned', '92% ready score'],
     steps: [
       'Raise weekend pricing 15-20% on the highest-readiness vehicle and keep one car priced for fast booking.',
@@ -265,7 +265,7 @@ function HeroAgentDemo({
 
       <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 lg:p-5">
         <label htmlFor={inputId} className="text-xs font-black uppercase tracking-[0.18em] text-slate-500">
-          Ask ROBOAGENT anything
+          Ask OwnerFleet anything
         </label>
         <textarea
           id={inputId}
@@ -492,7 +492,7 @@ export function AgentChatPage({ onNavigate }) {
             onKeyDown={(event) => {
               if (event.key === 'Enter') askAgent();
             }}
-            placeholder="Ask ROBOAGENT anything..."
+            placeholder="Ask OwnerFleet anything..."
             className="flex-1 bg-transparent text-[#F7F7F5] outline-none placeholder:text-[#A8ABB3]"
           />
           <button
@@ -500,7 +500,7 @@ export function AgentChatPage({ onNavigate }) {
             onClick={askAgent}
             disabled={isThinking}
             className="ml-3 flex h-10 min-w-16 items-center justify-center rounded-full bg-white px-4 text-sm font-semibold text-[#0E0F12] hover:bg-white/90 disabled:cursor-wait disabled:opacity-70"
-            aria-label="Ask ROBOAGENT"
+            aria-label="Ask OwnerFleet"
           >
             Send
           </button>

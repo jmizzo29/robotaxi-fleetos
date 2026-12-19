@@ -13,7 +13,7 @@ export function getSettingsRows(realFleet = []) {
   const count = Array.isArray(realFleet) ? realFleet.length : 0;
 
   return [
-    { cab: 'Program', event: 'ROBOAGENT beta', value: 'Active', tone: 'positive' },
+    { cab: 'Program', event: 'OwnerFleet beta', value: 'Active', tone: 'positive' },
     {
       cab: 'Fleet',
       event: 'Linked vehicles',

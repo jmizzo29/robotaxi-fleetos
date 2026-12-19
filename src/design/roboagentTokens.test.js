@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { colors, contrastRatio } from './roboagentTokens';
 
-describe('ROBOAGENT contrast tokens', () => {
+describe('OwnerFleet contrast tokens', () => {
   it('keeps body, muted, and subtle text readable on graphite surfaces', () => {
     expect(contrastRatio(colors.ink, colors.canvas)).toBeGreaterThanOrEqual(12);
     expect(contrastRatio(colors.inkMuted, colors.surface)).toBeGreaterThanOrEqual(7);

@@ -21,10 +21,10 @@ export default function DataPrivacyPanel() {
     setBusy(true);
     try {
       await deleteUserData({ confirmation: DELETE_PHRASE });
-      setMessage('ROBOAGENT beta data, Tesla connection, fleet records, and local consent state were deleted.');
+      setMessage('OwnerFleet beta data, Tesla connection, fleet records, and local consent state were deleted.');
       setConfirmation('');
     } catch (error) {
-      setMessage(error.message || 'ROBOAGENT data deletion failed.');
+      setMessage(error.message || 'OwnerFleet data deletion failed.');
     } finally {
       setBusy(false);
     }
@@ -34,7 +34,7 @@ export default function DataPrivacyPanel() {
     try {
       const result = await disconnectTeslaForUser();
       await revokeTeslaConsent();
-      setMessage(result.message || 'Connection removed. Also revoke ROBOAGENT from Tesla third-party app access controls.');
+      setMessage(result.message || 'Connection removed. Also revoke OwnerFleet from Tesla third-party app access controls.');
     } catch (error) {
       setMessage(error.message || 'Unable to remove the Tesla connection. Try again.');
     }
@@ -45,7 +45,7 @@ export default function DataPrivacyPanel() {
       <p className={typography.label}>Privacy Controls</p>
       <h2 className={`mt-1 ${typography.cardTitle}`}>Beta Data & Consent</h2>
       <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
-        Use these controls before bringing in beta testers. They make consent explicit and give users a simple path to delete ROBOAGENT data.
+        Use these controls before bringing in beta testers. They make consent explicit and give users a simple path to delete OwnerFleet data.
       </p>
 
       <div className="mt-5">
@@ -58,7 +58,7 @@ export default function DataPrivacyPanel() {
           onClick={revoke}
           className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900 transition hover:bg-amber-100"
         >
-          Revoke ROBOAGENT Consent
+          Revoke OwnerFleet Consent
         </button>
         <div className="space-y-2">
           <label htmlFor="delete-confirm" className="block text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
@@ -84,7 +84,7 @@ export default function DataPrivacyPanel() {
       </div>
 
       <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium leading-6 text-slate-600">
-        To fully disconnect, the beta user should also remove ROBOAGENT from Tesla third-party app access in their Tesla account/app.
+        To fully disconnect, the beta user should also remove OwnerFleet from Tesla third-party app access in their Tesla account/app.
       </div>
 
       {message && (

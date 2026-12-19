@@ -23,7 +23,10 @@ export function isDemoMapVehicle(vehicle) {
  * Map pins and counts — real Tesla telemetry only unless `?mock`.
  * Connected/authed sessions never receive CAR-001 / cybercab demo pins.
  */
-export function getMapTruthSource(fleet = [], realFleet = [], { mock = false } = {}) {
+export function getMapTruthSource(fleet = [], realFleet = [], { mock = false, preview = false } = {}) {
+  if (preview) {
+    return (Array.isArray(fleet) ? fleet : []).filter((vehicle) => vehicle?.preview);
+  }
   if (mock) {
     const demo = (Array.isArray(fleet) ? fleet : []).filter((vehicle) => !vehicle.isReal);
     return demo.length ? demo : (Array.isArray(fleet) ? fleet : []);
@@ -42,9 +45,12 @@ export function shouldShowMapDemoOverlays(mock = false) {
   return Boolean(mock);
 }
 
-export function getMapVehicleLabel(vehicle, index = 0, { mock = false } = {}) {
+export function getMapVehicleLabel(vehicle, index = 0, { mock = false, preview = false } = {}) {
   if (vehicle?.isReal) {
     return vehicleDisplayName(vehicle);
+  }
+  if (preview || vehicle?.preview) {
+    return vehicle?.name || `Sample ${index + 1}`;
   }
   if (mock) {
     const id = String(vehicle?.id || vehicle?.name || '');
@@ -55,7 +61,7 @@ export function getMapVehicleLabel(vehicle, index = 0, { mock = false } = {}) {
   return vehicleDisplayName(vehicle);
 }
 
-export function getMapViewState(located = [], { mock = false } = {}) {
+export function getMapViewState(located = [], { mock = false, preview = false, fallback = null } = {}) {
   if (located.length === 1) {
     return {
       longitude: Number(located[0].longitude),
@@ -72,7 +78,14 @@ export function getMapViewState(located = [], { mock = false } = {}) {
       zoom: 9,
     };
   }
-  if (mock) {
+  if (fallback && Number.isFinite(Number(fallback.latitude)) && Number.isFinite(Number(fallback.longitude))) {
+    return {
+      longitude: Number(fallback.longitude),
+      latitude: Number(fallback.latitude),
+      zoom: fallback.zoom || 10,
+    };
+  }
+  if (mock || preview) {
     return { longitude: -81.3792, latitude: 28.5383, zoom: 10 };
   }
   return { ...US_FALLBACK_VIEW };
@@ -84,7 +97,14 @@ export function getMapEmptyCopy({
   teslaConnected = false,
   sourceCount = 0,
   locatedCount = 0,
+  preview = false,
 } = {}) {
+  if (preview) {
+    return {
+      title: 'Preview map',
+      body: 'Sample cars and hub pins. Not live Tesla telemetry.',
+    };
+  }
   if (mock) {
     return {
       title: 'Demo preview',

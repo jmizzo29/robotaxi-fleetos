@@ -82,7 +82,7 @@ async function testLanding(browser, profile) {
   const main = page.getByRole('main');
   await page.getByText('The Fleet Operating System for Tesla Robotaxi Owners').waitFor({ timeout: 15000 });
   await page.getByText('Manage vehicles, maximize revenue, protect assets').waitFor({ timeout: 15000 });
-  await main.getByText('ROBOAGENT', { exact: true }).first().waitFor({ timeout: 15000 });
+  await main.getByText('OwnerFleet', { exact: true }).first().waitFor({ timeout: 15000 });
   await page.getByText('Every Day, Owners Need Answers').waitFor({ timeout: 15000 });
   await page.getByText('How much money did I make?').waitFor({ timeout: 15000 });
   await page.getByText('Tesla Manages Vehicles.').waitFor({ timeout: 15000 });

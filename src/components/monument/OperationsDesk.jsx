@@ -31,6 +31,7 @@ export default function OperationsDesk({
   onWake,
   onQueueCharge,
   onOpenVehicle,
+  mock = false,
 }) {
   const { ops, update } = useOwnerOps();
   const [crewFocus, setCrewFocus] = useState(false);
@@ -47,8 +48,10 @@ export default function OperationsDesk({
       trusted,
       costs: ops.costs,
       opsByVehicle: ops.vehicles,
+      spots: ops.spots,
+      mock,
     }),
-    [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles],
+    [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles, ops.spots, mock],
   );
   const review = useMemo(
     () => evaluateAutomations({
@@ -75,7 +78,7 @@ export default function OperationsDesk({
     if (item.action === 'wake') onWake?.(item.vehicle);
     else if (item.action === 'charge') onQueueCharge?.(item.vehicle);
     else if (item.action === 'view') onOpenVehicle?.(item.vehicle);
-    else if (item.action === 'crew') setCrewFocus(true);
+    else if (item.action === 'crew' || item.action === 'rescue') setCrewFocus(true);
     else if (item.action === 'clear-downtime') {
       update({ vehicles: { [item.key]: { downtime: false, downtimeNote: '', downtimeSince: null } } });
     } else if (item.action === 'costs') setCrewFocus(false);
@@ -167,7 +170,7 @@ export default function OperationsDesk({
           </ul>
         </section>
 
-        <section aria-label="What RoboAgent did">
+        <section aria-label="What OwnerFleet did">
           <p className={monumentType.label} style={{ color: monument.ink }}>Activity</p>
           <ul className="mt-3 max-h-72 overflow-y-auto" data-testid="agent-activity">
             {(ops.activity.length ? ops.activity : review.logs).map((entry) => (
@@ -190,6 +193,8 @@ export default function OperationsDesk({
             realFleet={realFleet}
             opsByVehicle={ops.vehicles}
             onChangeVehicle={(key, patch) => update({ vehicles: { [key]: patch } })}
+            spots={ops.spots}
+            mock={mock}
           />
           {crewFocus && (
             <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.action }}>
