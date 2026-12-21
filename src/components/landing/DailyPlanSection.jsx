@@ -9,7 +9,7 @@ export default function DailyPlanSection() {
     <section className="border-t border-white/10 bg-black py-16 md:py-24">
       <div className="mx-auto max-w-6xl px-6 md:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Daily AI Plan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-white/45">Daily action plan</p>
           <h2 className="mt-3 font-brand text-3xl font-bold tracking-tight text-white md:text-4xl">
             Wake up to a plan — not another dashboard.
           </h2>

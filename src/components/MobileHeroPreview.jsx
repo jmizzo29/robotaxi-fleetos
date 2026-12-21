@@ -39,7 +39,7 @@ export default function MobileHeroPreview() {
     >
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">AI Agent</p>
+          <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-500">Owner ops</p>
           <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">Today&apos;s Plan</h2>
         </div>
         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[10px] font-black uppercase text-emerald-700">
@@ -61,7 +61,7 @@ export default function MobileHeroPreview() {
           <div className="flex items-start gap-3">
             <div className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-sky-400 shadow-lg shadow-sky-300" />
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-sky-700">7:04 AM AI Plan</p>
+              <p className="text-[10px] font-black uppercase tracking-[0.16em] text-sky-700">7:04 AM action plan</p>
               <p className="mt-1 text-sm font-black leading-5 text-slate-950">
                 Raise Orlando pricing, charge after 11 PM, and check Tampa tires before pickup.
               </p>
@@ -91,7 +91,7 @@ export default function MobileHeroPreview() {
       </div>
 
       <div className="mt-3 rounded-xl border border-sky-200 bg-sky-50 p-3">
-        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-sky-700">AI Brief</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.16em] text-sky-700">Owner brief</p>
         <p className="mt-2 text-sm font-bold leading-6 text-slate-800">
           Dynamic pricing, maintenance, charging, cleaning, and profitability, all in one owner action list.
         </p>

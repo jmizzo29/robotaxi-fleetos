@@ -5,7 +5,7 @@ export default function OwnerOutcomePanel() {
   ];
   const agentCapabilities = [
     ['DYNAMIC PRICING', '+18% Orlando weekend'],
-    ['DAILY AI PLAN', '3 owner actions ready'],
+    ['DAILY ACTION PLAN', '3 owner actions ready'],
     ['PREDICTIVE MAINTENANCE', 'Tampa tire watch'],
     ['CHARGING + CLEANING', '11 PM charge window'],
     ['PROFITABILITY INSIGHT', '+$284 projected'],
@@ -16,10 +16,10 @@ export default function OwnerOutcomePanel() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <p className="text-sm font-bold uppercase text-teal-400">OwnerFleet Command Center</p>
-          <h2 className="mt-1 text-3xl font-bold tracking-tight text-white">The AI agent is the product.</h2>
+          <h2 className="mt-1 text-3xl font-bold tracking-tight text-white">The daily action plan is the product.</h2>
         </div>
         <span className="shrink-0 rounded-full bg-green-500/20 px-3 py-1 text-xs font-medium text-green-400">
-          Agent active
+          Plan ready
         </span>
       </div>
 
@@ -33,7 +33,7 @@ export default function OwnerOutcomePanel() {
       </div>
 
       <div className="mb-8 rounded-3xl border border-zinc-700 bg-gradient-to-br from-zinc-900 to-zinc-950 p-6">
-        <p className="mb-3 text-sm font-medium uppercase tracking-wide text-teal-400">7:04 AM AI Plan Ready</p>
+        <p className="mb-3 text-sm font-medium uppercase tracking-wide text-teal-400">7:04 AM action plan ready</p>
         <h2 className="mb-6 text-2xl font-bold leading-tight text-white">
           Raise Orlando pricing, charge after 11 PM, clean before pickup, and fix the Tampa tire-pressure risk.
         </h2>

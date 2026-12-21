@@ -84,7 +84,7 @@ describe('public routes while auth is loading', () => {
   it.each([
     ['#/landing', /preview before delivery/i],
     ['#/preview', /preview · sample data/i],
-    ['#/how-it-works', /you approve everything/i],
+    ['#/how-it-works', /get daily action plans/i],
     ['#/about', /about ownerfleet/i],
     ['#/privacy', /privacy policy/i],
     ['#/terms', /terms of service/i],

@@ -66,7 +66,7 @@ function MobileTrustSection() {
         <h2 className="mt-3 text-3xl font-black tracking-tight text-white">Your Tesla login stays with Tesla.</h2>
         <div className="mt-5 grid gap-3">
           {[
-            ['OwnerFleet account first', 'Your fleet, billing, and saved AI plans attach to your private app account.'],
+            ['OwnerFleet account first', 'Your fleet, billing, and saved action plans attach to your private app account.'],
             ['Tesla OAuth second', 'You approve vehicle access directly with Tesla. OwnerFleet never sees your Tesla password.'],
             ['You stay in control', 'Revoke access, disconnect Tesla, or delete data from the app flow.'],
           ].map(([title, detail]) => (
@@ -281,7 +281,7 @@ function HeroAgentDemo({
           disabled={isThinking}
           className="mt-3 w-full rounded-md bg-sky-300 px-5 py-4 text-sm font-black text-slate-950 transition hover:bg-sky-200 disabled:cursor-wait disabled:opacity-70"
         >
-          {isThinking ? 'Agent Thinking...' : 'Ask Agent'}
+          {isThinking ? 'Working...' : 'Ask OwnerFleet'}
         </button>
       </div>
 
@@ -369,7 +369,7 @@ function MobileHeroCta({ onNavigate, onSeeMore, isMoreOpen }) {
           onClick={onSeeMore}
           className="flex h-14 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-base font-black text-slate-700 shadow-sm transition hover:bg-slate-50"
         >
-          {isMoreOpen ? 'Hide' : 'Try AI Agent'}
+          {isMoreOpen ? 'Hide' : 'See owner ops'}
         </button>
       </div>
     </div>

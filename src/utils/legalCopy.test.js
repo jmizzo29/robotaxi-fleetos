@@ -16,4 +16,10 @@ describe('legalCopy', () => {
       title === 'Tesla boundary' && /not affiliated with or endorsed by Tesla/i.test(body)
     ))).toBe(true);
   });
+
+  it('describes fleet recommendations without claiming AI', () => {
+    const whyWeUseIt = legalCopy.privacy.sections.find(([title]) => title === 'Why we use it')?.[1] || '';
+    expect(whyWeUseIt).toMatch(/fleet recommendations/i);
+    expect(whyWeUseIt).not.toMatch(/\bAI\b/);
+  });
 });
