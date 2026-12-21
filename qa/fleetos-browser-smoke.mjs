@@ -113,16 +113,16 @@ async function testAboutAgent(browser, profile) {
   await page.getByText('ROBOAGENT', { exact: true }).first().waitFor({ timeout: 15000 });
   if (profile === 'desktop') {
     const commandCenter = page.locator('[data-testid="agent-command-center"]');
-    await commandCenter.getByText('The AI agent is the product.').waitFor({ timeout: 15000 });
+    await commandCenter.getByText('The daily action plan is the product.').waitFor({ timeout: 15000 });
     await commandCenter.getByText('DYNAMIC PRICING', { exact: true }).waitFor({ timeout: 15000 });
     await commandCenter.getByText('PREDICTIVE MAINTENANCE', { exact: true }).waitFor({ timeout: 15000 });
     await commandCenter.getByText('PROFITABILITY INSIGHT', { exact: true }).waitFor({ timeout: 15000 });
-    await commandCenter.getByText('7:04 AM AI Plan Ready').waitFor({ timeout: 15000 });
+    await commandCenter.getByText('7:04 AM action plan ready').waitFor({ timeout: 15000 });
     await commandCenter.getByRole('button', { name: 'Approve Plan' }).waitFor({ timeout: 15000 });
     await commandCenter.getByRole('button', { name: 'Ask Follow-up' }).waitFor({ timeout: 15000 });
   } else {
     await page.getByRole('button', { name: 'Start Free' }).first().waitFor({ timeout: 15000 });
-    await page.getByRole('button', { name: 'Try AI Agent' }).click();
+    await page.getByRole('button', { name: 'See owner ops' }).click();
     const mobileDemo = page.locator('[data-testid="mobile-hero-agent-demo"]');
     await mobileDemo.getByText('Ask about your Tesla business.').waitFor({ timeout: 15000 });
     await page.locator('#mobile-hero-agent-input').waitFor({ timeout: 15000 });
@@ -132,7 +132,7 @@ async function testAboutAgent(browser, profile) {
     }
     await mobileDemo.getByText('Model X rental availability in Orlando').waitFor({ timeout: 15000 });
     await mobileDemo.getByText('8-16 comparable rentals').waitFor({ timeout: 15000 });
-    await mobileDemo.getByRole('button', { name: 'Ask Agent' }).waitFor({ timeout: 15000 });
+    await mobileDemo.getByRole('button', { name: 'Ask OwnerFleet' }).waitFor({ timeout: 15000 });
     await page.getByText('Your Tesla login stays with Tesla.').waitFor({ timeout: 15000 });
   }
   await context.close();

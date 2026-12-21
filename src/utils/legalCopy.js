@@ -5,7 +5,7 @@ export const legalCopy = {
     subtitle: 'How OwnerFleet handles your Tesla fleet data during beta.',
     sections: [
       ['What we collect', 'When you connect Tesla, OwnerFleet may process VIN, precise vehicle location, battery, odometer, charging state, vehicle state, tire/health signals when available, software version, asset records, revenue records, and app usage events.'],
-      ['Why we use it', 'OwnerFleet uses this data to show telemetry, owner finance, parking history, location intelligence, AI recommendations, and beta diagnostics.'],
+      ['Why we use it', 'OwnerFleet uses this data to show telemetry, owner finance, parking history, location intelligence, fleet recommendations, and beta diagnostics.'],
       ['Storage', 'OwnerFleet stores important beta records in Postgres-backed backend endpoints. Browser storage is limited to local consent and session preferences.'],
       ['Sharing', 'OwnerFleet does not sell Tesla telemetry. Free third-party APIs may receive location or VIN only when features such as weather, air quality, reverse geocoding, or VIN decode are used.'],
       ['Deletion', 'Beta users can delete OwnerFleet backend data from Settings. Tesla access can be revoked from Tesla account/app third-party access controls.'],

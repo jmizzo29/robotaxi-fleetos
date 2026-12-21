@@ -9,4 +9,12 @@ describe('TeslaDataAccessDisclosure', () => {
     expect(screen.getByText(/streaming is not enabled/i)).toBeInTheDocument();
     expect(screen.queryByText(/Streaming if enabled/i)).not.toBeInTheDocument();
   });
+
+  it('describes owner automations without claiming AI agent features', () => {
+    render(<TeslaDataAccessDisclosure compact />);
+    expect(screen.getByText(/owner automations/i)).toBeInTheDocument();
+    expect(screen.queryByText(/\bAI\b/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI agent/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/AI fleet/i)).not.toBeInTheDocument();
+  });
 });
