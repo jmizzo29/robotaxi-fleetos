@@ -1,4 +1,4 @@
-import { getSession, teslaRequestForSession } from '../../../_lib/auth.js';
+import { getSession, teslaRequestForSession } from '../../_lib/auth.js';
 import {
   SERVICE_HISTORY_UNAVAILABLE_MESSAGE,
   classifyServiceHistoryError,
@@ -7,8 +7,8 @@ import {
   normalizeServiceVisit,
   summarizeServiceHistory,
   visitCanIncludeInvoice,
-} from '../../../_lib/teslaServiceHistory.js';
-import { teslaVehicleTags } from '../../../_lib/teslaVehicleTelemetry.js';
+} from '../../_lib/teslaServiceHistory.js';
+import { teslaVehicleTags } from '../../_lib/teslaVehicleTelemetry.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
 const DETAIL_LIMIT = 8;
