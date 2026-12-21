@@ -1,10 +1,11 @@
 const dataRows = [
-  ['Vehicle Status', 'Battery level, charging state, range, and online state', 'Charging optimization, readiness alerts, and fleet monitoring', 'Sync or streaming when available'],
-  ['Location', 'Precise GPS location and parking context', 'Fleet map, utilization history, pickup planning, and owner intelligence', 'Sync or streaming when permission is granted'],
-  ['Odometer & Trips', 'Mileage, trip context, and historical movement snapshots', 'Maintenance intervals, earnings estimates, and utilization analysis', 'After telemetry syncs'],
-  ['Tire Pressure & Health', 'TPMS, battery, service, and health-related vehicle signals when Tesla provides them', 'Predictive maintenance, safety reminders, and downtime prevention', 'Sync or streaming when available'],
-  ['Software & Alerts', 'Software version, vehicle alerts, service mode, and update status', 'Proactive recommendations and owner readiness checks', 'After telemetry syncs'],
-  ['Fleet Telemetry', 'Available telemetry fields from connected vehicles', 'AI agent intelligence, charging plans, pricing context, and operational memory', 'Streaming if enabled, otherwise cached syncs'],
+  ['Vehicle Status', 'Battery level, charging state, range, and online or asleep state', 'Charging optimization, readiness alerts, and fleet monitoring', 'On-demand REST sync, including cached last-known reads for sleeping cars'],
+  ['Location', 'Precise GPS location and parking context when the car is awake and location permission is granted', 'Fleet map, utilization history, pickup planning, and owner intelligence', 'On-demand REST sync when permission is granted'],
+  ['Odometer & Trips', 'Mileage, trip context, and historical movement snapshots', 'Maintenance intervals, earnings estimates, and utilization analysis', 'After an on-demand telemetry sync'],
+  ['Tire Pressure & Health', 'TPMS, battery, service, and health-related vehicle signals when Tesla provides them', 'Predictive maintenance, safety reminders, and downtime prevention', 'On-demand REST sync when Tesla returns the fields'],
+  ['Software & Alerts', 'Software version, vehicle alerts, service mode, and update status', 'Proactive recommendations and owner readiness checks', 'After an on-demand telemetry sync'],
+  ['Service History', 'Finished Tesla service visits and invoice totals when Tesla returns them', 'Owner maintenance records next to fleet operations and net-profit math', 'On-demand REST read of Tesla service history'],
+  ['Fleet Telemetry', 'OwnerFleet currently reads vehicle fields through on-demand cached REST requests. Tesla Fleet Telemetry streaming is not enabled in this beta.', 'AI agent intelligence, charging plans, pricing context, and operational memory', 'On-demand cached REST reads'],
 ];
 
 export default function TeslaDataAccessDisclosure({ compact = false, tone = 'dark' }) {
@@ -23,7 +24,7 @@ export default function TeslaDataAccessDisclosure({ compact = false, tone = 'dar
             Minimum data for useful AI fleet operations.
           </h2>
           <p className={`mt-3 max-w-3xl text-sm leading-6 ${light ? 'text-slate-600' : 'text-slate-400'}`}>
-            OwnerFleet only requests data needed for AI agent features, fleet monitoring, predictive maintenance, charging advice, location intelligence, and earnings optimization.
+            OwnerFleet only requests data needed for AI agent features, fleet monitoring, predictive maintenance, charging advice, location intelligence, and earnings optimization. Reads are on-demand REST calls, including Tesla cached vehicle data for sleeping cars. Fleet Telemetry streaming is not used yet.
           </p>
         </div>
         <span className={`shrink-0 rounded-full border px-3 py-1 text-xs font-black uppercase ${

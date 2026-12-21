@@ -54,7 +54,6 @@ import { AUTH_INIT_TIMEOUT_MS, SESSION_CHECK_TIMEOUT_MS } from './auth/authTimeo
 import { useFleetAuthStatus } from './auth/FleetAuthContext';
 import { canUseTeslaTelemetry } from './services/betaCompliance';
 import { getFleetOsSession, sessionCheckFromError, sessionCheckFromPayload } from './services/sessionService';
-import { sendTeslaChargingCommand } from './services/teslaChargingService';
 import { routeToOperationsTab } from './utils/operationsUtils';
 import { shouldRestoreConnectedSessionToCommand } from './utils/teslaLaunchRoutes';
 
@@ -237,7 +236,6 @@ export default function App() {
 function FleetApp() {
   const [selectedVehicle, setSelectedVehicle] = useState(null);
   const [pendingCommand, setPendingCommand] = useState(null);
-  const [commandBusy, setCommandBusy] = useState(false);
   const [, setComplianceRevision] = useState(0);
   const [route, navigate] = useHashRoute();
   const isPublicRoute = route === 'landing';
@@ -425,17 +423,10 @@ function FleetApp() {
   const confirmCommand = async () => {
     if (!pendingCommand) return;
     if (pendingCommand.teslaAction) {
-      setCommandBusy(true);
-      try {
-        await sendTeslaChargingCommand(pendingCommand.teslaAction);
-      } catch (error) {
-        setPendingCommand((current) => (
-          current ? { ...current, error: error.message || 'Tesla rejected the charging command.' } : current
-        ));
-        setCommandBusy(false);
-        return;
-      }
-      setCommandBusy(false);
+      setPendingCommand((current) => (
+        current ? { ...current, error: 'Direct charging commands need Tesla virtual-key pairing, which is planned next. OwnerFleet did not send this command.' } : current
+      ));
+      return;
     }
     enqueueCommand(pendingCommand.command, pendingCommand.priority);
     setPendingCommand(null);
@@ -952,7 +943,7 @@ function FleetApp() {
 
       <CommandSafetyModal
         pendingCommand={pendingCommand}
-        confirming={commandBusy}
+        confirming={false}
         onCancel={() => setPendingCommand(null)}
         onConfirm={confirmCommand}
       />

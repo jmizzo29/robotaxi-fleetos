@@ -7,6 +7,9 @@ const IDLE_STATES = new Set(['Parked', 'Online', 'Asleep', 'Offline']);
 export function telemetrySourceLabel(vehicle, { mock = false, preview = false } = {}) {
   if (preview) return 'Preview · sample car';
   if (mock || vehicle?.isReal === false) return 'Simulated · demo car';
+  if (vehicle?.telemetryCached || vehicle?.telemetrySource === 'cached') {
+    return 'Last known Tesla state · cached';
+  }
   return 'Live Tesla telemetry';
 }
 

@@ -31,4 +31,19 @@ describe('mergeWithSimulation', () => {
     const previous = [{ id: 'tesla-1', vin: '5YJ3', isReal: true, display_name: 'Model Y' }];
     expect(mergeWithSimulation([], [...previous, ...demoFleet])).toEqual(previous);
   });
+
+  it('labels cached asleep telemetry as last known without inventing a wake', () => {
+    const [vehicle] = mergeWithSimulation([{
+      id: 'abc',
+      vin: '5YJ3',
+      display_name: 'Model Y',
+      state: 'asleep',
+      battery: 61,
+      telemetrySource: 'cached',
+      telemetryCached: true,
+    }], demoFleet);
+    expect(vehicle.assignment).toMatch(/last known/i);
+    expect(vehicle.telemetryCached).toBe(true);
+    expect(vehicle.battery).toBe(61);
+  });
 });

@@ -21,6 +21,16 @@ const TESLA_PARTNER_DOMAIN = process.env.TESLA_PARTNER_DOMAIN || '';
 const AI_PROVIDER = (process.env.AI_PROVIDER || '').toLowerCase();
 const AI_MODEL = process.env.AI_MODEL || (AI_PROVIDER === 'xai' ? 'grok-4' : 'claude-sonnet-4-5');
 const { calculateDynamicPrice } = require('./src/services/pricingEngine');
+const {
+  teslaVehicleTags,
+  teslaTimestampToIso,
+  sanitizeCachedVehicleData,
+  isCachedVehicleDataUnavailable,
+  extractServiceHistoryRows,
+  normalizeServiceVisit,
+  visitCanIncludeInvoice,
+  TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+} = require('./src/services/teslaFleetExtras');
 const DEFAULT_ALLOWED_ORIGINS = [
   'http://localhost:5173',
   'http://localhost:5174',
@@ -676,18 +686,22 @@ async function teslaRequest(path, options = {}) {
   return response.data;
 }
 
-function normalizeVehicle(vehicle, telemetry = {}) {
-  const chargeState = telemetry.charge_state || vehicle.charge_state || {};
-  const driveState = telemetry.drive_state || vehicle.drive_state || {};
-  const locationData = telemetry.location_data || vehicle.location_data || {};
-  const vehicleState = telemetry.vehicle_state || vehicle.vehicle_state || {};
-  const vin = vehicle.vin || telemetry.vin;
-  const state = vehicle.state || telemetry.state || 'unknown';
+function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
+  const source = options.source || (vehicle.state === 'online' ? 'live' : 'none');
+  const cached = source === 'cached';
+  const safeTelemetry = cached ? sanitizeCachedVehicleData(telemetry) : (telemetry || {});
+  const chargeState = safeTelemetry.charge_state || vehicle.charge_state || {};
+  const driveState = cached ? {} : (safeTelemetry.drive_state || vehicle.drive_state || {});
+  const locationData = cached ? {} : (safeTelemetry.location_data || vehicle.location_data || {});
+  const vehicleState = safeTelemetry.vehicle_state || vehicle.vehicle_state || {};
+  const vin = vehicle.vin || safeTelemetry.vin;
+  const state = vehicle.state || safeTelemetry.state || 'unknown';
   const status = driveState.shift_state
     ? 'DRIVING'
     : state === 'online'
       ? 'PARKED'
       : state;
+  const previous = options.previous || {};
 
   return {
     id: vehicle.id_s || vehicle.id || vin,
@@ -697,27 +711,46 @@ function normalizeVehicle(vehicle, telemetry = {}) {
     charge_state: chargeState,
     drive_state: {
       ...driveState,
-      latitude: driveState.latitude ?? locationData.latitude,
-      longitude: driveState.longitude ?? locationData.longitude,
-      heading: driveState.heading ?? locationData.heading,
-      gps_as_of: driveState.gps_as_of ?? locationData.gps_as_of,
+      latitude: driveState.latitude ?? locationData.latitude ?? previous.latitude,
+      longitude: driveState.longitude ?? locationData.longitude ?? previous.longitude,
+      heading: driveState.heading ?? locationData.heading ?? previous.heading,
+      gps_as_of: driveState.gps_as_of ?? locationData.gps_as_of ?? previous.gpsAsOf,
     },
     location_data: locationData,
     vehicle_state: vehicleState,
     status,
-    battery: chargeState.battery_level,
-    latitude: driveState.latitude ?? locationData.latitude,
-    longitude: driveState.longitude ?? locationData.longitude,
-    chargingState: chargeState.charging_state,
-    softwareVersion: vehicleState.car_version,
-    locked: vehicleState.locked,
-    serviceMode: vehicleState.service_mode,
-    odometer: vehicleState.odometer,
-    speed: driveState.speed,
-    heading: driveState.heading ?? locationData.heading,
-    gpsAsOf: driveState.gps_as_of ?? locationData.gps_as_of,
+    battery: chargeState.battery_level ?? previous.battery,
+    latitude: driveState.latitude ?? locationData.latitude ?? previous.latitude,
+    longitude: driveState.longitude ?? locationData.longitude ?? previous.longitude,
+    chargingState: chargeState.charging_state ?? previous.chargingState,
+    softwareVersion: vehicleState.car_version ?? previous.softwareVersion,
+    locked: vehicleState.locked ?? previous.locked,
+    serviceMode: vehicleState.service_mode ?? previous.serviceMode,
+    odometer: vehicleState.odometer ?? previous.odometer,
+    speed: cached ? previous.speed : driveState.speed,
+    heading: cached ? previous.heading : (driveState.heading ?? locationData.heading),
+    gpsAsOf: cached ? previous.gpsAsOf : (driveState.gps_as_of ?? locationData.gps_as_of),
+    telemetrySource: source,
+    telemetryCached: cached,
+    cachedAt: cached
+      ? (teslaTimestampToIso(chargeState.timestamp) || teslaTimestampToIso(vehicleState.timestamp))
+      : null,
     syncedAt: new Date().toISOString(),
   };
+}
+
+async function fetchCachedVehicleData(vehicle) {
+  const tags = teslaVehicleTags(vehicle);
+  let lastError = null;
+  for (const tag of tags) {
+    try {
+      return await teslaRequest(`/api/1/vehicles/${encodeURIComponent(tag)}/vehicle_data_cached`);
+    } catch (error) {
+      lastError = error;
+      if (Number(error.response?.status) !== 404) throw error;
+    }
+  }
+  throw lastError;
 }
 
 async function fetchVehicles() {
@@ -727,21 +760,29 @@ async function fetchVehicles() {
   const enriched = await Promise.all(
     vehicles.map(async (vehicle) => {
       const vin = vehicle.vin || vehicle.id_s || vehicle.id;
+      if (!vin) return normalizeVehicle(vehicle);
 
-      if (!vin || vehicle.state !== 'online') {
-        return normalizeVehicle(vehicle);
+      if (vehicle.state === 'online') {
+        try {
+          const telemetryPayload = await teslaRequest(`/api/1/vehicles/${vin}/vehicle_data`, {
+            params: {
+              endpoints: 'charge_state;drive_state;location_data;vehicle_state',
+            },
+          });
+          return normalizeVehicle(vehicle, telemetryPayload.response || {}, { source: 'live' });
+        } catch (error) {
+          console.warn(`Tesla live telemetry unavailable for ${vin}: ${error.response?.status || error.message}`);
+        }
       }
 
       try {
-        const telemetryPayload = await teslaRequest(`/api/1/vehicles/${vin}/vehicle_data`, {
-          params: {
-            endpoints: 'charge_state;drive_state;location_data;vehicle_state',
-          },
-        });
-        return normalizeVehicle(vehicle, telemetryPayload.response || {});
+        const cachedPayload = await fetchCachedVehicleData(vehicle);
+        return normalizeVehicle(vehicle, cachedPayload.response || {}, { source: 'cached' });
       } catch (error) {
-        console.warn(`Tesla telemetry unavailable for ${vin}: ${error.response?.status || error.message}`);
-        return normalizeVehicle(vehicle);
+        if (!isCachedVehicleDataUnavailable(error)) {
+          console.warn(`Tesla cached telemetry unavailable for ${vin}: ${error.response?.status || error.message}`);
+        }
+        return normalizeVehicle(vehicle, {}, { source: 'none' });
       }
     }),
   );
@@ -1144,6 +1185,59 @@ app.get('/api/vehicles/:vin/charging/history', async (req, res) => {
   }
 });
 
+app.get('/api/vehicles/:vin/service_history', async (req, res) => {
+  try {
+    const payload = await teslaRequest(`/api/1/vehicles/${encodeURIComponent(req.params.vin)}/service_history`, {
+      params: { per_page: 20, page: 1 },
+    });
+    const rows = extractServiceHistoryRows(payload);
+    const visits = [];
+    for (const [index, row] of rows.entries()) {
+      const base = normalizeServiceVisit(row);
+      if (index < 8 && visitCanIncludeInvoice(base) && base.id) {
+        try {
+          const detailPayload = await teslaRequest(
+            `/api/1/vehicles/${encodeURIComponent(req.params.vin)}/service_history/${encodeURIComponent(base.id)}`,
+          );
+          visits.push(normalizeServiceVisit(row, detailPayload.response || detailPayload));
+        } catch {
+          visits.push(base);
+        }
+      } else {
+        visits.push(base);
+      }
+    }
+    const paid = visits.filter((visit) => Number.isFinite(Number(visit.customerPaid)));
+    res.json({
+      visits,
+      summary: {
+        visitCount: visits.length,
+        visitsWithCost: paid.length,
+        paidTotal: paid.length ? paid.reduce((sum, visit) => sum + Number(visit.customerPaid), 0) : null,
+      },
+      available: true,
+    });
+  } catch (error) {
+    const status = error.status || error.response?.status || 502;
+    if (status === 403 || status === 404 || status === 408 || status === 503) {
+      res.json({
+        visits: [],
+        summary: { visitCount: 0, visitsWithCost: 0, paidTotal: null },
+        available: false,
+        message: status === 403
+          ? 'Tesla has no ownership start date on file for this vehicle, so service history cannot be shown yet.'
+          : 'Tesla service history is temporarily unavailable. Existing Tesla connection and fleet data are unchanged.',
+      });
+      return;
+    }
+    res.status(status).json({
+      error: 'TESLA_SERVICE_HISTORY_UNAVAILABLE',
+      message: error.response?.data?.error || error.message,
+      visits: [],
+    });
+  }
+});
+
 app.post('/api/vehicles/:vin/charging/command', async (req, res) => {
   const action = String(req.body?.action || '').trim().toLowerCase();
   const commands = {
@@ -1154,6 +1248,13 @@ app.post('/api/vehicles/:vin/charging/command', async (req, res) => {
   const path = commands[action];
   if (!path) {
     res.status(400).json({ error: 'TESLA_CHARGE_COMMAND_INVALID', message: 'Use start, stop, or set_limit.' });
+    return;
+  }
+  if (String(process.env.TESLA_ALLOW_UNSIGNED_COMMANDS || '').trim() !== '1') {
+    res.status(409).json({
+      error: 'TESLA_VIRTUAL_KEY_REQUIRED',
+      message: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+    });
     return;
   }
   try {

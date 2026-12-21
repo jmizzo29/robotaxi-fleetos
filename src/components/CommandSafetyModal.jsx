@@ -36,7 +36,7 @@ export default function CommandSafetyModal({ pendingCommand, onCancel, onConfirm
           <p className="mb-1 text-xs font-black uppercase tracking-[0.22em] text-sky-300">COMMAND SAFETY</p>
           <h2 className="text-2xl font-black tracking-tight text-white">Confirm this action</h2>
           <p className="mt-2 text-sm leading-6 text-slate-400">
-            This will be queued, audited, and executed only within Tesla-approved boundaries.
+            This will be queued and audited. Direct Tesla charging commands stay blocked until virtual-key pairing is added.
           </p>
         </div>
 

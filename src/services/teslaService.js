@@ -109,9 +109,11 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       targetLat: vehicle.targetLat ?? previousReal?.targetLat ?? null,
       targetLng: vehicle.targetLng ?? previousReal?.targetLng ?? null,
       assignment:
-        vehicle.state === 'online'
-          ? `Synced Tesla telemetry${vehicle.speed ? `, ${vehicle.speed} mph` : ''}`
-          : `Tesla state: ${vehicle.state || 'unknown'}`,
+        vehicle.telemetrySource === 'cached' || vehicle.telemetryCached
+          ? `Last known Tesla state${vehicle.battery != null ? `, ${Math.round(vehicle.battery)}%` : ''} · car not woken`
+          : vehicle.state === 'online'
+            ? `Synced Tesla telemetry${vehicle.speed ? `, ${vehicle.speed} mph` : ''}`
+            : `Tesla state: ${vehicle.state || 'unknown'}`,
       revenue: vehicle.revenue ?? 0,
       ...(utilization !== undefined ? { utilization } : {}),
       profitability: finiteOrPrevious(vehicle.profitability, previousReal?.profitability),
@@ -129,6 +131,9 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       locked: vehicle.locked,
       serviceMode: vehicle.serviceMode,
       syncedAt: vehicle.syncedAt,
+      telemetrySource: vehicle.telemetrySource,
+      telemetryCached: Boolean(vehicle.telemetryCached || vehicle.telemetrySource === 'cached'),
+      cachedAt: vehicle.cachedAt,
       color: '#00ff9f',
     };
 

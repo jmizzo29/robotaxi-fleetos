@@ -27,6 +27,17 @@ describe('telemetryUtils', () => {
     expect(payload.totalCount).toBe(7);
   });
 
+  it('labels cached asleep telemetry as last known without claiming a live read', () => {
+    const payload = getTelemetrySheetPayload({
+      ...fleet[1],
+      battery: 61,
+      telemetrySource: 'cached',
+      telemetryCached: true,
+    }, 'CAB-02', { state: 'success' });
+    expect(payload.statusLine).toMatch(/last known cached state/i);
+    expect(payload.rows.find((row) => row.label === 'battery')?.value).toBe('61%');
+  });
+
   it('reads nested Tesla telemetry fields when top-level values are missing', () => {
     const telemetry = extractVehicleTelemetry({
       state: 'online',

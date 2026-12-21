@@ -130,7 +130,11 @@ export function getTelemetrySheetPayload(vehicle, cab, realSyncStatus = null) {
 
   return {
     cab,
-    statusLine: offline ? 'Asleep · wake & sync for live telemetry' : `${telemetry.state} · telemetry live`,
+    statusLine: vehicle?.telemetryCached || vehicle?.telemetrySource === 'cached'
+      ? `${telemetry.state} · last known cached state, car not woken`
+      : offline
+        ? 'Asleep · wake & sync for live telemetry'
+        : `${telemetry.state} · telemetry live`,
     offline,
     rows,
     filledCount: rows.filter((row) => row.value && row.value !== '—').length,

@@ -8,9 +8,10 @@ const capabilityGroups = [
     items: [
       ['Vehicle identity', 'VIN, display name, online/asleep state'],
       ['Location', 'GPS coordinates, heading, last GPS timestamp'],
-      ['Battery', 'Charge percentage and charging state'],
+      ['Battery', 'Charge percentage and charging state, including cached last-known reads while asleep'],
       ['Charge history', 'Recent sessions, billed amount, and site location when Tesla returns them'],
-      ['Vehicle state', 'Odometer, speed, lock state, service mode, software version'],
+      ['Service history', 'Finished Tesla service visits and invoice totals when Tesla returns them'],
+      ['Vehicle state', 'Odometer, lock state, service mode, software version; live speed only while awake'],
     ],
   },
   {
@@ -19,7 +20,7 @@ const capabilityGroups = [
     items: [
       ['Sync telemetry', 'Refresh the latest Fleet API vehicle data'],
       ['Wake vehicle', 'Ask Tesla to bring an asleep vehicle online'],
-      ['Charging commands', 'Start/stop charging and set charge limit, after confirmation'],
+      ['Charging commands', 'Disabled until Tesla virtual-key pairing is added. Charge state still syncs.'],
       ['Show on map', 'Jump the operations view to the selected vehicle'],
       ['AI review', 'Ask the OwnerFleet AI layer to explain risk and next best action'],
     ],
@@ -135,7 +136,11 @@ export default function TeslaCapabilitiesPanel({
               <Metric label="Vehicle" value={vehicle?.name || vehicle?.display_name || 'No Tesla'} tone="text-emerald-300" />
               <Metric label="State" value={vehicleState} tone={vehicleState === 'online' ? 'text-emerald-300' : 'text-amber-300'} />
               <Metric label="Battery" value={vehicle?.battery !== undefined ? `${vehicle.battery}%` : 'Pending'} tone="text-sky-300" />
-              <Metric label="Synced" value={lastSynced} tone="text-violet-300" />
+              <Metric
+                label="Telemetry"
+                value={vehicle?.telemetryCached || vehicle?.telemetrySource === 'cached' ? 'Last known' : lastSynced}
+                tone="text-violet-300"
+              />
             </div>
           </div>
 
@@ -176,29 +181,27 @@ export default function TeslaCapabilitiesPanel({
                 <>
                   <button
                     type="button"
-                    onClick={() => onQueueCommand?.(
-                      `Start charging ${vehicle.name || vehicle.display_name || 'Tesla'}`,
-                      'HIGH',
-                      { teslaAction: { vin: vehicle.vin, action: 'start' } },
-                    )}
-                    className="rounded-lg border border-teal-400/30 bg-teal-400/10 px-4 py-3 text-left text-sm font-black text-teal-100 transition hover:bg-teal-400/20"
+                    disabled
+                    className="rounded-lg border border-teal-400/30 bg-teal-400/10 px-4 py-3 text-left text-sm font-black text-teal-100 opacity-50"
                   >
                     Start charging
                   </button>
                   <button
                     type="button"
-                    onClick={() => onQueueCommand?.(
-                      `Stop charging ${vehicle.name || vehicle.display_name || 'Tesla'}`,
-                      'HIGH',
-                      { teslaAction: { vin: vehicle.vin, action: 'stop' } },
-                    )}
-                    className="rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-black text-slate-100 transition hover:bg-white/10"
+                    disabled
+                    className="rounded-lg border border-white/10 bg-white/5 px-4 py-3 text-left text-sm font-black text-slate-100 opacity-50"
                   >
                     Stop charging
                   </button>
                 </>
               )}
             </div>
+
+            {vehicle?.vin && (
+              <p className="mt-4 text-sm leading-6 text-slate-400">
+                Direct charging commands need Tesla virtual-key pairing, which is planned next. OwnerFleet still shows charge state, billed sessions, and fleet net profit.
+              </p>
+            )}
 
             {wakeStatus && (
               <div

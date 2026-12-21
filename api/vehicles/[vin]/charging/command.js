@@ -2,6 +2,12 @@ import { getSession, teslaRequestForSession } from '../../../_lib/auth.js';
 import { RATE_LIMITS, checkVinRateLimit } from '../../../_lib/rateLimits.js';
 import { auditEvent } from '../../../_lib/security.js';
 import { MISSING_CHARGING_SCOPE_MESSAGE, isMissingChargingScopeError } from '../../../_lib/teslaScopes.js';
+import {
+  TESLA_VIRTUAL_KEY_REQUIRED,
+  TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+  isUnsignedVehicleCommandError,
+  unsignedChargingCommandsEnabled,
+} from '../../../_lib/teslaCommands.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
 
@@ -64,6 +70,14 @@ export default async function handler(req, res) {
       return;
     }
 
+    if (!unsignedChargingCommandsEnabled()) {
+      res.status(409).json({
+        error: TESLA_VIRTUAL_KEY_REQUIRED,
+        message: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+      });
+      return;
+    }
+
     const rateLimit = await checkVinRateLimit({
       userId: session.userId,
       vin,
@@ -110,6 +124,14 @@ export default async function handler(req, res) {
         error: 'MISSING_CHARGING_SCOPE',
         message: MISSING_CHARGING_SCOPE_MESSAGE,
         hasChargingCmds: false,
+      });
+      return;
+    }
+
+    if (isUnsignedVehicleCommandError(error)) {
+      res.status(409).json({
+        error: TESLA_VIRTUAL_KEY_REQUIRED,
+        message: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
       });
       return;
     }

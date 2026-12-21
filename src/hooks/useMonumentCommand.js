@@ -199,7 +199,7 @@ export default function useMonumentCommand({
       },
       footer: fleetAsleep
         ? {
-          line: 'CAB asleep — wake & sync to load all telemetry.',
+          line: 'CAB asleep — last known battery can load without waking. Wake only for live GPS.',
           doItLabel: wakingFleet || isLoadingReal ? 'Syncing…' : 'Wake & sync',
           onDoItOverride: () => {
             if (wakingFleet || isLoadingReal) return;

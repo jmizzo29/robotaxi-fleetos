@@ -11,10 +11,12 @@ export const legalCopy = {
       ['Deletion', 'Beta users can delete OwnerFleet backend data from Settings. Tesla access can be revoked from Tesla account/app third-party access controls.'],
     ],
     dataRows: [
-      ['vehicle status', 'battery · charging · range'],
+      ['vehicle status', 'battery · charging · range · cached last-known reads while asleep'],
       ['charge history', 'sessions · billed kWh · site when Tesla returns it'],
-      ['location', 'GPS when permitted'],
+      ['service history', 'finished visits · invoice totals when Tesla returns them'],
+      ['location', 'GPS when permitted and the car is awake'],
       ['fleet health', 'odometer · software · alerts'],
+      ['data reads', 'on-demand cached REST · Fleet Telemetry streaming is not enabled'],
     ],
   },
   terms: {
