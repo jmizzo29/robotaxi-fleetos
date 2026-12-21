@@ -5,6 +5,7 @@ import { evaluateAutomations } from '../../utils/agentAutomations';
 import { buildExceptionQueue } from '../../utils/exceptionQueue';
 import { buildFleetEconomics } from '../../utils/ownerEconomics';
 import { hasTrustedFleetRevenue } from '../../utils/vehicleDisplayUtils';
+import TeslaServiceHistoryList from '../TeslaServiceHistoryList';
 import CrewHandoff from './CrewHandoff';
 import ExceptionQueue from './ExceptionQueue';
 import { monument, monumentType } from './monumentTokens';
@@ -202,6 +203,11 @@ export default function OperationsDesk({
             </p>
           )}
         </div>
+        {realFleet.find((vehicle) => vehicle.vin)?.vin && (
+          <section>
+            <TeslaServiceHistoryList vin={realFleet.find((vehicle) => vehicle.vin).vin} compact />
+          </section>
+        )}
         <section>
           <p className={monumentType.label} style={{ color: monument.ink }}>Electricity rate</p>
           <label className="mt-3 flex items-center justify-between gap-3 border-b py-2" style={{ borderColor: monument.hairline }}>

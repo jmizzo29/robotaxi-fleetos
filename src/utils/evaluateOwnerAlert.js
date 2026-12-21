@@ -190,14 +190,13 @@ export function isOwnerAlertCooldownActive(lastSentAt, now = new Date(), options
   return now.getTime() - date.getTime() < cooldown;
 }
 
-export function chargeConfirmFromAlert(alert, action = 'start') {
+export function chargeConfirmFromAlert(alert) {
   const name = alert?.vehicleName || 'Tesla';
   return {
-    title: 'Start charging?',
-    body: `Ask Tesla to start charging ${name}. Tesla still decides whether the vehicle can charge.`,
-    primaryLabel: 'Confirm',
-    command: `Start charging ${name}`,
-    teslaAction: { vin: alert.vin, action },
+    title: 'Charging command unavailable',
+    body: `Direct charging commands for ${name} need Tesla virtual-key pairing, which is planned next. OwnerFleet can still show charge state and billed sessions.`,
+    primaryLabel: 'Got it',
+    command: `Charge ${name} after virtual-key pairing`,
   };
 }
 

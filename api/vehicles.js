@@ -4,38 +4,9 @@ import { isProductionRuntime, vehiclesDebugAccess } from './_lib/prodGuards.js';
 import { RATE_LIMITS } from './_lib/rateLimits.js';
 import { applyVehiclePrivacy, auditEvent, privacyMode } from './_lib/security.js';
 import { notifyOwnerAlertsForUser } from './_lib/ownerAlertNotify.js';
+import { enrichVehicleTelemetry } from './_lib/teslaVehicleTelemetry.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
-
-function normalizeVehicle(vehicle, telemetry = {}) {
-  const chargeState = telemetry.charge_state || vehicle.charge_state || {};
-  const driveState = telemetry.drive_state || vehicle.drive_state || {};
-  const vehicleState = telemetry.vehicle_state || vehicle.vehicle_state || {};
-  const locationData = telemetry.location_data || vehicle.location_data || {};
-
-  return {
-    ...vehicle,
-    ...telemetry,
-    id: vehicle.id_s || vehicle.id,
-    vin: vehicle.vin,
-    display_name: vehicle.display_name || vehicleState.vehicle_name || 'My Tesla',
-    state: vehicle.state,
-    status: driveState.shift_state ? 'DRIVING' : vehicle.state === 'online' ? 'PARKED' : vehicle.state?.toUpperCase(),
-    battery: chargeState.battery_level,
-    latitude: driveState.latitude ?? locationData.latitude,
-    longitude: driveState.longitude ?? locationData.longitude,
-    chargingState: chargeState.charging_state,
-    chargeLimit: chargeState.charge_limit_soc,
-    softwareVersion: vehicleState.car_version,
-    locked: vehicleState.locked,
-    serviceMode: vehicleState.service_mode,
-    odometer: vehicleState.odometer,
-    speed: driveState.speed,
-    heading: driveState.heading ?? locationData.heading,
-    gpsAsOf: driveState.gps_as_of ?? locationData.gps_as_of,
-    syncedAt: new Date().toISOString(),
-  };
-}
 
 async function saveVehicleTelemetry(fleetId, vehicles) {
   if (!hasPostgres()) return;
@@ -57,16 +28,16 @@ async function saveVehicleTelemetry(fleetId, vehicles) {
         fleet_id = excluded.fleet_id,
         state = excluded.state,
         status = excluded.status,
-        battery_level = excluded.battery_level,
-        latitude = excluded.latitude,
-        longitude = excluded.longitude,
-        heading = excluded.heading,
-        speed = excluded.speed,
-        odometer = excluded.odometer,
-        charging_state = excluded.charging_state,
-        software_version = excluded.software_version,
-        locked = excluded.locked,
-        service_mode = excluded.service_mode,
+        battery_level = coalesce(excluded.battery_level, fleetos_vehicles.battery_level),
+        latitude = coalesce(excluded.latitude, fleetos_vehicles.latitude),
+        longitude = coalesce(excluded.longitude, fleetos_vehicles.longitude),
+        heading = coalesce(excluded.heading, fleetos_vehicles.heading),
+        speed = coalesce(excluded.speed, fleetos_vehicles.speed),
+        odometer = coalesce(excluded.odometer, fleetos_vehicles.odometer),
+        charging_state = coalesce(excluded.charging_state, fleetos_vehicles.charging_state),
+        software_version = coalesce(excluded.software_version, fleetos_vehicles.software_version),
+        locked = coalesce(excluded.locked, fleetos_vehicles.locked),
+        service_mode = coalesce(excluded.service_mode, fleetos_vehicles.service_mode),
         raw = excluded.raw,
         last_synced_at = excluded.last_synced_at,
         updated_at = now()`,
@@ -131,6 +102,18 @@ async function getCachedVehicles(fleetId, maxAgeSeconds = RATE_LIMITS.telemetry_
     [fleetId, maxAgeSeconds],
   );
 
+  return rows.map((row) => row.raw).filter(Boolean);
+}
+
+async function getLastKnownVehicles(fleetId) {
+  if (!hasPostgres()) return [];
+  const { rows } = await query(
+    `select raw
+     from fleetos_vehicles
+     where fleet_id = $1
+     order by last_synced_at desc nulls last`,
+    [fleetId],
+  );
   return rows.map((row) => row.raw).filter(Boolean);
 }
 
@@ -223,24 +206,20 @@ export default async function handler(req, res) {
       return;
     }
 
+    const previousVehicles = await getLastKnownVehicles(context.fleet.id).catch(() => []);
     const response = await Promise.all(
       vehicles.map(async (vehicle) => {
-        if (vehicle.state !== 'online') {
-          return normalizeVehicle(vehicle);
-        }
+        const previous = previousVehicles.find((item) => (
+          (vehicle.vin && item.vin === vehicle.vin)
+          || String(item.id) === String(vehicle.id_s || vehicle.id)
+        )) || null;
 
-        try {
-          const telemetryPayload = await teslaRequestForSession(req, res, `/api/1/vehicles/${vehicle.id_s || vehicle.id}/vehicle_data`, {
-            baseURL: DEFAULT_FLEET_API_BASE,
-            params: {
-              endpoints: 'charge_state;drive_state;location_data;vehicle_state',
-            },
-          });
-
-          return normalizeVehicle(vehicle, telemetryPayload.response || {});
-        } catch {
-          return normalizeVehicle(vehicle);
-        }
+        return enrichVehicleTelemetry({
+          vehicle,
+          previous,
+          baseURL: DEFAULT_FLEET_API_BASE,
+          request: (path, options) => teslaRequestForSession(req, res, path, options),
+        });
       }),
     );
 

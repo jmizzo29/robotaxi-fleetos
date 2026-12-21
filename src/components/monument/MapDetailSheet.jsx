@@ -1,6 +1,8 @@
+import { Suspense, lazy } from 'react';
 import MonumentSheet from './MonumentSheet';
-import CommandMapPreview from '../home/CommandMapPreview';
 import { monument, monumentType } from './monumentTokens';
+
+const CommandMapPreview = lazy(() => import('../home/CommandMapPreview'));
 
 export default function MapDetailSheet({
   open,
@@ -36,21 +38,23 @@ export default function MapDetailSheet({
       )}
     >
       <div className="px-2">
-        <CommandMapPreview
-          fleet={fleet}
-          realFleet={realFleet}
-          totalEarnings={totalEarnings}
-          syncState={syncState}
-          teslaConnected={teslaConnected}
-          mock={mock}
-          preview={preview}
-          hubs={hubs}
-          spots={spots}
-          fallbackView={fallbackView}
-          mapHeightClass="h-[min(40dvh,360px)]"
-          bare
-          showChromeFooter={false}
-        />
+        <Suspense fallback={<div className="flex h-[min(40dvh,360px)] items-center justify-center text-sm text-white/50">Loading map…</div>}>
+          <CommandMapPreview
+            fleet={fleet}
+            realFleet={realFleet}
+            totalEarnings={totalEarnings}
+            syncState={syncState}
+            teslaConnected={teslaConnected}
+            mock={mock}
+            preview={preview}
+            hubs={hubs}
+            spots={spots}
+            fallbackView={fallbackView}
+            mapHeightClass="h-[min(40dvh,360px)]"
+            bare
+            showChromeFooter={false}
+          />
+        </Suspense>
       </div>
     </MonumentSheet>
   );

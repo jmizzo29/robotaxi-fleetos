@@ -22,10 +22,22 @@ export default function LandingHeroAmbience({ scene = 'night' }) {
       {photo.webp ? (
         <picture className="absolute inset-0 block h-full w-full">
           <source srcSet={photo.webp} type="image/webp" />
-          <img src={photo.jpeg} alt="" className={photo.imageClass} />
+          <img
+            src={photo.jpeg}
+            alt=""
+            className={photo.imageClass}
+            fetchPriority="high"
+            decoding="async"
+          />
         </picture>
       ) : (
-        <img src={photo.jpeg} alt="" className={photo.imageClass} />
+        <img
+          src={photo.jpeg}
+          alt=""
+          className={photo.imageClass}
+          fetchPriority="high"
+          decoding="async"
+        />
       )}
       {depot ? (
         <>

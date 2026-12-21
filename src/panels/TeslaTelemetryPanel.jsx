@@ -53,7 +53,9 @@ export default function TeslaTelemetryPanel({
           </h2>
           <p className="mt-2 max-w-2xl text-sm text-slate-400">
             {hasVehicle
-              ? `${vehicle.status || vehicle.state || 'Online'} - ${vehicle.chargingState || 'Charging status unavailable'}`
+              ? `${vehicle.status || vehicle.state || 'Online'} - ${vehicle.chargingState || 'Charging status unavailable'}${
+                vehicle.telemetryCached || vehicle.telemetrySource === 'cached' ? ' · last known, car not woken' : ''
+              }`
               : 'Sync Tesla telemetry to promote your real vehicle above the simulation layer.'}
           </p>
         </div>

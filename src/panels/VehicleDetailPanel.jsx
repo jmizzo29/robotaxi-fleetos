@@ -21,6 +21,9 @@ import { Button, Card, Chip, Metric, StatusDot } from '../ui';
 import { getVehicleOwnership } from '../data/vehicleOwnership';
 import { maskVin } from '../utils/vinPrivacy';
 import { getLocationHistory, summarizeLocationHistory } from '../services/locationHistory';
+import TeslaChargingCommandNotice from '../components/TeslaChargingCommandNotice';
+import TeslaServiceHistoryList from '../components/TeslaServiceHistoryList';
+import { teslaTelemetryFreshnessCopy, teslaTelemetrySourceLabel } from '../utils/teslaTelemetrySource';
 
 const TABS = [
   { id: 'overview', label: 'Overview' },
@@ -282,7 +285,7 @@ export default function VehicleDetailPanel({
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-xs font-medium text-ink-muted">
-                <Chip className="pointer-events-none">{vehicle.isReal ? 'Live Tesla' : 'Demo Vehicle'}</Chip>
+                <Chip className="pointer-events-none">{vehicle.isReal ? teslaTelemetrySourceLabel(vehicle) : 'Demo Vehicle'}</Chip>
                 {vehicle.vin && <span className="truncate">{maskVin(vehicle.vin)}</span>}
               </div>
               <h2 className="mt-3 truncate text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{name}</h2>
@@ -366,12 +369,15 @@ export default function VehicleDetailPanel({
         <div className="animate-fade-up space-y-4">
           <Card padding="p-0" className="overflow-hidden">
             <div className="flex items-center justify-between border-b border-ink/10 px-4 py-3 sm:px-5">
-              <p className="text-sm font-semibold text-ink">Live telemetry</p>
+              <p className="text-sm font-semibold text-ink">
+                {vehicle.telemetryCached || vehicle.telemetrySource === 'cached' ? 'Last known telemetry' : 'Live telemetry'}
+              </p>
               <span className="flex items-center gap-1.5 text-xs text-ink-muted">
                 <Clock className="h-3.5 w-3.5" />
-                Synced {formatTime(vehicle.syncedAt)}
+                Synced {formatTime(vehicle.cachedAt || vehicle.syncedAt)}
               </span>
             </div>
+            <p className="px-4 pt-4 text-sm text-ink-muted sm:px-5">{teslaTelemetryFreshnessCopy(vehicle)}</p>
             <div className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 sm:p-5">
               <DetailTile label="Battery" value={`${battery}%`} tone={battery < 30 ? 'text-status-caution' : 'text-status-ready'} icon={Battery} />
               <DetailTile label="Charge state" value={vehicle.chargingState || 'Unavailable'} icon={Zap} />
@@ -382,7 +388,13 @@ export default function VehicleDetailPanel({
                 value={vehicle.locked === undefined ? 'Unavailable' : vehicle.locked ? 'Yes' : 'No'}
                 icon={vehicle.locked === false ? LockOpen : Lock}
               />
-              <DetailTile label="GPS freshness" value={vehicle.gpsAsOf ? 'Live' : 'Unavailable'} icon={MapPin} />
+              <DetailTile
+                label="GPS freshness"
+                value={vehicle.gpsAsOf
+                  ? ((vehicle.telemetryCached || vehicle.telemetrySource === 'cached') ? 'Last known' : 'Live')
+                  : 'Unavailable'}
+                icon={MapPin}
+              />
               <DetailTile label="Software" value={vehicle.softwareVersion || 'Unavailable'} icon={Cpu} />
               <DetailTile label="Heading" value={Number.isFinite(Number(vehicle.heading)) ? `${Math.round(vehicle.heading)}°` : 'Unavailable'} icon={Navigation} />
               <DetailTile label="State" value={vehicle.status || vehicle.state || 'Unavailable'} icon={Activity} />
@@ -403,6 +415,7 @@ export default function VehicleDetailPanel({
               Commands are queued for your approval before they reach the vehicle — nothing executes automatically.
             </p>
           </Card>
+          {vehicle.vin && <TeslaChargingCommandNotice compact tone="light" />}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <ControlButton
@@ -420,22 +433,14 @@ export default function VehicleDetailPanel({
             <ControlButton
               icon={Zap}
               label="Start charging"
-              hint="Begin a charge session"
-              onClick={() => queueControl(
-                `Start a charging session for ${name}`,
-                'HIGH',
-                vehicle.vin ? { teslaAction: { vin: vehicle.vin, action: 'start' } } : {},
-              )}
+              hint="Needs virtual-key pairing"
+              disabled
             />
             <ControlButton
               icon={Zap}
               label="Stop charging"
-              hint="End the charge session"
-              onClick={() => queueControl(
-                `Stop charging ${name}`,
-                'HIGH',
-                vehicle.vin ? { teslaAction: { vin: vehicle.vin, action: 'stop' } } : {},
-              )}
+              hint="Needs virtual-key pairing"
+              disabled
             />
             <ControlButton
               icon={vehicle.locked === false ? Lock : LockOpen}
@@ -479,7 +484,12 @@ export default function VehicleDetailPanel({
       )}
 
       {activeTab === 'history' && (
-        <div className="animate-fade-up">
+        <div className="animate-fade-up space-y-4">
+          {vehicle.vin && (
+            <Card>
+              <TeslaServiceHistoryList vin={vehicle.vin} tone="light" />
+            </Card>
+          )}
           <HistoryTab vehicle={vehicle} />
         </div>
       )}

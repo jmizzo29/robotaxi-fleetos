@@ -8,7 +8,7 @@ import MonumentBottomChrome from './MonumentBottomChrome';
 import MonumentSwipeStrip from './MonumentSwipeStrip';
 import MonumentChargePanel from './MonumentChargePanel';
 import OperationsLedgerStrip from './OperationsLedgerStrip';
-import { sendTeslaChargingCommand } from '../../services/teslaChargingService';
+import { TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE } from '../../services/teslaChargingService';
 import { wakeTeslaVehicle } from '../../services/teslaService';
 import OperationsDesk from './OperationsDesk';
 import PlanDetailSheet from './PlanDetailSheet';
@@ -230,7 +230,12 @@ export default function MonumentOperations({
       window.setTimeout(() => setActionDone(''), 4000);
       return;
     }
-    requestChargeCommand({ vin: vehicle.vin, name, action: 'start' });
+    setChargeConfirm({
+      title: `Charging ${name} needs virtual-key pairing`,
+      body: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+      primaryLabel: 'Got it',
+      command: `Charge ${name} after virtual-key pairing`,
+    });
   };
 
   const handleWakeConfirm = async () => {
@@ -249,39 +254,17 @@ export default function MonumentOperations({
     }
   };
 
-  const requestChargeCommand = ({ vin, name, action: teslaAction, percent }) => {
-    const labels = {
-      start: { title: 'Start charging?', body: `Ask Tesla to start charging ${name}. Tesla still decides whether the vehicle can charge.`, command: `Start charging ${name}` },
-      stop: { title: 'Stop charging?', body: `Ask Tesla to stop charging ${name}.`, command: `Stop charging ${name}` },
-      set_limit: { title: `Set charge limit to ${percent}%?`, body: `Ask Tesla to set the charge limit for ${name} to ${percent}%.`, command: `Set charge limit on ${name} to ${percent}%` },
-    };
-    const copy = labels[teslaAction];
-    if (!copy) return;
+  const requestChargeCommand = ({ name }) => {
     setChargeConfirm({
-      title: copy.title,
-      body: copy.body,
-      primaryLabel: 'Confirm',
-      command: copy.command,
-      teslaAction: { vin, action: teslaAction, percent },
+      title: `Charging ${name || 'this car'} needs virtual-key pairing`,
+      body: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+      primaryLabel: 'Got it',
+      command: `Charge ${name || 'this car'} after virtual-key pairing`,
     });
   };
 
   const handleChargeConfirm = async () => {
-    if (!chargeConfirm?.teslaAction) return;
-    setConfirming(true);
-    try {
-      await sendTeslaChargingCommand(chargeConfirm.teslaAction);
-      onQueueCommand(chargeConfirm.command, 'HIGH');
-      setActionDone('Tesla charging command sent.');
-      setChargeConfirm(null);
-      window.setTimeout(() => setActionDone(''), 4000);
-    } catch (error) {
-      setChargeConfirm((current) => (
-        current ? { ...current, body: error.message || 'Tesla rejected the charging command.' } : current
-      ));
-    } finally {
-      setConfirming(false);
-    }
+    setChargeConfirm(null);
   };
 
   const handleNudgeRoute = async () => {

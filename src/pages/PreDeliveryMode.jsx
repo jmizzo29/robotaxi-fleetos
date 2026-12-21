@@ -1,19 +1,23 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import useOwnerOps from '../hooks/useOwnerOps';
 import { startTeslaOAuth } from '../services/teslaHealthService';
 import { MARKET_CITIES, cityById, hubsForCity } from '../data/robotaxiMarkets';
 import { previewFleetForCity } from '../data/previewFleet';
 import CityAlertStrip from '../components/monument/CityAlertStrip';
+import OwnerBriefPanel from '../components/monument/OwnerBriefPanel';
 import CommandDesk from '../components/monument/CommandDesk';
-import CommandMapPreview from '../components/home/CommandMapPreview';
+
 import CrewHandoff from '../components/monument/CrewHandoff';
 import HubReachPanel from '../components/monument/HubReachPanel';
 import UnitEconomicsCalculator from '../components/monument/UnitEconomicsCalculator';
 import { monument, monumentType } from '../components/monument/monumentTokens';
-import { DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
+import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
 import LandingHeader from '../components/landing/LandingHeader';
 
+const CommandMapPreview = lazy(() => import('../components/home/CommandMapPreview'));
+
 const TABS = [
+  { id: 'brief', label: 'Brief' },
   { id: 'market', label: 'City' },
   { id: 'profit', label: 'Profit' },
   { id: 'command', label: 'Command' },
@@ -24,7 +28,7 @@ const TABS = [
 export default function PreDeliveryMode({ onNavigate }) {
   const { update } = useOwnerOps();
   const [cityId, setCityId] = useState('austin');
-  const [tab, setTab] = useState('market');
+  const [tab, setTab] = useState('brief');
   const [model, setModel] = useState({
     ...DEFAULT_UNIT_ECONOMICS,
     fareMode: 'normal',
@@ -59,24 +63,29 @@ export default function PreDeliveryMode({ onNavigate }) {
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed" style={{ color: monument.inkMuted }}>
             Waiting on a Cybercab? Pick a city, read the local Robotaxi notes, and try the owner desk with sample cars. Nothing here is live Tesla telemetry.
           </p>
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed" style={{ color: monument.inkMuted }} data-testid="pre-delivery-commercial-note">
+            {CYBERCAB_COMMERCIAL_USE_NOTE}
+          </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {MARKET_CITIES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => changeCity(item.id)}
-              className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
-              style={{
-                borderColor: cityId === item.id ? monument.action : monument.hairline,
-                color: cityId === item.id ? monument.action : monument.inkMuted,
-              }}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
+        {tab !== 'brief' && (
+          <div className="flex flex-wrap gap-2">
+            {MARKET_CITIES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => changeCity(item.id)}
+                className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
+                style={{
+                  borderColor: cityId === item.id ? monument.action : monument.hairline,
+                  color: cityId === item.id ? monument.action : monument.inkMuted,
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-x-5 gap-y-2 border-b pb-3" style={{ borderColor: monument.hairline }}>
           {TABS.map((item) => (
@@ -91,6 +100,10 @@ export default function PreDeliveryMode({ onNavigate }) {
             </button>
           ))}
         </div>
+
+        {tab === 'brief' && (
+          <OwnerBriefPanel />
+        )}
 
         {tab === 'market' && (
           <CityAlertStrip homeCity={cityId} onChangeCity={changeCity} />
@@ -124,17 +137,19 @@ export default function PreDeliveryMode({ onNavigate }) {
               Preview map · sample cars and published hub pins
             </p>
             <div className="h-[min(38dvh,320px)] overflow-hidden rounded-xl border" style={{ borderColor: monument.hairline }}>
-              <CommandMapPreview
-                fleet={fleet}
-                realFleet={[]}
-                preview
-                hubs={hubs}
-                fallbackView={{ latitude: city.latitude, longitude: city.longitude, zoom: 10 }}
-                mapHeightClass="h-full"
-                bare
-                flush
-                showChromeFooter={false}
-              />
+              <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/50">Loading map…</div>}>
+                <CommandMapPreview
+                  fleet={fleet}
+                  realFleet={[]}
+                  preview
+                  hubs={hubs}
+                  fallbackView={{ latitude: city.latitude, longitude: city.longitude, zoom: 10 }}
+                  mapHeightClass="h-full"
+                  bare
+                  flush
+                  showChromeFooter={false}
+                />
+              </Suspense>
             </div>
             <HubReachPanel vehicles={fleet} homeCity={cityId} spots={[]} preview />
           </div>

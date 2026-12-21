@@ -1,0 +1,127 @@
+{
+  "updatedAt": "2026-12-21T16:00:00.000Z",
+  "updatedLabel": "Dec 21, 2026",
+  "disclaimer": "Market news — not live Tesla telemetry",
+  "items": [
+    {
+      "id": "contract-personal-use-2026-12-21",
+      "date": "2026-12-21",
+      "city": "National",
+      "category": "Contract",
+      "title": "First-buyer contract limits Cybercab to personal use",
+      "summary": "Tesla’s first-buyer paperwork says a privately owned Cybercab is for personal, non-commercial use only. Robotaxi network, ride-hail, delivery, or rental use needs Tesla’s written permission, so modeled ride earnings stay hypothetical until commercial owner use opens.",
+      "sourceLabel": "Electrek, Tesla Autonomy Subscription Agreement reports",
+      "sourceUrl": "https://electrek.co/2026/12/21/tesla-first-cybercab-buyer-commercial-use-ban/"
+    },
+    {
+      "id": "nhtsa-aq26-002-2026-12-21",
+      "date": "2026-12-21",
+      "city": "National",
+      "category": "Regulatory",
+      "title": "NHTSA Cybercab certification audit still open",
+      "summary": "NHTSA audit AQ26-002, covering how Tesla certified the Cybercab, has been open since Sep 3, 2026. No public close has been announced, so owners should treat certification questions as unresolved.",
+      "sourceLabel": "NHTSA Office of Defects Investigation",
+      "sourceUrl": "https://static.nhtsa.gov/odi/inv/2026/INOA-AQ26002-17078.pdf"
+    },
+    {
+      "id": "austin-round-rock-partial-2026-12-20",
+      "date": "2026-12-20",
+      "city": "Austin",
+      "category": "Zones",
+      "title": "Round Rock service partially resumed",
+      "summary": "After the Dec 15 Cybercab crash, Round Rock service came back only in part on Dec 19–20. Some destinations can be booked again while others stay blocked, so Austin owners cannot assume the north suburbs are fully open.",
+      "sourceLabel": "Drive Tesla, rider screenshots",
+      "sourceUrl": "https://driveteslacanada.ca/news/tesla-robotaxi-round-rock-cybercab-crash/"
+    },
+    {
+      "id": "delivery-wiring-2026-12-20",
+      "date": "2026-12-20",
+      "city": "National",
+      "category": "Delivery",
+      "title": "Invite-only buyers started receiving wiring instructions",
+      "summary": "Personal Cybercab orders remain invite-only. Wiring instructions began going out Dec 20, but a first private handover has not been confirmed. Treat delivery timing as reported, not scheduled.",
+      "sourceLabel": "Buyer reports, Tesla Newswire",
+      "sourceUrl": "https://www.basenor.com/blogs/news/tesla-cybercab-buyer-in-austin-expects-delivery-within-48-hours"
+    },
+    {
+      "id": "software-app-4640-2026-12-20",
+      "date": "2026-12-20",
+      "city": "National",
+      "category": "Software",
+      "title": "Tesla app 4.64.0 added Cybercab support",
+      "summary": "Tesla app 4.64.0 added personally owned Cybercab controls on Dec 20, ahead of first deliveries. Owners will use the main Tesla app rather than the Robotaxi app once a car is handed over.",
+      "sourceLabel": "Not a Tesla App",
+      "sourceUrl": "https://www.notateslaapp.com/news/5224/tesla-app-update-adds-cybercab-support-ahead-of-deliveries"
+    },
+    {
+      "id": "austin-45mph-2026-12-17",
+      "date": "2026-12-17",
+      "city": "Austin",
+      "category": "Zones",
+      "title": "Roads at 45 mph and faster restricted",
+      "summary": "Riders report Robotaxi trips avoiding roads with a 45 mph or higher limit, which split Austin from Round Rock. Tesla has not published this as a formal rule, so trip times and reachable suburbs can change without a map redraw.",
+      "sourceLabel": "Not a Tesla App, rider reports",
+      "sourceUrl": "https://www.notateslaapp.com/news/5213/tesla-pulls-robotaxis-from-45-mph-roads-after-cybercab-crash-dividing-service-areas"
+    },
+    {
+      "id": "phoenix-driverless-testing-2026-12-17",
+      "date": "2026-12-17",
+      "city": "Phoenix",
+      "category": "Regulatory",
+      "title": "Driverless testing approval reported, not confirmed by Tesla",
+      "summary": "Reports say Arizona cleared Tesla for driverless testing after a third-party inquiry. Tesla has not announced paid public rides, so Phoenix remains a watch market rather than an owner operating zone.",
+      "sourceLabel": "Drive Tesla, Arizona DMV reports",
+      "sourceUrl": "https://driveteslacanada.ca/news/tesla-arizona-driverless-testing-approval/"
+    },
+    {
+      "id": "california-driverless-permit-2026-12-16",
+      "date": "2026-12-16",
+      "city": "California",
+      "category": "Regulatory",
+      "title": "California driverless testing permit filed",
+      "summary": "Tesla applied for a California driverless testing permit on Dec 16. Bay Area Robotaxi rides still use a safety driver, so California is not yet a driverless owner market.",
+      "sourceLabel": "California DMV, TechCrunch",
+      "sourceUrl": "https://techcrunch.com/2026/12/16/tesla-kicks-off-regulatory-push-to-bring-robotaxi-service-to-california/"
+    },
+    {
+      "id": "miami-cybercab-2026-12-10",
+      "date": "2026-12-10",
+      "city": "Miami",
+      "category": "Zones",
+      "title": "Cybercab rides launched at a $5 promo fare",
+      "summary": "Tesla started driverless Cybercab rides in Miami on Dec 10 at a $5 launch fare. Treat that as a promo, not a lasting owner rate, and remember airport terminals still have no pickup.",
+      "sourceLabel": "Teslarati",
+      "sourceUrl": "https://www.teslarati.com/tesla-expands-driverless-cybercab-robotaxi-miami/"
+    },
+    {
+      "id": "orlando-hub-permit-2026-12-09",
+      "date": "2026-12-09",
+      "city": "Orlando",
+      "category": "Hubs",
+      "title": "Robotaxi hub permit on file at Kingspointe Parkway",
+      "summary": "Orlando issued a building permit for a Tesla Robotaxi hub at 7312 Kingspointe Parkway. The permit is real, but Tesla has not announced an opening date, so owners should not plan around a live hub yet.",
+      "sourceLabel": "City of Orlando permits, WESH",
+      "sourceUrl": "https://www.wesh.com/article/tesla-robotaxi-hub-orlando-permits/74727019"
+    },
+    {
+      "id": "dallas-cybercab-2026-11-19",
+      "date": "2026-11-19",
+      "city": "Dallas",
+      "category": "Zones",
+      "title": "Cybercab rides running since Nov 19",
+      "summary": "Tesla opened public Cybercab rides in Dallas on Nov 19. That makes Dallas one of the first cities where a steering-wheel-free Cybercab is already carrying public riders.",
+      "sourceLabel": "Tesla Robotaxi, Teslarati",
+      "sourceUrl": "https://www.teslarati.com/tesla-cybercab-without-steering-wheel-pedals-expands-public-rides-dallas/"
+    },
+    {
+      "id": "tampa-driverless-2026-07-21",
+      "date": "2026-07-21",
+      "city": "Tampa",
+      "category": "Zones",
+      "title": "Driverless Robotaxi service running",
+      "summary": "Tesla launched driverless Robotaxi rides in Tampa on Jul 21 using Model Ys. Launch coverage centered on downtown and nearby neighborhoods, with the airport and most suburbs outside that first zone.",
+      "sourceLabel": "FOX 13, WFLA, Reuters",
+      "sourceUrl": "https://www.fox13news.com/news/tesla-robotaxi-launches-driverless-ride-service-tampa"
+    }
+  ]
+}

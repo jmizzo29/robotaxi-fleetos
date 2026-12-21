@@ -1,5 +1,5 @@
 import { formatOwnerDollars } from '../../utils/ownerEconomics';
-import { buildUnitEconomics } from '../../utils/unitEconomics';
+import { buildUnitEconomics, CYBERCAB_COMMERCIAL_USE_NOTE } from '../../utils/unitEconomics';
 import { monument, monumentType } from './monumentTokens';
 
 const FIELDS = [
@@ -40,6 +40,9 @@ export default function UnitEconomicsCalculator({
       </p>
       <p className={`mt-2 max-w-xl ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
         Starts with the published $29,990 Cybercab price and $299 monthly autonomy subscription. Every number stays editable.
+      </p>
+      <p className={`mt-2 max-w-xl ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="unit-economics-commercial-note">
+        {CYBERCAB_COMMERCIAL_USE_NOTE}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">

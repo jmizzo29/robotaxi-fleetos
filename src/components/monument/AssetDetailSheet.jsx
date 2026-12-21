@@ -1,5 +1,7 @@
-import AssetPositionMap from './AssetPositionMap';
+import { Suspense, lazy } from 'react';
 import MonumentSheet from './MonumentSheet';
+
+const AssetPositionMap = lazy(() => import('./AssetPositionMap'));
 import { monument, monumentType } from './monumentTokens';
 
 function LedgerRow({ row }) {
@@ -88,11 +90,13 @@ export default function AssetDetailSheet({
         </div>
 
         <div className="mt-3.5">
-          <AssetPositionMap
-            vehicle={payload.vehicle}
-            cab={payload.cab}
-            positionLabel={payload.positionLabel}
-          />
+          <Suspense fallback={<div className="flex h-40 items-center justify-center text-sm text-white/50">Loading map…</div>}>
+            <AssetPositionMap
+              vehicle={payload.vehicle}
+              cab={payload.cab}
+              positionLabel={payload.positionLabel}
+            />
+          </Suspense>
         </div>
 
         <p className={`mt-4 ${monumentType.label}`} style={{ color: monument.inkGhost }}>Today ledger</p>
