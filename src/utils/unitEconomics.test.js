@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CYBERCAB_AUTONOMY_MONTHLY,
+  CYBERCAB_COMMERCIAL_USE_NOTE,
   CYBERCAB_PURCHASE_PRICE,
   PROMO_FARE,
   buildUnitEconomics,
@@ -14,6 +15,8 @@ describe('unit economics', () => {
     expect(model.autonomyMonthly).toBe(CYBERCAB_AUTONOMY_MONTHLY);
     expect(model.purchasePrice).toBe(29990);
     expect(model.autonomyMonthly).toBe(299);
+    expect(CYBERCAB_COMMERCIAL_USE_NOTE).toMatch(/personal, non-commercial use/i);
+    expect(CYBERCAB_COMMERCIAL_USE_NOTE).toMatch(/hypothetical until commercial owner use opens/i);
   });
 
   it('keeps every input editable and clamps fleet size to 1-5', () => {

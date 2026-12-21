@@ -11,7 +11,12 @@ describe('getCybercabNetworkSummary', () => {
     expect(summary.planned).toBeGreaterThan(0);
     expect(summary.recommendedExpansion).toBe('Orlando');
     expect(cybercabMarkets.every((market) => market.phase !== 'live')).toBe(true);
-    expect(cybercabMarkets.some((market) => /not confirmed|watch market|illustrative/i.test(market.notes))).toBe(true);
+    expect(cybercabMarkets.some((market) => /not confirmed|watch market|illustrative|dated public reports/i.test(market.notes))).toBe(true);
+    expect(cybercabMarkets.every((market) => !/No verified Tesla Robotaxi operations/i.test(market.notes))).toBe(true);
+    expect(cybercabMarkets.find((market) => market.id === 'miami')?.notes).toMatch(/Cybercab rides launched Dec 10/i);
+    expect(cybercabMarkets.find((market) => market.id === 'dallas')?.notes).toMatch(/Cybercab rides since Nov 19/i);
+    expect(cybercabMarkets.find((market) => market.id === 'tampa')?.notes).toMatch(/driverless Robotaxi service/i);
+    expect(cybercabMarkets.find((market) => market.id === 'houston')?.notes).toMatch(/driverless Robotaxi rides/i);
   });
 });
 

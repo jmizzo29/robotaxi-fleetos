@@ -1,5 +1,28 @@
-import { MARKET_CITIES, bulletinsForCity, cityById, rolloutForCity } from '../../data/robotaxiMarkets';
+import {
+  MARKET_CITIES,
+  MARKET_NATIONAL_NOTES,
+  bulletinsForCity,
+  cityById,
+  marketPlaceName,
+  rolloutForCity,
+} from '../../data/robotaxiMarkets';
 import { monument, monumentType } from './monumentTokens';
+
+function BulletinList({ items }) {
+  return items.map((item) => (
+    <li key={item.id} className="border-t py-3" style={{ borderColor: monument.hairline }}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className={monumentType.revealHint} style={{ color: item.tone === 'caution' ? monument.projected : monument.action }}>
+          {marketPlaceName(item.cityId)} · {item.statusLabel}
+        </p>
+        <p className={monumentType.revealHint} style={{ color: monument.inkGhost }}>{item.dateLabel}</p>
+      </div>
+      <p className="mt-1 text-[15px] leading-snug" style={{ color: monument.ink }}>{item.title}</p>
+      <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{item.detail}</p>
+      <p className={`mt-1 ${monumentType.revealHint}`} style={{ color: monument.inkGhost }}>Source: {item.source}</p>
+    </li>
+  ));
+}
 
 export default function CityAlertStrip({
   homeCity = 'austin',
@@ -8,7 +31,9 @@ export default function CityAlertStrip({
 }) {
   const allCities = homeCity === 'all';
   const city = allCities ? null : cityById(homeCity);
-  const bulletins = bulletinsForCity(homeCity, { allCities });
+  const bulletins = allCities
+    ? bulletinsForCity(homeCity, { allCities: true })
+    : [...bulletinsForCity(homeCity), ...MARKET_NATIONAL_NOTES];
   const rollout = allCities ? null : rolloutForCity(homeCity);
 
   return (
@@ -45,19 +70,7 @@ export default function CityAlertStrip({
       )}
 
       <ul className={`mt-3 ${compact ? 'max-h-56 overflow-y-auto' : ''}`}>
-        {bulletins.map((item) => (
-          <li key={item.id} className="border-t py-3" style={{ borderColor: monument.hairline }}>
-            <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className={monumentType.revealHint} style={{ color: item.tone === 'caution' ? monument.projected : monument.action }}>
-                {cityById(item.cityId).name} · {item.statusLabel}
-              </p>
-              <p className={monumentType.revealHint} style={{ color: monument.inkGhost }}>{item.dateLabel}</p>
-            </div>
-            <p className="mt-1 text-[15px] leading-snug" style={{ color: monument.ink }}>{item.title}</p>
-            <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{item.detail}</p>
-            <p className={`mt-1 ${monumentType.revealHint}`} style={{ color: monument.inkGhost }}>Source: {item.source}</p>
-          </li>
-        ))}
+        <BulletinList items={bulletins} />
       </ul>
     </section>
   );

@@ -87,6 +87,26 @@ describe('ClerkAuthProvider auth loading', () => {
     expect(screen.getByTestId('signed-in')).toHaveTextContent('false');
   });
 
+  it('stops waiting when Clerk frontend API bootstrap fails', async () => {
+    window.location.hash = '#/overview';
+    const entriesSpy = vi.spyOn(window.performance, 'getEntriesByType').mockReturnValue([{
+      name: 'https://clerk.autofleeto.com/v1/client?__clerk_api_version=2026-11-18',
+      responseStatus: 400,
+    }]);
+
+    render(
+      <ClerkAuthProvider>
+        <AuthProbe />
+      </ClerkAuthProvider>,
+    );
+
+    await act(async () => {});
+
+    expect(screen.getByTestId('auth-ready')).toHaveTextContent('true');
+    expect(screen.getByTestId('signed-in')).toHaveTextContent('false');
+    entriesSpy.mockRestore();
+  });
+
   it('keeps a signed-in Clerk session after Clerk loads', () => {
     clerkState.isLoaded = true;
     clerkState.isSignedIn = true;

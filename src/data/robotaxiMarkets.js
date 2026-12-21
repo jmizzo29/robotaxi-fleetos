@@ -6,20 +6,22 @@
 
 export const MARKET_CITIES = [
   { id: 'austin', name: 'Austin', state: 'TX', latitude: 30.2672, longitude: -97.7431 },
+  { id: 'dallas', name: 'Dallas', state: 'TX', latitude: 32.7767, longitude: -96.797 },
   { id: 'miami', name: 'Miami', state: 'FL', latitude: 25.7617, longitude: -80.1918 },
   { id: 'orlando', name: 'Orlando', state: 'FL', latitude: 28.5383, longitude: -81.3792 },
+  { id: 'tampa', name: 'Tampa', state: 'FL', latitude: 27.9506, longitude: -82.4572 },
   { id: 'phoenix', name: 'Phoenix', state: 'AZ', latitude: 33.4484, longitude: -112.074 },
 ];
 
 export const MARKET_BULLETINS = [
   {
-    id: 'austin-round-rock-pause',
+    id: 'austin-round-rock-partial',
     cityId: 'austin',
-    title: 'Round Rock and Pflugerville service paused',
-    detail: 'After a Cybercab hit a guardrail on RM 620 on Dec 15, Tesla paused Robotaxi service in Round Rock and Pflugerville. Tesla has not said when those suburbs reopen.',
-    date: '2026-12-16',
-    dateLabel: 'Dec 16, 2026',
-    source: 'Electrek, KXAN, Round Rock Police',
+    title: 'Round Rock service partially resumed',
+    detail: 'After the Dec 15 Cybercab crash, Tesla paused Round Rock and Pflugerville. By Dec 19–20, riders could book some Round Rock destinations again while others stayed blocked. Tesla has not published a full reopen.',
+    date: '2026-12-20',
+    dateLabel: 'Dec 20, 2026',
+    source: 'Drive Tesla, rider screenshots',
     status: 'reported',
     statusLabel: 'Reported',
     tone: 'caution',
@@ -35,6 +37,18 @@ export const MARKET_BULLETINS = [
     status: 'reported',
     statusLabel: 'Reported',
     tone: 'caution',
+  },
+  {
+    id: 'dallas-cybercab-rides',
+    cityId: 'dallas',
+    title: 'Cybercab rides running since Nov 19',
+    detail: 'Tesla opened public Cybercab rides in Dallas on Nov 19, 2026. Riders book in the Robotaxi app. This is a dated market note, not a live fleet feed.',
+    date: '2026-11-19',
+    dateLabel: 'Nov 19, 2026',
+    source: 'Tesla Robotaxi, Teslarati, InsideEVs',
+    status: 'reported',
+    statusLabel: 'Reported',
+    tone: 'info',
   },
   {
     id: 'miami-five-dollar',
@@ -73,6 +87,18 @@ export const MARKET_BULLETINS = [
     tone: 'info',
   },
   {
+    id: 'tampa-driverless',
+    cityId: 'tampa',
+    title: 'Driverless Robotaxi service running',
+    detail: 'Tesla launched driverless Robotaxi rides in Tampa on Jul 21, 2026, using Model Ys. Launch coverage centered on downtown, Ybor City, Tampa Heights, and West Tampa. Airport and most suburbs were outside that first zone.',
+    date: '2026-07-21',
+    dateLabel: 'Jul 21, 2026',
+    source: 'Tesla Robotaxi, FOX 13, WFLA, Reuters',
+    status: 'reported',
+    statusLabel: 'Reported',
+    tone: 'info',
+  },
+  {
     id: 'phoenix-driverless-testing',
     cityId: 'phoenix',
     title: 'Driverless testing approval reported',
@@ -82,6 +108,45 @@ export const MARKET_BULLETINS = [
     source: 'Drive Tesla, Arizona DMV reports',
     status: 'unconfirmed',
     statusLabel: 'Reported, unconfirmed',
+    tone: 'caution',
+  },
+];
+
+export const MARKET_NATIONAL_NOTES = [
+  {
+    id: 'cybercab-first-delivery',
+    cityId: 'national',
+    title: 'First private Cybercab handover not yet confirmed',
+    detail: 'Personal Cybercab orders remain invite-only. Wiring instructions began going out Dec 20. Tesla app 4.64.0 added Cybercab support the same day. A first private delivery has not been confirmed.',
+    date: '2026-12-20',
+    dateLabel: 'Dec 20, 2026',
+    source: 'Buyer reports, Not a Tesla App, Tesla app changelog',
+    status: 'reported',
+    statusLabel: 'Reported',
+    tone: 'info',
+  },
+  {
+    id: 'california-driverless-permit',
+    cityId: 'national',
+    title: 'California driverless testing permit applied',
+    detail: 'Tesla applied for a California driverless testing permit on Dec 16. Bay Area Robotaxi rides still use a safety driver.',
+    date: '2026-12-16',
+    dateLabel: 'Dec 16, 2026',
+    source: 'California DMV, TechCrunch, Bloomberg, Reuters',
+    status: 'confirmed',
+    statusLabel: 'Application on file',
+    tone: 'info',
+  },
+  {
+    id: 'nhtsa-aq26-002',
+    cityId: 'national',
+    title: 'NHTSA Cybercab certification audit still open',
+    detail: 'NHTSA audit AQ26-002, covering how Tesla certified the Cybercab, has been open since Sep 3, 2026. No public close has been announced as of Dec 21.',
+    date: '2026-12-21',
+    dateLabel: 'Dec 21, 2026',
+    source: 'NHTSA Office of Defects Investigation',
+    status: 'confirmed',
+    statusLabel: 'Open audit',
     tone: 'caution',
   },
 ];
@@ -149,6 +214,11 @@ export function cityById(cityId) {
   return MARKET_CITIES.find((city) => city.id === cityId) || MARKET_CITIES[0];
 }
 
+export function marketPlaceName(cityId) {
+  if (cityId === 'national') return 'National';
+  return cityById(cityId).name;
+}
+
 export function cityIdFromName(value) {
   const raw = String(value || '').toLowerCase();
   const match = MARKET_CITIES.find((city) => raw.includes(city.id) || raw.includes(city.name.toLowerCase()));
@@ -156,7 +226,7 @@ export function cityIdFromName(value) {
 }
 
 export function bulletinsForCity(cityId, { allCities = false } = {}) {
-  if (allCities || !cityId || cityId === 'all') return MARKET_BULLETINS;
+  if (allCities || !cityId || cityId === 'all') return [...MARKET_BULLETINS, ...MARKET_NATIONAL_NOTES];
   return MARKET_BULLETINS.filter((item) => item.cityId === cityId);
 }
 
@@ -170,9 +240,11 @@ export function rolloutForCity(cityId) {
   const bulletins = bulletinsForCity(city.id);
   const hubs = hubsForCity(city.id);
   const headlines = {
-    austin: 'Paid Robotaxi rides are running, with a post-crash pause in the north suburbs.',
+    austin: 'Paid Robotaxi rides are running. Round Rock service partially resumed Dec 19–20; some destinations remain blocked.',
+    dallas: 'Cybercab rides have been running since Nov 19.',
     miami: 'Cybercab rides launched Dec 10. Launch fare was $5. Zone is about 125 sq mi.',
     orlando: 'Paid Robotaxi rides are running. A hub permit is on file; the hub is not confirmed open.',
+    tampa: 'Driverless Robotaxi service is running.',
     phoenix: 'Named as a next market. Driverless testing approval is reported, not confirmed by Tesla.',
   };
   return {
