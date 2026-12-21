@@ -17,7 +17,7 @@ import OwnerAlertBanner from './OwnerAlertBanner';
 import { monument } from './monumentTokens';
 import useMonumentCommand, { FLEET_WAKE_CONFIRM } from '../../hooks/useMonumentCommand';
 import useOwnerAlert from '../../hooks/useOwnerAlert';
-import { sendTeslaChargingCommand } from '../../services/teslaChargingService';
+import { TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE } from '../../services/teslaChargingService';
 import { chargeConfirmFromAlert } from '../../utils/evaluateOwnerAlert';
 import {
   chainEntryFromIndex,
@@ -61,7 +61,6 @@ export default function MonumentChainShell({
     teslaConnected: command.teslaConnected,
   });
   const [chargeConfirm, setChargeConfirm] = useState(null);
-  const [chargeConfirming, setChargeConfirming] = useState(false);
 
   const chainIndex = useMemo(
     () => chainIndexFromRoute(route, commandTab),
@@ -133,11 +132,10 @@ export default function MonumentChainShell({
       return;
     }
     setChargeConfirm({
-      title: `Start charging ${name}?`,
-      body: `Ask Tesla to start charging ${name}. Tesla still decides if the car can charge. Nothing is sent until you confirm.`,
-      primaryLabel: 'Send to Tesla',
-      command: `Start charging ${name}`,
-      teslaAction: { vin: vehicle.vin, action: 'start' },
+      title: `Charging ${name} needs virtual-key pairing`,
+      body: TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE,
+      primaryLabel: 'Got it',
+      command: `Charge ${name} after virtual-key pairing`,
     });
   }, [onQueueCommand]);
 
@@ -166,20 +164,9 @@ export default function MonumentChainShell({
   }, [command, realFleet]);
 
   const handleOwnerChargeConfirm = useCallback(async () => {
-    if (!chargeConfirm?.teslaAction) return;
-    setChargeConfirming(true);
-    try {
-      await sendTeslaChargingCommand(chargeConfirm.teslaAction);
-      setChargeConfirm(null);
-      await ownerAlert.dismiss();
-    } catch (error) {
-      setChargeConfirm((current) => (
-        current ? { ...current, body: error.message || 'Tesla rejected the charging command.' } : current
-      ));
-    } finally {
-      setChargeConfirming(false);
-    }
-  }, [chargeConfirm, ownerAlert]);
+    setChargeConfirm(null);
+    await ownerAlert.dismiss();
+  }, [ownerAlert]);
 
   const sharedUtilityProps = {
     fleet,
@@ -317,7 +304,7 @@ export default function MonumentChainShell({
       <ConfirmActionSheet
         open={Boolean(chargeConfirm)}
         payload={chargeConfirm}
-        confirming={chargeConfirming}
+        confirming={false}
         onClose={() => setChargeConfirm(null)}
         onConfirm={handleOwnerChargeConfirm}
       />

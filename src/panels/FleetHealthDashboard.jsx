@@ -8,6 +8,7 @@ import {
 } from '../services/robotaxiOperationsService';
 import { readRevenueRecords, syncRevenueFromBackend } from '../services/revenueService';
 import TeslaChargeHistoryList from '../components/TeslaChargeHistoryList';
+import TeslaServiceHistoryList from '../components/TeslaServiceHistoryList';
 import { getTeslaChargeHistory, isMissingChargingScope } from '../services/teslaChargingService';
 import { AppCard, AppSection } from '../components/shell';
 import { colors, semantic, typography } from '../design/roboagentTokens';
@@ -210,6 +211,12 @@ export default function FleetHealthDashboard({ fleet = [], onQueueCommand }) {
             error={chargeHistory.error}
             missingScope={chargeHistory.missingScope}
           />
+        </AppCard>
+      )}
+
+      {primaryVin && (
+        <AppCard className="mb-4">
+          <TeslaServiceHistoryList vin={primaryVin} />
         </AppCard>
       )}
 

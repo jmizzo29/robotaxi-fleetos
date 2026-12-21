@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import TeslaChargeHistoryList from '../TeslaChargeHistoryList';
+import TeslaChargingCommandNotice from '../TeslaChargingCommandNotice';
 import TeslaChargingScopeNotice from '../TeslaChargingScopeNotice';
 import { getFleetOsSession } from '../../services/sessionService';
 import { getTeslaChargeHistory, isMissingChargingScope } from '../../services/teslaChargingService';
@@ -8,7 +9,6 @@ import { monument, monumentType } from './monumentTokens';
 export default function MonumentChargePanel({
   realFleet = [],
   teslaConnected = false,
-  onRequestChargeCommand,
 }) {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -71,8 +71,6 @@ export default function MonumentChargePanel({
     );
   }
 
-  const charging = /charg/i.test(primary?.chargingState || '');
-
   return (
     <div className="px-5 pb-3">
       <TeslaChargeHistoryList
@@ -82,53 +80,39 @@ export default function MonumentChargePanel({
       />
 
       {primary?.vin && (
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => onRequestChargeCommand?.({
-              vin: primary.vin,
-              name: primary.name || primary.display_name || 'Tesla',
-              action: 'start',
-            })}
-            className="rounded-full border py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#F7F7F5]"
-            style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
-          >
-            Start charging
-          </button>
-          <button
-            type="button"
-            onClick={() => onRequestChargeCommand?.({
-              vin: primary.vin,
-              name: primary.name || primary.display_name || 'Tesla',
-              action: 'stop',
-            })}
-            disabled={!charging}
-            className="rounded-full border py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#F7F7F5] disabled:opacity-40"
-            style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
-          >
-            Stop charging
-          </button>
-        </div>
-      )}
-
-      {primary?.vin && (
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {[80, 90].map((percent) => (
+        <div className="mt-4 space-y-3">
+          <TeslaChargingCommandNotice compact />
+          <div className="grid grid-cols-2 gap-2">
             <button
-              key={percent}
               type="button"
-              onClick={() => onRequestChargeCommand?.({
-                vin: primary.vin,
-                name: primary.name || primary.display_name || 'Tesla',
-                action: 'set_limit',
-                percent,
-              })}
-              className="py-2 text-[12px] font-medium uppercase tracking-[0.14em]"
-              style={{ color: monument.action }}
+              disabled
+              className="rounded-full border py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#F7F7F5] disabled:opacity-40"
+              style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
             >
-              Set limit {percent}%
+              Start charging
             </button>
-          ))}
+            <button
+              type="button"
+              disabled
+              className="rounded-full border py-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#F7F7F5] disabled:opacity-40"
+              style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
+            >
+              Stop charging
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {[80, 90].map((percent) => (
+              <button
+                key={percent}
+                type="button"
+                disabled
+                className="py-2 text-[12px] font-medium uppercase tracking-[0.14em] disabled:opacity-40"
+                style={{ color: monument.action }}
+              >
+                Set limit {percent}%
+              </button>
+            ))}
+          </div>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import TeslaChargeHistoryList from '../components/TeslaChargeHistoryList';
+import TeslaChargingCommandNotice from '../components/TeslaChargingCommandNotice';
 import { AppCard, AppSection } from '../components/shell';
 import { colors, semantic, typography } from '../design/roboagentTokens';
 import { getTeslaChargeHistory, isMissingChargingScope } from '../services/teslaChargingService';
@@ -132,23 +133,15 @@ function VehicleChargeRow({ vehicle, onQueueCommand }) {
             <>
               <button
                 type="button"
-                onClick={() => onQueueCommand?.(
-                  `Start charging ${vehicle.name || vehicle.display_name || vehicle.id}`,
-                  'HIGH',
-                  { teslaAction: { vin: vehicle.vin, action: 'start' } },
-                )}
-                className="rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-bold text-[#F7F7F5]"
+                disabled
+                className="rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-bold text-[#F7F7F5] opacity-50"
               >
                 Start charging
               </button>
               <button
                 type="button"
-                onClick={() => onQueueCommand?.(
-                  `Stop charging ${vehicle.name || vehicle.display_name || vehicle.id}`,
-                  'HIGH',
-                  { teslaAction: { vin: vehicle.vin, action: 'stop' } },
-                )}
-                className="rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-bold text-[#F7F7F5]"
+                disabled
+                className="rounded-2xl border border-white/10 px-4 py-2.5 text-sm font-bold text-[#F7F7F5] opacity-50"
               >
                 Stop charging
               </button>
@@ -238,7 +231,7 @@ export default function ChargingReadinessPanel({ fleet = [], onQueueCommand }) {
 
       <AppCard variant="subdued" className="mb-4">
         <p className={typography.bodyMd}>
-          Tesla charge telemetry plus billed session history. Start/stop asks for confirmation and never fires on a single tap.
+          Tesla charge telemetry plus billed session history. Direct start/stop/limit commands stay disabled until virtual-key pairing is added.
         </p>
       </AppCard>
 
@@ -251,6 +244,12 @@ export default function ChargingReadinessPanel({ fleet = [], onQueueCommand }) {
             missingScope={history.missingScope}
           />
         </AppCard>
+      )}
+
+      {primaryReal && (
+        <div className="mb-4">
+          <TeslaChargingCommandNotice />
+        </div>
       )}
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
