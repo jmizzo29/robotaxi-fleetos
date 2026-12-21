@@ -17,11 +17,19 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByText(/preview · sample data/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Connect Tesla' })).toBeInTheDocument();
 
+    expect(screen.getByTestId('pre-delivery-commercial-note')).toHaveTextContent(/personal, non-commercial use/i);
+    expect(screen.getByRole('button', { name: 'Dallas' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tampa' })).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Miami' }));
     expect(screen.getByText(/cybercab rides launched at \$5/i)).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Dallas' }));
+    expect(screen.getByText(/cybercab rides running since nov 19/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Profit' }));
     expect(screen.getByTestId('unit-economics')).toBeInTheDocument();
+    expect(screen.getByTestId('unit-economics-commercial-note')).toHaveTextContent(/hypothetical until commercial owner use opens/i);
     expect(screen.getByLabelText('Cybercab price')).toHaveValue(29990);
     expect(screen.getByLabelText('Autonomy subscription')).toHaveValue(299);
     fireEvent.click(screen.getByTestId('fare-mode-promo'));

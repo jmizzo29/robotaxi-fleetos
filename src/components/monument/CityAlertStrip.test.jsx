@@ -7,9 +7,13 @@ describe('CityAlertStrip', () => {
     render(<CityAlertStrip homeCity="austin" onChangeCity={vi.fn()} />);
     expect(screen.getByTestId('city-alert-strip')).toBeInTheDocument();
     expect(screen.getByText(/market notes, not live tesla telemetry/i)).toBeInTheDocument();
-    expect(screen.getByText(/round rock and pflugerville service paused/i)).toBeInTheDocument();
-    expect(screen.getByText(/dec 16, 2026/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/round rock service partially resumed/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/roads at 45 mph and faster restricted/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/dec 20, 2026/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/first private cybercab handover not yet confirmed/i)).toBeInTheDocument();
     expect(screen.getByLabelText('Home city')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Dallas' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Tampa' })).toBeInTheDocument();
   });
 
   it('marks Phoenix as reported and unconfirmed', () => {

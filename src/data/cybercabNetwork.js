@@ -1,4 +1,4 @@
-/** Local preview dataset only — not verified Tesla Robotaxi operations. */
+/** Local preview dataset only — dated public reports, not live Tesla telemetry. */
 export const recommendedExpansion = 'Orlando';
 
 export const cybercabMarkets = [
@@ -8,7 +8,7 @@ export const cybercabMarkets = [
     latitude: 30.2672,
     longitude: -97.7431,
     phase: 'preview',
-    notes: 'Unverified market preview. Not confirmed Tesla Robotaxi operations.',
+    notes: 'Dated public reports: paid Robotaxi rides. Preview pin only, not live Tesla telemetry.',
   },
   {
     id: 'las-vegas',
@@ -24,23 +24,23 @@ export const cybercabMarkets = [
     latitude: 37.5485,
     longitude: -122.0825,
     phase: 'preview',
-    notes: 'Unverified market preview. Not confirmed Bay Area robotaxi service.',
+    notes: 'Dated public reports: Bay Area Robotaxi rides still use a safety driver. California driverless testing permit applied Dec 16, 2026. Not live telemetry.',
   },
   {
     id: 'dallas',
     city: 'Dallas',
     latitude: 32.7767,
     longitude: -96.797,
-    phase: 'planned',
-    notes: 'Watch market only. No verified Tesla Robotaxi operations.',
+    phase: 'preview',
+    notes: 'Dated public reports: Cybercab rides since Nov 19, 2026. Preview pin only, not live Tesla telemetry.',
   },
   {
     id: 'houston',
     city: 'Houston',
     latitude: 29.7604,
     longitude: -95.3698,
-    phase: 'planned',
-    notes: 'Watch market only. No verified Tesla Robotaxi operations.',
+    phase: 'preview',
+    notes: 'Dated public reports: driverless Robotaxi rides. Preview pin only, not live Tesla telemetry.',
   },
   {
     id: 'phoenix',
@@ -48,23 +48,23 @@ export const cybercabMarkets = [
     latitude: 33.4484,
     longitude: -112.074,
     phase: 'planned',
-    notes: 'Watch market only. No verified Tesla Robotaxi operations.',
+    notes: 'Driverless testing approval reported Dec 17, 2026, not confirmed by Tesla. Paid public rides have no launch date.',
   },
   {
     id: 'miami',
     city: 'Miami',
     latitude: 25.7617,
     longitude: -80.1918,
-    phase: 'planned',
-    notes: 'Watch market only. No verified Tesla Robotaxi operations.',
+    phase: 'preview',
+    notes: 'Dated public reports: Cybercab rides launched Dec 10, 2026. Preview pin only, not live Tesla telemetry.',
   },
   {
     id: 'tampa',
     city: 'Tampa',
     latitude: 27.9506,
     longitude: -82.4572,
-    phase: 'planned',
-    notes: 'Watch market only. No verified Tesla Robotaxi operations.',
+    phase: 'preview',
+    notes: 'Dated public reports: driverless Robotaxi service. Preview pin only, not live Tesla telemetry.',
   },
   {
     id: 'orlando',
@@ -72,6 +72,6 @@ export const cybercabMarkets = [
     latitude: 28.5383,
     longitude: -81.3792,
     phase: 'preview',
-    notes: 'Illustrative Florida watch market — not live owner intelligence.',
+    notes: 'Dated public reports: paid Robotaxi rides. Hub permit on file; hub not confirmed open. Not live owner intelligence.',
   },
 ];

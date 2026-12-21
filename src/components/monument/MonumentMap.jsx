@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import useOwnerOps from '../../hooks/useOwnerOps';
-import { cityById, hubsForCity } from '../../data/robotaxiMarkets';
+import { MARKET_CITIES, cityById, hubsForCity } from '../../data/robotaxiMarkets';
 import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
 import AccountSheet from './AccountSheet';
 import HubReachPanel from './HubReachPanel';
@@ -150,10 +150,9 @@ export default function MonumentMap({
               aria-label="Map home city"
             >
               <option value="all">All cities</option>
-              <option value="austin">Austin</option>
-              <option value="miami">Miami</option>
-              <option value="orlando">Orlando</option>
-              <option value="phoenix">Phoenix</option>
+              {MARKET_CITIES.map((city) => (
+                <option key={city.id} value={city.id}>{city.name}</option>
+              ))}
             </select>
           </label>
         </div>

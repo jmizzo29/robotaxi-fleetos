@@ -4,6 +4,7 @@ export const CYBERCAB_PURCHASE_PRICE = 29990;
 export const CYBERCAB_AUTONOMY_MONTHLY = 299;
 export const PROMO_FARE = 5;
 export const NORMAL_FARE = 12;
+export const CYBERCAB_COMMERCIAL_USE_NOTE = 'Tesla’s first-buyer contract limits Cybercab to personal, non-commercial use. Robotaxi network, ride-hail, delivery, or rental use needs Tesla’s written permission, and the car only runs in Robotaxi zones. Modeled ride earnings stay hypothetical until commercial owner use opens.';
 
 export const DEFAULT_UNIT_ECONOMICS = {
   vehicleCount: 1,

@@ -10,7 +10,7 @@ import CrewHandoff from '../components/monument/CrewHandoff';
 import HubReachPanel from '../components/monument/HubReachPanel';
 import UnitEconomicsCalculator from '../components/monument/UnitEconomicsCalculator';
 import { monument, monumentType } from '../components/monument/monumentTokens';
-import { DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
+import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
 import LandingHeader from '../components/landing/LandingHeader';
 
 const TABS = [
@@ -58,6 +58,9 @@ export default function PreDeliveryMode({ onNavigate }) {
           </h1>
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed" style={{ color: monument.inkMuted }}>
             Waiting on a Cybercab? Pick a city, read the local Robotaxi notes, and try the owner desk with sample cars. Nothing here is live Tesla telemetry.
+          </p>
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed" style={{ color: monument.inkMuted }} data-testid="pre-delivery-commercial-note">
+            {CYBERCAB_COMMERCIAL_USE_NOTE}
           </p>
         </div>
 
