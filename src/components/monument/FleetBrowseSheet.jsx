@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import AssetPositionMap from './AssetPositionMap';
 import MonumentSheet from './MonumentSheet';
+
+const AssetPositionMap = lazy(() => import('./AssetPositionMap'));
 import { monument, monumentType } from './monumentTokens';
 import { getAssetSheetPayload, getFleetMembersByTile } from '../../utils/monumentUtils';
 
@@ -51,11 +52,13 @@ function FleetMemberPage({ payload, vehicle, onViewTelemetry }) {
       </div>
 
       <div className="mt-3.5">
-        <AssetPositionMap
-          vehicle={vehicle}
-          cab={payload.cab}
-          positionLabel={payload.positionLabel}
-        />
+        <Suspense fallback={<div className="flex h-40 items-center justify-center text-sm text-white/50">Loading map…</div>}>
+          <AssetPositionMap
+            vehicle={vehicle}
+            cab={payload.cab}
+            positionLabel={payload.positionLabel}
+          />
+        </Suspense>
       </div>
 
       <div

@@ -6,7 +6,8 @@ import { AUTH_INIT_TIMEOUT_MS } from './authTimeouts';
 import { clerkPublishableKey, isClerkConfigured } from './clerkConfig';
 import { FleetAuthContext } from './FleetAuthContext';
 import { isClerkBypassRoute } from './publicRoutes';
-import { SsoCallbackPage } from '../App';
+import SsoCallbackPage from '../pages/SsoCallbackPage';
+import { watchClerkFrontendFailure } from './clerkLoad';
 
 function ClerkSessionBridge({ children }) {
   const { getToken, isLoaded, isSignedIn } = useAuth();
@@ -17,7 +18,11 @@ function ClerkSessionBridge({ children }) {
     if (isLoaded) return undefined;
 
     const timer = window.setTimeout(() => setLoadTimedOut(true), AUTH_INIT_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
+    const stopWatching = watchClerkFrontendFailure(() => setLoadTimedOut(true));
+    return () => {
+      window.clearTimeout(timer);
+      stopWatching();
+    };
   }, [isLoaded]);
 
   useEffect(() => {
