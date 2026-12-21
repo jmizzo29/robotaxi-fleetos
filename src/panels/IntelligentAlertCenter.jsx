@@ -1,5 +1,6 @@
 import { AppCard, AppSection } from '../components/shell';
 import { colors, semantic, typography } from '../design/roboagentTokens';
+import { analysisSourceCaption, fleetAnalysisSummary } from '../utils/analysisSourceCopy';
 
 const severityStyles = {
   CRITICAL: { border: 'border-rose-200', bg: semantic.alertBg, title: semantic.alert },
@@ -18,10 +19,10 @@ export default function IntelligentAlertCenter({ analysis, isAnalyzing }) {
     >
       <AppCard variant="subdued" className="mb-4">
         <p className={typography.bodyMd}>
-          {analysis?.summary || 'OwnerFleet AI is ranking active operating risks.'}
+          {fleetAnalysisSummary(analysis?.summary, 'OwnerFleet is ranking active operating risks from local fleet rules.')}
         </p>
         <p className={`mt-2 ${typography.caption}`}>
-          {isAnalyzing ? 'Analyzing…' : `${analysis?.provider || 'AI'} · ${analysis?.model || 'model pending'}`}
+          {isAnalyzing ? 'Reviewing…' : analysisSourceCaption(analysis?.provider, analysis?.model)}
         </p>
       </AppCard>
 

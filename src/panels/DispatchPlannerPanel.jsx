@@ -224,7 +224,7 @@ export default function DispatchPlannerPanel({
 
       <AppSection title="Tonight's Fleet Plan" tier="secondary" className="!mt-0">
         <AppCard variant="alert">
-          <p className={typography.sectionSm}>AI Dispatch Planner</p>
+          <p className={typography.sectionSm}>Dispatch planner</p>
           <p className={`mt-3 ${typography.cardTitle}`}>Stage, charge, and revenue windows for tonight</p>
           <p className={`mt-2 ${typography.bodyMd} ${typography.muted}`}>
             OwnerFleet recommends where each vehicle should stage and whether it should charge first. Tesla controls autonomous execution.

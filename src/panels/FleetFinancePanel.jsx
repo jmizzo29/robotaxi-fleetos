@@ -325,7 +325,7 @@ function FinanceRow({ item, onQueueCommand }) {
           onClick={handleReview}
           className="rounded-md border border-violet-400/30 bg-violet-400/10 px-4 py-2.5 text-sm font-bold text-violet-100 transition hover:bg-violet-400/20"
         >
-          AI Finance Review
+          Fleet finance review
         </button>
       </div>
 
@@ -550,7 +550,7 @@ function FinanceInsightBoard({ finance, totalNet, avgRoi, onQueueCommand }) {
   const actions = [
     ['Generate Owner Report', 'Create a monthly owner finance packet with ROI, equity, and vehicle watchlist', 'HIGH'],
     ['Prepare Lender Snapshot', 'Package fleet equity, debt coverage, and payment exposure for financing review', 'NORMAL'],
-    ['Find Margin Leaks', 'Ask AI to identify charging, utilization, or maintenance costs dragging margin', 'HIGH'],
+    ['Find Margin Leaks', 'Ask OwnerFleet to identify charging, utilization, or maintenance costs dragging margin', 'HIGH'],
   ];
 
   return (
@@ -558,11 +558,11 @@ function FinanceInsightBoard({ finance, totalNet, avgRoi, onQueueCommand }) {
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_0.9fr]">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-            Finance Copilot
+            Owner finance
           </p>
           <h2 className="text-2xl font-black tracking-tight">Owner Decision Brief</h2>
           <p className="mt-3 text-sm leading-6 text-slate-300">
-            OwnerFleet would position this as a paid finance layer: monthly owner reporting, AI margin analysis, and lender-ready snapshots. Current fleet ROI is estimated at <span className="font-black text-emerald-300">{formatPercent(avgRoi)}</span>, with modeled monthly net profit of <span className="font-black text-emerald-300">{formatCurrency(totalNet)}</span>.
+            OwnerFleet would position this as a paid finance layer: monthly owner reporting, fleet margin analysis, and lender-ready snapshots. Current fleet ROI is estimated at <span className="font-black text-emerald-300">{formatPercent(avgRoi)}</span>, with modeled monthly net profit of <span className="font-black text-emerald-300">{formatCurrency(totalNet)}</span>.
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -617,7 +617,7 @@ function PricingAgentPanel({ recommendations = [], summary, marketInputs, onMark
       <div className="flex flex-col gap-5 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-sky-300">
-            Turo Pricing Agent
+            Turo pricing
           </p>
           <h2 className="text-2xl font-black tracking-tight">Dynamic Pricing Suggestions</h2>
           <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300">
@@ -798,7 +798,7 @@ export default function FleetFinancePanel({ fleet = [], onQueueCommand }) {
         </p>
         <h2 className="text-2xl font-black tracking-tight">Fleet Profitability Model</h2>
         <p className="mt-2 max-w-4xl text-sm leading-6 text-slate-400">
-          This is the kind of view an owner pays for: vehicle-level ROI, loan exposure, operating cost, margin, and AI finance review. Current costs are modeled from your asset records and live/simulated operating signals, then can later be replaced with accounting imports.
+          This is the kind of view an owner pays for: vehicle-level ROI, loan exposure, operating cost, margin, and fleet finance review. Current costs are modeled from your asset records and live/simulated operating signals, then can later be replaced with accounting imports.
         </p>
       </article>
 

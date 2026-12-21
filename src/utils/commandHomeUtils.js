@@ -182,7 +182,7 @@ function buildPlanSummary(recommendation, breakdown, fleet, realFleet, totalEarn
   if (source.length > 0 && canProjectDemand) {
     return 'Orlando airport demand increasing after 4 PM';
   }
-  return 'Connect fleet telemetry to unlock AI operations brief';
+  return 'Connect fleet telemetry to unlock the owner brief';
 }
 
 function buildPlanAction(fleet, realFleet, breakdown, totalEarnings, syncState) {
@@ -402,7 +402,7 @@ export function getFleetActivityFeed(fleet, realFleet, limit = 5, totalEarnings 
   return events.slice(0, limit);
 }
 
-/** AI Operations Brief — fleet manager guidance, not a chatbot. */
+/** Owner brief — fleet manager guidance, not a chatbot. */
 export function getCommandAiPlan(fleet, realFleet, realSyncStatus, commandQueue = [], totalEarnings = 0) {
   const syncState = realSyncStatus?.state ?? 'idle';
   const snapshotSource = commandSource(fleet, realFleet, totalEarnings, syncState);

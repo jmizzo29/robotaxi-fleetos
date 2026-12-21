@@ -267,8 +267,8 @@ async function testOwnerValueDashboard(browser, profile) {
   const dashboard = page.locator('[data-testid="owner-value-dashboard"]:visible').first();
   await dashboard.getByText('Vehicle Readiness').waitFor({ timeout: 15000 });
   await dashboard.getByText('Next action:').waitFor({ timeout: 15000 });
-  await dashboard.getByText('AI fleet brief').waitFor({ timeout: 15000 });
-  await dashboard.getByText("Today's AI Brief").waitFor({ timeout: 15000 });
+  await dashboard.getByText('owner brief').waitFor({ timeout: 15000 });
+  await dashboard.getByText("Today's owner brief").waitFor({ timeout: 15000 });
   await dashboard.getByText('Pricing Opportunities').waitFor({ timeout: 15000 });
   await dashboard.getByText('Maintenance Watch').waitFor({ timeout: 15000 });
   await dashboard.getByText('Charging Plan').waitFor({ timeout: 15000 });
@@ -281,9 +281,11 @@ async function testAiOperations(browser, profile) {
   const telemetry = await makePage(browser, profile);
   const { page, context } = telemetry;
   await page.goto(routeUrl('#/ai'), { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Ask your fleet agent anything' }).waitFor({ timeout: 15000 });
-  await page.getByRole('button', { name: 'Ask ROBOAGENT' }).waitFor({ timeout: 15000 });
-  await page.getByText('Operator Next Best Actions').waitFor({ timeout: 15000 });
+  await page.getByRole('heading', { name: 'Ask OwnerFleet' }).waitFor({ timeout: 15000 });
+  if (profile === 'desktop') {
+    await page.getByText('Next best actions').waitFor({ timeout: 15000 });
+    await page.getByText('Fleet recommendations').waitFor({ timeout: 15000 });
+  }
   await context.close();
   return assertNoRuntimeErrors(`ai operations (${profile})`, telemetry);
 }

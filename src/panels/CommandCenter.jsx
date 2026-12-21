@@ -43,7 +43,7 @@ export default function CommandCenter({
           </h3>
 
           <p className="text-slate-400 text-sm">
-            AI redistributes vehicles across demand corridors.
+            Dispatch rules stage vehicles across demand corridors.
           </p>
 
         </button>
@@ -85,7 +85,7 @@ export default function CommandCenter({
           </h3>
 
           <p className="text-slate-400 text-sm">
-            AI minimizes charging congestion and energy costs.
+            Charging rules reduce congestion and energy cost.
           </p>
 
         </button>

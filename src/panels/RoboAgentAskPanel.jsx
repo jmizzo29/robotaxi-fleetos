@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ArrowUp, Sparkles } from 'lucide-react';
 import { askRoboAgent } from '../services/aiService';
+import { askAnswerCaption, ownerFacingActionTitle } from '../utils/analysisSourceCopy';
 import { Button, Card, Chip, StatusDot } from '../ui';
 
 const starterQuestions = [
@@ -41,7 +42,7 @@ function ActionCard({ action, onQueue }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="text-xs font-medium text-ink-muted">{action.type}</p>
-          <h3 className="mt-0.5 text-sm font-semibold text-ink">{action.title}</h3>
+          <h3 className="mt-0.5 text-sm font-semibold text-ink">{ownerFacingActionTitle(action.title)}</h3>
         </div>
         <StatusDot tone={tone} />
       </div>
@@ -51,7 +52,7 @@ function ActionCard({ action, onQueue }) {
           variant="secondary"
           size="sm"
           className="mt-3 w-full sm:w-auto"
-          onClick={() => onQueue?.(action.command || `${action.title}: ${action.detail}`, action.priority || 'AI')}
+          onClick={() => onQueue?.(action.command || `${action.title}: ${action.detail}`, action.priority || 'NORMAL')}
         >
           Approve action
         </Button>
@@ -78,7 +79,7 @@ export default function RoboAgentAskPanel({ onQueueCommand }) {
     try {
       setAnswer(await askRoboAgent({ question: trimmed }));
     } catch (askError) {
-      setError(askError.message || 'Agent is unavailable right now.');
+      setError(askError.message || 'OwnerFleet is unavailable right now.');
       setAnswer(null);
     } finally {
       setIsAsking(false);
@@ -95,8 +96,12 @@ export default function RoboAgentAskPanel({ onQueueCommand }) {
               <Sparkles className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-ink">Fleet Agent</h2>
-              <p className="text-xs text-ink-muted">Evidence-backed answers. Approve actions in one tap.</p>
+              <h2 className="text-base font-semibold text-ink">Ask OwnerFleet</h2>
+              <p className="text-xs text-ink-muted">
+                {answer
+                  ? askAnswerCaption(answer.provider, answer.model)
+                  : 'Local fleet rules unless an external model is configured. Approve actions in one tap.'}
+              </p>
             </div>
           </div>
         </div>
@@ -122,7 +127,7 @@ export default function RoboAgentAskPanel({ onQueueCommand }) {
           {isAsking && (
             <div className="flex items-center gap-2 text-sm text-ink-muted">
               <StatusDot tone="active" pulse />
-              Thinking…
+              Working…
             </div>
           )}
 
@@ -169,7 +174,7 @@ export default function RoboAgentAskPanel({ onQueueCommand }) {
             }}
           >
             <label htmlFor="roboagent-question" className="sr-only">
-              Ask your fleet agent
+              Ask OwnerFleet
             </label>
             <textarea
               id="roboagent-question"

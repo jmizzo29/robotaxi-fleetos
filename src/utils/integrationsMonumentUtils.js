@@ -55,8 +55,8 @@ export function getIntegrationDetail(ckey, convoy) {
       status: convoy.mapboxLive ? 'Live' : 'Token required',
     },
     ai: {
-      title: 'AI Provider',
-      body: 'Fleet analysis and operations brief from configured agent runtime.',
+      title: 'Fleet analysis',
+      body: 'Local fleet rules, or a connected external model when one is configured.',
       status: convoy.aiReady ? 'Ready' : 'Pending',
     },
     memory: {

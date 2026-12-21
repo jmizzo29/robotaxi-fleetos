@@ -320,7 +320,7 @@ function FleetActivitySection({ events }) {
 
 function AiOperationsBrief({ plan, onNavigate }) {
   return (
-    <AppSection title="AI Operations Brief" actionLabel="Operations" onAction={() => onNavigate('dispatch')} tier="tertiary" className="pb-2">
+    <AppSection title="Owner brief" actionLabel="Operations" onAction={() => onNavigate('dispatch')} tier="tertiary" className="pb-2">
       <AppCard variant="subdued">
         <div className="flex items-center gap-2">
           <ClipboardList className="h-4 w-4" style={{ color: colors.primary }} strokeWidth={icon.stroke} />

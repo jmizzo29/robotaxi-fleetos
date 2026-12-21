@@ -14,7 +14,7 @@ export default function CommandInboxPanel({ commandQueue = [] }) {
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-sky-300">
             Command Workflow
           </p>
-          <h2 className="text-2xl font-black tracking-tight">AI Action Inbox</h2>
+          <h2 className="text-2xl font-black tracking-tight">Action inbox</h2>
         </div>
         <span className="rounded-md border border-white/10 bg-slate-950/60 px-3 py-2 text-xs font-semibold text-slate-300">
           {commandQueue.length} queued
@@ -24,7 +24,7 @@ export default function CommandInboxPanel({ commandQueue = [] }) {
       <div className="space-y-3">
         {commandQueue.length === 0 && (
           <div className="rounded-lg border border-white/10 bg-slate-950/50 p-4 text-sm text-slate-400">
-            No active commands. Execute an AI recommendation to create an operator workflow item.
+            No active commands. Run a fleet recommendation to create an operator workflow item.
           </div>
         )}
 

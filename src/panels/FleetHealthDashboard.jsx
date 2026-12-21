@@ -75,13 +75,13 @@ function EstimateCard({ item, onQueueCommand }) {
       <button
         type="button"
         onClick={() => onQueueCommand?.(
-          `AI earnings review for ${item.name}: ${formatCurrency(item.monthlyEstimate)} gross, ${formatCurrency(item.netEstimate)} net, ${Math.round(item.confidence)}% confidence.`,
+          `Earnings review for ${item.name}: ${formatCurrency(item.monthlyEstimate)} gross, ${formatCurrency(item.netEstimate)} net, ${Math.round(item.confidence)}% confidence.`,
           item.healthScore < 76 ? 'HIGH' : 'NORMAL',
         )}
         className="mt-4 w-full rounded-2xl px-4 py-3 text-sm font-bold text-white transition"
         style={{ backgroundColor: colors.primary }}
       >
-        Queue AI Earnings Review
+        Queue earnings review
       </button>
     </AppCard>
   );
@@ -194,7 +194,7 @@ export default function FleetHealthDashboard({ fleet = [], onQueueCommand }) {
         <Metric label="Smart Net" value={formatCurrency(summary.totalNet)} accent={summary.totalNet >= 0 ? semantic.positive : semantic.alert} />
         <Metric label="Utilization" value={formatPercent(summary.avgUtilization)} accent={semantic.caution} />
         <Metric label="Fleet Health" value={`${Math.round(summary.avgHealth)}/100`} accent={toneForScore(summary.avgHealth)} />
-        <Metric label="AI Confidence" value={formatPercent(summary.confidence)} accent={colors.primaryDark} />
+        <Metric label="Confidence" value={formatPercent(summary.confidence)} accent={colors.primaryDark} />
       </div>
 
       <AppCard variant="subdued" className="mb-4">
@@ -222,7 +222,7 @@ export default function FleetHealthDashboard({ fleet = [], onQueueCommand }) {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.1fr_0.9fr]">
         <AppCard>
-          <p className={`mb-4 ${typography.label}`}>AI Insights & Alerts</p>
+          <p className={`mb-4 ${typography.label}`}>Fleet insights & alerts</p>
           <div className="grid grid-cols-1 gap-3">
             {realFleet.length > 0 ? (
               insights.alerts.map((alert) => (
