@@ -112,10 +112,10 @@ export default function ServiceAreasPanel({ fleet = [], demandZones = [], onQueu
             </div>
             <button
               type="button"
-              onClick={() => onQueueCommand?.('Review service-area pricing zones and vehicle staging recommendations', 'AI')}
+              onClick={() => onQueueCommand?.('Review service-area pricing zones and vehicle staging recommendations', 'NORMAL')}
               className="rounded-md border border-sky-300/30 bg-sky-300/10 px-4 py-3 text-sm font-black text-sky-100 transition hover:bg-sky-300/20"
             >
-              Queue AI Review
+              Queue fleet review
             </button>
           </div>
 
@@ -218,7 +218,7 @@ export default function ServiceAreasPanel({ fleet = [], demandZones = [], onQueu
             onClick={() => onQueueCommand?.(`Answer market question: ${marketAnswer.title}. ${marketAnswer.summary}`, 'HIGH')}
             className="rounded-md border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-sm font-black text-emerald-100 transition hover:bg-emerald-300/20"
           >
-            Ask Market Agent
+            Ask OwnerFleet
           </button>
         </div>
 

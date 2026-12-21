@@ -32,7 +32,7 @@ function scoreVehicle(vehicle) {
     ['Battery', batteryScore, batteryScore >= 55 ? 'Enough energy for dispatch window' : 'Charge before dispatch'],
     ['Telemetry', telemetryScore, telemetryScore >= 90 ? 'Recent live telemetry available' : 'Refresh vehicle telemetry'],
     ['Maintenance', maintenanceScore, maintenanceScore >= 85 ? 'Maintenance score supports service' : 'Review maintenance readiness'],
-    ['Risk', anomalyScore, anomalyScore >= 85 ? 'Low anomaly risk' : 'AI review recommended'],
+    ['Risk', anomalyScore, anomalyScore >= 85 ? 'Low anomaly risk' : 'Fleet review recommended'],
     ['Compliance', complianceScore, complianceScore >= 85 ? 'Insurance and registration look current' : 'Check owner documents'],
     ['Autonomy', autonomyScore, 'Tesla controls autonomous eligibility and execution'],
   ];
@@ -121,7 +121,7 @@ function ReadinessCard({ item, onQueueCommand }) {
           className="rounded-2xl px-4 py-2.5 text-sm font-bold text-white transition active:scale-[0.99]"
           style={{ backgroundColor: colors.primary }}
         >
-          AI Review
+          Fleet review
         </button>
       </div>
 

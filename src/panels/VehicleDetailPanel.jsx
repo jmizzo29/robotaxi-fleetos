@@ -116,9 +116,9 @@ function buildInsight(vehicle, name) {
   }
   return {
     summary: `${name} looks healthy${battery !== null ? ` at ${battery}% charge` : ''}. No action needed right now — keep it in the ready pool.`,
-    action: 'Run AI review',
-    command: `AI review requested for ${name}`,
-    priority: 'AI',
+    action: 'Run fleet review',
+    command: `Fleet review requested for ${name}`,
+    priority: 'NORMAL',
   };
 }
 
@@ -259,7 +259,7 @@ export default function VehicleDetailPanel({
         <div>
           <p className="text-base font-semibold text-ink">No vehicle selected</p>
           <p className="mt-1 text-sm text-ink-muted">
-            Choose a vehicle from your fleet to inspect telemetry, controls, and AI actions.
+            Choose a vehicle from your fleet to inspect telemetry, controls, and fleet actions.
           </p>
         </div>
       </Card>
@@ -348,7 +348,7 @@ export default function VehicleDetailPanel({
                   <Sparkles className="h-4 w-4" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-ink">AI insight</p>
+                  <p className="text-sm font-semibold text-ink">Fleet insight</p>
                   <p className="text-xs text-ink-muted">What changed · what to do</p>
                 </div>
               </div>
@@ -469,15 +469,15 @@ export default function VehicleDetailPanel({
 
           <Card className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <p className="text-sm font-semibold text-ink">AI review</p>
-              <p className="mt-0.5 text-sm text-ink-muted">Let the agent analyze this vehicle and propose next steps.</p>
+              <p className="text-sm font-semibold text-ink">Fleet review</p>
+              <p className="mt-0.5 text-sm text-ink-muted">Queue a fleet review and propose next steps.</p>
             </div>
             <Button
               className="w-full sm:w-auto"
-              onClick={() => queueControl(`AI review requested for ${name}`, 'AI')}
+              onClick={() => queueControl(`Fleet review requested for ${name}`, 'NORMAL')}
             >
               <Sparkles className="h-4 w-4" />
-              Run AI review
+              Run fleet review
             </Button>
           </Card>
         </div>

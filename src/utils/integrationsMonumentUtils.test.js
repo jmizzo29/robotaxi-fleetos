@@ -18,6 +18,8 @@ describe('integration statuses', () => {
     expect(getIntegrationDetail('memory', convoy).status).toBe('Planned');
     expect(getIntegrationDetail('auth', convoy).status).toBe('Off');
     expect(getIntegrationDetail('signals', convoy).status).toBe('Planned');
+    expect(getIntegrationDetail('ai', convoy).title).toBe('Fleet analysis');
+    expect(getIntegrationDetail('ai', convoy).body).not.toMatch(/\bAI\b/);
   });
 
   it('marks sign-in on when the session is live', () => {

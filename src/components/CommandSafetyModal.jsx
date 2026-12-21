@@ -13,7 +13,7 @@ function classifyCommand(command = '', priority = 'NORMAL') {
     return {
       level: 'Operator Review',
       tone: 'border-violet-400/30 bg-violet-400/10 text-violet-100',
-      detail: 'This creates an audited workflow item for the operator or AI layer to evaluate.',
+      detail: 'This creates an audited workflow item for operator review.',
     };
   }
 

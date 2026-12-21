@@ -21,10 +21,10 @@ export default function ForecastPanel({ forecast }) {
       </div>
 
       <div className="bg-sky-400/10 border border-sky-400/20 rounded-lg p-5">
-        <p className="text-sky-300 text-xs uppercase mb-2">AI Recommendation</p>
+        <p className="text-sky-300 text-xs uppercase mb-2">Fleet recommendation</p>
         <h2 className="text-2xl font-black mb-2">Expand Orlando Capacity</h2>
         <p className="text-slate-300 text-sm">
-          AI predicts elevated airport demand between 6AM-11AM.
+          Forecast shows elevated airport demand between 6AM-11AM.
         </p>
       </div>
     </div>

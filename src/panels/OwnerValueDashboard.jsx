@@ -508,7 +508,7 @@ export default function OwnerValueDashboard({ fleet = [], onQueueCommand }) {
         <div className="flex flex-col gap-5">
           <div className="max-w-4xl">
             <p className="text-xs font-black uppercase tracking-[0.24em] text-emerald-300">Owner Value Dashboard</p>
-            <h2 className="mt-3 text-3xl font-black tracking-tight text-white">Today&apos;s AI fleet brief</h2>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-white">Today&apos;s owner brief</h2>
             <p className="mt-3 text-sm leading-6 text-slate-300">{dailyBrief.greeting}</p>
           </div>
 
@@ -523,7 +523,7 @@ export default function OwnerValueDashboard({ fleet = [], onQueueCommand }) {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-5">
         <ActionCard
-          eyebrow="Today's AI Brief"
+          eyebrow="Owner brief"
           title={`${fleet.length || 0} vehicles in plan`}
           detail={dailyBrief.bullets.slice(0, 3).join(' ')}
           value={formatCurrency(dailyBrief.projectedToday)}

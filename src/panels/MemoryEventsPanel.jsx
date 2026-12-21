@@ -30,7 +30,7 @@ function buildMemoryEvents({ fleet = [], analysis, commandQueue = [], realSyncSt
       title: alert.title,
       detail: alert.explanation,
       timestamp: analysis?.generatedAt,
-      source: `AI priority ${Math.round(alert.priorityScore || 0)}`,
+      source: `Priority ${Math.round(alert.priorityScore || 0)}`,
       ragReady: true,
     })),
     ...recommendations.slice(0, 4).map((recommendation) => ({

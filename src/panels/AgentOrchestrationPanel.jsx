@@ -1,3 +1,5 @@
+import { analysisSourceLabel, fleetAnalysisSummary } from '../utils/analysisSourceCopy';
+
 const agents = [
   {
     name: 'Orchestrator',
@@ -6,49 +8,49 @@ const agents = [
     tone: 'emerald',
   },
   {
-    name: 'Telemetry Agent',
+    name: 'Telemetry',
     role: 'Watches Tesla sync freshness, battery, charging, GPS, and online state.',
     signal: 'Live',
     tone: 'sky',
   },
   {
-    name: 'Alert Agent',
+    name: 'Alerts',
     role: 'Ranks risks by severity, operational impact, and explainability.',
     signal: 'Triage',
     tone: 'rose',
   },
   {
-    name: 'Dispatch Agent',
+    name: 'Dispatch',
     role: 'Finds rebalance opportunities across demand corridors and vehicle readiness.',
     signal: 'Routing',
     tone: 'violet',
   },
   {
-    name: 'Charging Agent',
+    name: 'Charging',
     role: 'Optimizes energy windows using battery state, weather, electricity-rate windows, and availability.',
     signal: 'Energy',
     tone: 'amber',
   },
   {
-    name: 'Pricing Agent',
+    name: 'Pricing',
     role: 'Reviews Turo earnings, utilization, local events, holidays, and demand signals to suggest price changes.',
     signal: 'Pricing',
     tone: 'cyan',
   },
   {
-    name: 'Market Agent',
+    name: 'Market',
     role: 'Answers city-level rental questions using owner home market, vehicle GPS/city, demand patterns, and imported rental history.',
     signal: 'Market',
     tone: 'emerald',
   },
   {
-    name: 'Traffic Agent',
+    name: 'Traffic',
     role: 'Watches traffic and incident context that can affect pickups, cleaning windows, and utilization.',
     signal: 'Roads',
     tone: 'orange',
   },
   {
-    name: 'Opportunity Agent',
+    name: 'Opportunities',
     role: 'Finds event-driven staging and pricing opportunities around concerts, sports games, holidays, and airport demand.',
     signal: 'Events',
     tone: 'lime',
@@ -85,18 +87,18 @@ export default function AgentOrchestrationPanel({
       <div className="mb-5 flex flex-col gap-4 xl:flex-row xl:items-start xl:justify-between">
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
-            AI Operating Layer
+            Owner ops
           </p>
-          <h2 className="text-2xl font-black tracking-tight">Agent Orchestration</h2>
+          <h2 className="text-2xl font-black tracking-tight">Owner automations</h2>
           <p className="mt-2 max-w-3xl text-sm text-slate-400">
-            OwnerFleet coordinates specialized agents around live Tesla telemetry, simulation, alerts, and operator commands.
+            OwnerFleet groups telemetry, alerts, dispatch, charging, and pricing around the current fleet snapshot.
           </p>
         </div>
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Provider</p>
-            <p className="mt-1 truncate text-xs font-black text-slate-100">{analysis?.provider || 'pending'}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Source</p>
+            <p className="mt-1 truncate text-xs font-black text-slate-100">{analysisSourceLabel(analysis?.provider, analysis?.model)}</p>
           </div>
           <div className="rounded-lg border border-white/10 bg-slate-950/60 px-3 py-2">
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">Tesla</p>
@@ -127,7 +129,7 @@ export default function AgentOrchestrationPanel({
       <div className="mt-4 rounded-lg border border-white/10 bg-slate-950/50 p-4">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-semibold text-slate-300">
-            {isAnalyzing ? 'Agents are analyzing the latest fleet snapshot...' : analysis?.summary || 'Agent summary pending.'}
+            {isAnalyzing ? 'Reviewing the latest fleet snapshot...' : fleetAnalysisSummary(analysis?.summary, 'Fleet summary pending.')}
           </p>
           <span className="shrink-0 rounded-md border border-white/10 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-400">
             Updated {formatTime(analysis?.generatedAt)}

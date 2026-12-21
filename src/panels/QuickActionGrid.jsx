@@ -21,9 +21,9 @@ const actions = [
     icon: 'M13 2 5 13h6l-1 9 8-12h-6l1-8Z',
   },
   {
-    label: 'AI Review',
+    label: 'Fleet review',
     detail: 'Queue operator analysis',
-    command: 'AI operator review requested',
+    command: 'Fleet review requested',
     tone: 'violet',
     icon: 'M12 3l1.9 5.2L19 10l-5.1 1.8L12 17l-1.9-5.2L5 10l5.1-1.8L12 3Z',
   },
@@ -43,7 +43,7 @@ export default function QuickActionGrid({ onSync, onExecute, isLoading }) {
         <button
           key={action.label}
           type="button"
-          onClick={() => (action.command ? onExecute(action.command, 'AI') : onSync())}
+          onClick={() => (action.command ? onExecute(action.command, 'NORMAL') : onSync())}
           disabled={!action.command && isLoading}
           className={`flex min-h-[84px] items-center gap-3 rounded-lg border p-3 text-left shadow-lg shadow-black/10 transition hover:scale-[1.01] disabled:cursor-wait disabled:opacity-60 ${tones[action.tone]}`}
         >

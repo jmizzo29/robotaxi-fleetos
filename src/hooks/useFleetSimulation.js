@@ -51,12 +51,12 @@ function buildForecast(fleet) {
 }
 
 const eventPool = [
-  { severity: 'INFO', message: 'AI rerouted Tampa corridor coverage.' },
+  { severity: 'INFO', message: 'Coverage shifted on the Tampa corridor.' },
   { severity: 'WARNING', message: 'Charging congestion detected in Orlando.' },
   { severity: 'SUCCESS', message: 'Autonomous charging optimization completed.' },
   { severity: 'CRITICAL', message: 'Emergency override activated for Miami region.' },
   { severity: 'WARNING', message: 'Dynamic surge pricing enabled.' },
-  { severity: 'CRITICAL', message: 'AI anomaly detection triggered on CAR-003.' },
+  { severity: 'CRITICAL', message: 'Anomaly check triggered on CAR-003.' },
 ];
 
 export function useFleetSimulation({
@@ -88,7 +88,7 @@ export function useFleetSimulation({
         {
           time: '7:44 PM',
           severity: 'SUCCESS',
-          message: 'AI demand balancing activated.',
+          message: 'Demand balancing activated.',
         },
       ]
       : []
