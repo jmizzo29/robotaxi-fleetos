@@ -5,7 +5,7 @@ const dataRows = [
   ['Tire Pressure & Health', 'TPMS, battery, service, and health-related vehicle signals when Tesla provides them', 'Predictive maintenance, safety reminders, and downtime prevention', 'On-demand REST sync when Tesla returns the fields'],
   ['Software & Alerts', 'Software version, vehicle alerts, service mode, and update status', 'Proactive recommendations and owner readiness checks', 'After an on-demand telemetry sync'],
   ['Service History', 'Finished Tesla service visits and invoice totals when Tesla returns them', 'Owner maintenance records next to fleet operations and net-profit math', 'On-demand REST read of Tesla service history'],
-  ['Fleet Telemetry', 'OwnerFleet currently reads vehicle fields through on-demand cached REST requests. Tesla Fleet Telemetry streaming is not enabled in this beta.', 'AI agent intelligence, charging plans, pricing context, and operational memory', 'On-demand cached REST reads'],
+  ['Fleet Telemetry', 'OwnerFleet currently reads vehicle fields through on-demand cached REST requests. Tesla Fleet Telemetry streaming is not enabled in this beta.', 'Fleet recommendations, charging plans, pricing context, and operational memory', 'On-demand cached REST reads'],
 ];
 
 export default function TeslaDataAccessDisclosure({ compact = false, tone = 'dark' }) {
@@ -21,10 +21,10 @@ export default function TeslaDataAccessDisclosure({ compact = false, tone = 'dar
             What Data Does OwnerFleet Access?
           </p>
           <h2 className={`${compact ? 'mt-2 text-xl' : 'mt-3 text-3xl'} font-black tracking-tight ${light ? 'text-slate-950' : 'text-white'}`}>
-            Minimum data for useful AI fleet operations.
+            Minimum data for useful fleet operations.
           </h2>
           <p className={`mt-3 max-w-3xl text-sm leading-6 ${light ? 'text-slate-600' : 'text-slate-400'}`}>
-            OwnerFleet only requests data needed for AI agent features, fleet monitoring, predictive maintenance, charging advice, location intelligence, and earnings optimization. Reads are on-demand REST calls, including Tesla cached vehicle data for sleeping cars. Fleet Telemetry streaming is not used yet.
+            OwnerFleet only requests data needed for owner automations, fleet monitoring, predictive maintenance, charging advice, location intelligence, and earnings optimization. Reads are on-demand REST calls, including Tesla cached vehicle data for sleeping cars. Fleet Telemetry streaming is not used yet.
           </p>
         </div>
         <span className={`shrink-0 rounded-full border px-3 py-1 text-xs font-black uppercase ${

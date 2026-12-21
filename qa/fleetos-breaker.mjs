@@ -144,9 +144,9 @@ async function testExpectedLandingCopy() {
     'Ask ROBOAGENT',
     'Tesla Telemetry',
     'ROBOAGENT Command Center',
-    'The AI agent is the product.',
+    'The daily action plan is the product.',
     'PREDICTIVE MAINTENANCE',
-    '7:04 AM AI Plan Ready',
+    '7:04 AM action plan ready',
     'Approve Plan',
     'Net Earnings Today',
   ];

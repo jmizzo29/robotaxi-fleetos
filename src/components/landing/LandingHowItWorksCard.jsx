@@ -2,7 +2,7 @@ import { monument, monumentType } from '../monument/monumentTokens';
 
 const STEPS = [
   { step: '01', label: 'Connect Tesla', value: 'OAuth' },
-  { step: '02', label: 'Daily AI plan', value: 'brief' },
+  { step: '02', label: 'Daily action plan', value: 'brief' },
   { step: '03', label: 'You approve', value: 'always' },
 ];
 
