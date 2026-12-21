@@ -22,7 +22,7 @@ const capabilityGroups = [
       ['Wake vehicle', 'Ask Tesla to bring an asleep vehicle online'],
       ['Charging commands', 'Disabled until Tesla virtual-key pairing is added. Charge state still syncs.'],
       ['Show on map', 'Jump the operations view to the selected vehicle'],
-      ['AI review', 'Ask the OwnerFleet AI layer to explain risk and next best action'],
+      ['Fleet review', 'Ask OwnerFleet to explain risk and the next action'],
     ],
   },
   {
@@ -111,7 +111,7 @@ export default function TeslaCapabilitiesPanel({
 
   const handleAiReview = () => {
     onQueueCommand?.(
-      `AI review requested for ${vehicle?.name || vehicle?.display_name || 'Tesla vehicle'} controls and telemetry`,
+      `Fleet review requested for ${vehicle?.name || vehicle?.display_name || 'Tesla vehicle'} controls and telemetry`,
       'HIGH',
     );
   };
@@ -175,7 +175,7 @@ export default function TeslaCapabilitiesPanel({
                 onClick={handleAiReview}
                 className="rounded-lg border border-violet-400/30 bg-violet-400/10 px-4 py-3 text-left text-sm font-black text-violet-100 transition hover:bg-violet-400/20"
               >
-                AI Review
+                Fleet review
               </button>
               {vehicle?.vin && (
                 <>

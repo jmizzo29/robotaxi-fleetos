@@ -183,7 +183,7 @@ function FleetPreviewCard() {
             <Sparkles className="h-3.5 w-3.5" />
           </span>
           <p className="min-w-0 flex-1 truncate text-xs text-white/80">
-            AI plan ready — charge Fleet 2 at 2:15 AM
+            Action plan ready — charge Fleet 2 at 2:15 AM
           </p>
         </div>
       </div>

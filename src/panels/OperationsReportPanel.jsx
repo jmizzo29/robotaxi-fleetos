@@ -1,3 +1,5 @@
+import { analysisSourceLabel, fleetAnalysisSummary } from '../utils/analysisSourceCopy';
+
 function Metric({ label, value, tone = 'text-slate-100' }) {
   return (
     <div className="rounded-lg border border-white/10 bg-slate-950/50 p-4">
@@ -48,13 +50,13 @@ export default function OperationsReportPanel({
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-300">
             Executive Summary
           </p>
-          <h2 className="text-2xl font-black tracking-tight">AI Operating Report</h2>
+          <h2 className="text-2xl font-black tracking-tight">Fleet operating report</h2>
           <p className="mt-4 text-sm leading-6 text-slate-300">
-            {analysis?.summary || 'OwnerFleet AI has not generated a report yet.'}
+            {fleetAnalysisSummary(analysis?.summary, 'OwnerFleet has not generated a report yet.')}
           </p>
 
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <Metric label="AI Provider" value={analysis?.provider || 'pending'} tone="text-sky-300" />
+            <Metric label="Analysis source" value={analysisSourceLabel(analysis?.provider, analysis?.model)} tone="text-sky-300" />
             <Metric label="Avg Confidence" value={`${avgConfidence}%`} tone="text-emerald-300" />
             <Metric label="Generated" value={formatTime(analysis?.generatedAt)} />
           </div>

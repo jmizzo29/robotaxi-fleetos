@@ -3,6 +3,7 @@ import DataPrivacyPanel from './DataPrivacyPanel';
 import BetaFeedbackForm from '../components/BetaFeedbackForm';
 import { AppCard, AppSection } from '../components/shell';
 import { colors, typography } from '../design/roboagentTokens';
+import { analysisModelLabel, analysisSourceLabel } from '../utils/analysisSourceCopy';
 
 export default function SettingsPanel({
   realSyncStatus,
@@ -62,16 +63,16 @@ export default function SettingsPanel({
           </AppCard>
 
           <AppCard>
-            <p className={typography.label}>AI Runtime</p>
-            <h2 className={`mt-1 ${typography.cardTitle}`}>Agent Configuration</h2>
+            <p className={typography.label}>Fleet analysis</p>
+            <h2 className={`mt-1 ${typography.cardTitle}`}>Analysis source</h2>
             <div className="mt-5 space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className={`font-medium ${typography.muted}`}>Provider</span>
-                <span className="font-bold text-[#F7F7F5]">{aiAnalysis?.provider || 'pending'}</span>
+                <span className={`font-medium ${typography.muted}`}>Source</span>
+                <span className="font-bold text-[#F7F7F5]">{analysisSourceLabel(aiAnalysis?.provider, aiAnalysis?.model)}</span>
               </div>
               <div className="flex justify-between">
                 <span className={`font-medium ${typography.muted}`}>Model</span>
-                <span className="font-bold text-[#F7F7F5]">{aiAnalysis?.model || 'pending'}</span>
+                <span className="font-bold text-[#F7F7F5]">{analysisModelLabel(aiAnalysis?.model, aiAnalysis?.provider)}</span>
               </div>
               <div className="flex justify-between">
                 <span className={`font-medium ${typography.muted}`}>Replay Engine</span>

@@ -42,6 +42,12 @@ describe('getCommandAiPlan', () => {
     expect(plan.confidenceLabel).toBeTruthy();
   });
 
+  it('asks for telemetry without calling the brief AI', () => {
+    const plan = getCommandAiPlan([], [], { state: 'idle' }, [], 0);
+    expect(plan.summary).toBe('Connect fleet telemetry to unlock the owner brief');
+    expect(plan.summary).not.toMatch(/\bAI\b/);
+  });
+
   it('does not invent Orlando demand dollars for a Tesla without utilization', () => {
     const real = [{ id: 'tesla-1', status: 'PARKED', revenue: 0, isReal: true, display_name: 'Model Y' }];
     const plan = getCommandAiPlan(real, real, { state: 'success' }, []);

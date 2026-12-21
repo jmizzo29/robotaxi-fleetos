@@ -18,7 +18,7 @@ export default function AlertCenter({
       alerts.push({
         severity: 'CRITICAL',
         vehicle: vehicle.id,
-        message: 'AI anomaly detection triggered.'
+        message: 'Anomaly check triggered.'
       })
     }
 

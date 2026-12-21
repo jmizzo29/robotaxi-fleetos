@@ -13,7 +13,7 @@ export default function IntegrationsMonumentPanel({ convoy, onSelectTile }) {
   const tiles = [
     { key: 'tesla', label: 'Tesla', value: convoy.tesla },
     { key: 'mapbox', label: 'Mapbox', value: convoy.mapbox },
-    { key: 'ai', label: 'AI', value: convoy.ai },
+    { key: 'ai', label: 'Analysis', value: convoy.ai },
     { key: 'memory', label: 'Memory', value: convoy.memory },
     { key: 'auth', label: 'Auth', value: convoy.auth },
     { key: 'signals', label: 'Signals', value: convoy.signals },

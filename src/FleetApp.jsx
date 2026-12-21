@@ -532,7 +532,7 @@ export default function FleetApp() {
         <PageHeader
           eyebrow="Fleet Memory"
           title="Events"
-          description="Capture telemetry, alerts, recommendations, and commands as future retrieval memory for OwnerFleet AI."
+          description="Capture telemetry, alerts, recommendations, and commands as future retrieval memory for OwnerFleet."
           action={operationsStatus}
         />
         <MemoryEventsPanel
@@ -548,7 +548,7 @@ export default function FleetApp() {
         <PageHeader
           eyebrow="Operations Intelligence"
           title="Reports"
-          description="Review fleet health, AI analysis quality, telemetry freshness, and operator command history."
+          description="Review fleet health, fleet analysis, telemetry freshness, and operator command history."
           action={operationsStatus}
         />
         <OperationsReportPanel
@@ -564,7 +564,7 @@ export default function FleetApp() {
         <PageHeader
           eyebrow="Platform"
           title="Integrations"
-          description="Review connected services, AI runtime, Tesla Fleet API telemetry, and planned memory/RAG infrastructure."
+          description="Review connected services, fleet analysis, Tesla Fleet API telemetry, and planned memory/RAG infrastructure."
           action={operationsStatus}
         />
         <IntegrationsPanel

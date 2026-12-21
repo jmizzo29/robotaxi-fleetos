@@ -1,4 +1,5 @@
 import SocialSignalPanel from '../components/SocialSignalPanel';
+import { analysisModelLabel, analysisSourceLabel } from '../utils/analysisSourceCopy';
 import TeslaSyncHealthPanel from './TeslaSyncHealthPanel';
 
 const integrations = [
@@ -17,10 +18,10 @@ const integrations = [
     tone: 'sky',
   },
   {
-    name: 'AI Provider',
+    name: 'Fleet analysis',
     status: 'Configurable',
-    description: 'Claude or Grok analysis endpoint with local heuristic fallback when provider keys are absent.',
-    signal: 'Agent Layer',
+    description: 'Local fleet rules by default. Claude or Grok only when an external model is configured.',
+    signal: 'Analysis',
     tone: 'violet',
   },
   {
@@ -91,12 +92,12 @@ export default function IntegrationsPanel({
             <p className="mt-2 text-xl font-black text-emerald-300">{realSyncStatus?.state || 'idle'}</p>
           </div>
           <div className="rounded-lg border border-white/10 bg-slate-950/50 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8ABB3]">AI Provider</p>
-            <p className="mt-2 text-xl font-black text-sky-300">{aiAnalysis?.provider || 'pending'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8ABB3]">Analysis source</p>
+            <p className="mt-2 text-xl font-black text-sky-300">{analysisSourceLabel(aiAnalysis?.provider, aiAnalysis?.model)}</p>
           </div>
           <div className="rounded-lg border border-white/10 bg-slate-950/50 p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8ABB3]">AI Model</p>
-            <p className="mt-2 truncate text-xl font-black text-violet-300">{aiAnalysis?.model || 'pending'}</p>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#A8ABB3]">Model</p>
+            <p className="mt-2 truncate text-xl font-black text-violet-300">{analysisModelLabel(aiAnalysis?.model, aiAnalysis?.provider)}</p>
           </div>
         </div>
       </article>
