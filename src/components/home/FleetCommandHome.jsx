@@ -9,7 +9,9 @@ import {
   Wrench,
   Zap,
 } from 'lucide-react';
-import CommandMapPreview from './CommandMapPreview';
+import { Suspense, lazy } from 'react';
+
+const CommandMapPreview = lazy(() => import('./CommandMapPreview'));
 import { AppCard, AppHeader, AppSection, AppShell, HeroCardFrame } from '../shell';
 import {
   fleetStatusNeedsAttention,
@@ -364,17 +366,19 @@ export default function FleetCommandHome({
 
       <CommandActionBar plan={plan} alertCount={alertCount} onNavigate={onNavigate} />
 
-      <CommandMapPreview
-        fleet={fleet}
-        realFleet={realFleet}
-        totalEarnings={totalEarnings}
-        syncState={syncState}
-        onNavigate={onNavigate}
-        activeCount={activeCount}
-        totalCount={totalCount}
-        mapHeightClass={MAP_HEIGHT}
-        tier="primary"
-      />
+      <Suspense fallback={<div className="flex h-48 items-center justify-center text-sm text-white/50">Loading map…</div>}>
+        <CommandMapPreview
+          fleet={fleet}
+          realFleet={realFleet}
+          totalEarnings={totalEarnings}
+          syncState={syncState}
+          onNavigate={onNavigate}
+          activeCount={activeCount}
+          totalCount={totalCount}
+          mapHeightClass={MAP_HEIGHT}
+          tier="primary"
+        />
+      </Suspense>
 
       <FleetActivitySection events={activity} />
 

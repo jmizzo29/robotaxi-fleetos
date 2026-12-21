@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import useOwnerOps from '../hooks/useOwnerOps';
 import { startTeslaOAuth } from '../services/teslaHealthService';
 import { MARKET_CITIES, cityById, hubsForCity } from '../data/robotaxiMarkets';
@@ -6,13 +6,15 @@ import { previewFleetForCity } from '../data/previewFleet';
 import CityAlertStrip from '../components/monument/CityAlertStrip';
 import OwnerBriefPanel from '../components/monument/OwnerBriefPanel';
 import CommandDesk from '../components/monument/CommandDesk';
-import CommandMapPreview from '../components/home/CommandMapPreview';
+
 import CrewHandoff from '../components/monument/CrewHandoff';
 import HubReachPanel from '../components/monument/HubReachPanel';
 import UnitEconomicsCalculator from '../components/monument/UnitEconomicsCalculator';
 import { monument, monumentType } from '../components/monument/monumentTokens';
 import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
 import LandingHeader from '../components/landing/LandingHeader';
+
+const CommandMapPreview = lazy(() => import('../components/home/CommandMapPreview'));
 
 const TABS = [
   { id: 'brief', label: 'Brief' },
@@ -135,17 +137,19 @@ export default function PreDeliveryMode({ onNavigate }) {
               Preview map · sample cars and published hub pins
             </p>
             <div className="h-[min(38dvh,320px)] overflow-hidden rounded-xl border" style={{ borderColor: monument.hairline }}>
-              <CommandMapPreview
-                fleet={fleet}
-                realFleet={[]}
-                preview
-                hubs={hubs}
-                fallbackView={{ latitude: city.latitude, longitude: city.longitude, zoom: 10 }}
-                mapHeightClass="h-full"
-                bare
-                flush
-                showChromeFooter={false}
-              />
+              <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/50">Loading map…</div>}>
+                <CommandMapPreview
+                  fleet={fleet}
+                  realFleet={[]}
+                  preview
+                  hubs={hubs}
+                  fallbackView={{ latitude: city.latitude, longitude: city.longitude, zoom: 10 }}
+                  mapHeightClass="h-full"
+                  bare
+                  flush
+                  showChromeFooter={false}
+                />
+              </Suspense>
             </div>
             <HubReachPanel vehicles={fleet} homeCity={cityId} spots={[]} preview />
           </div>

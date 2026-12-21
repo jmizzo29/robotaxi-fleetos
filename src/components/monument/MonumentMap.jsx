@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import useOwnerOps from '../../hooks/useOwnerOps';
 import { MARKET_CITIES, cityById, hubsForCity } from '../../data/robotaxiMarkets';
 import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
 import AccountSheet from './AccountSheet';
 import HubReachPanel from './HubReachPanel';
-import CommandMapPreview from '../home/CommandMapPreview';
 import MapDetailSheet from './MapDetailSheet';
+
+const CommandMapPreview = lazy(() => import('../home/CommandMapPreview'));
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentBottomChrome from './MonumentBottomChrome';
 import { monument, monumentType } from './monumentTokens';
@@ -112,22 +113,24 @@ export default function MonumentMap({
       </div>
 
       <div className="relative min-h-0 flex-1 px-3 pb-2">
-        <CommandMapPreview
-          fleet={fleet}
-          realFleet={realFleet}
-          totalEarnings={totalEarnings}
-          syncState={syncState}
-          teslaConnected={teslaConnected}
-          mock={mock}
-          preview={preview}
-          hubs={hubs}
-          spots={ops.spots}
-          fallbackView={fallbackView}
-          mapHeightClass="h-full"
-          bare
-          flush
-          showChromeFooter={false}
-        />
+        <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/50">Loading map…</div>}>
+          <CommandMapPreview
+            fleet={fleet}
+            realFleet={realFleet}
+            totalEarnings={totalEarnings}
+            syncState={syncState}
+            teslaConnected={teslaConnected}
+            mock={mock}
+            preview={preview}
+            hubs={hubs}
+            spots={ops.spots}
+            fallbackView={fallbackView}
+            mapHeightClass="h-full"
+            bare
+            flush
+            showChromeFooter={false}
+          />
+        </Suspense>
       </div>
 
       <div className="relative z-10 shrink-0" style={{ backgroundColor: monument.canvas }}>

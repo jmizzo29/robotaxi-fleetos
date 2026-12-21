@@ -5,6 +5,10 @@ import { FleetAuthContext } from './auth/FleetAuthContext';
 
 const getFleetOsSession = vi.fn();
 
+vi.mock('./auth/ClerkAuthProvider', () => ({
+  default: ({ children }) => children,
+}));
+
 vi.mock('./hooks/useFleetSimulation', () => ({
   useFleetSimulation: () => ({
     fleet: [],
@@ -36,20 +40,25 @@ vi.mock('./components/home/CommandMapPreview', () => ({
   default: () => <div data-testid="preview-map">Preview map</div>,
 }));
 
-vi.mock('./components/monument', async () => {
-  const actual = await vi.importActual('./components/monument');
-  return {
-    ...actual,
-    MonumentChainShell: () => <div data-testid="command-home">Command</div>,
-  };
-});
+vi.mock('./components/monument/MonumentChainShell', () => ({
+  default: () => <div data-testid="command-home">Command</div>,
+}));
 
 import App from './App';
+import FleetApp from './FleetApp';
 
 function renderApp(auth) {
   return render(
     <FleetAuthContext.Provider value={auth}>
       <App />
+    </FleetAuthContext.Provider>,
+  );
+}
+
+function renderFleetApp(auth) {
+  return render(
+    <FleetAuthContext.Provider value={auth}>
+      <FleetApp />
     </FleetAuthContext.Provider>,
   );
 }
@@ -79,12 +88,12 @@ describe('public routes while auth is loading', () => {
     ['#/about', /about ownerfleet/i],
     ['#/privacy', /privacy policy/i],
     ['#/terms', /terms of service/i],
-  ])('renders %s immediately without the session spinner', (hash, content) => {
+  ])('renders %s immediately without the session spinner', async (hash, content) => {
     window.location.hash = hash;
     renderApp(loadingAuth);
 
     expect(screen.queryByText(/checking your session/i)).not.toBeInTheDocument();
-    expect(screen.getByText(content)).toBeInTheDocument();
+    expect(await screen.findByText(content)).toBeInTheDocument();
   });
 });
 
@@ -112,13 +121,11 @@ describe('auth stall fallback', () => {
       user: null,
     });
 
-    expect(screen.getByText(/checking your session/i)).toBeInTheDocument();
+    vi.useRealTimers();
+    expect(await screen.findByText(/checking your session/i)).toBeInTheDocument();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(AUTH_INIT_TIMEOUT_MS);
-    });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(SESSION_CHECK_TIMEOUT_MS);
+      await new Promise((resolve) => setTimeout(resolve, AUTH_INIT_TIMEOUT_MS + SESSION_CHECK_TIMEOUT_MS + 50));
     });
     await act(async () => {
       window.dispatchEvent(new HashChangeEvent('hashchange'));
@@ -126,21 +133,38 @@ describe('auth stall fallback', () => {
 
     expect(window.location.hash).toBe('#/landing');
     expect(screen.queryByText(/checking your session/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/preview before delivery/i)).toBeInTheDocument();
-  });
+    expect(await screen.findByText(/preview before delivery/i)).toBeInTheDocument();
+  }, 15000);
 
-  it('opens Command when Clerk is signed in', () => {
+  it('opens Command when Clerk is signed in', async () => {
     window.location.hash = '#/overview';
     getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: true });
 
-    renderApp({
+    renderFleetApp({
       isAuthReady: true,
       isSignedIn: true,
       authMode: 'clerk',
       user: { id: 'user_1' },
     });
 
-    expect(screen.queryByText(/checking your session/i)).not.toBeInTheDocument();
     expect(screen.getByTestId('command-home')).toBeInTheDocument();
+    expect(screen.queryByText(/checking your session/i)).not.toBeInTheDocument();
+  });
+
+  it('opens Command from a Tesla cookie session without waiting for Clerk', async () => {
+    window.location.hash = '#/overview';
+    getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: true });
+
+    renderFleetApp({
+      isAuthReady: false,
+      isSignedIn: false,
+      authMode: 'clerk',
+      user: null,
+    });
+
+    await act(async () => {});
+
+    expect(screen.getByTestId('command-home')).toBeInTheDocument();
+    expect(screen.queryByText(/checking your session/i)).not.toBeInTheDocument();
   });
 });
