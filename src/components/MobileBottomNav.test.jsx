@@ -10,6 +10,7 @@ describe('MobileBottomNav', () => {
     );
 
     expect(screen.getByTestId('mobile-pill-dock')).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-dock-safe')).toHaveClass('fleet-dock-safe');
     expect(screen.getByRole('button', { name: 'Operations' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('4')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Submit' })).toBeNull();

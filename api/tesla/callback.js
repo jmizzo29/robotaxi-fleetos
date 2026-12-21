@@ -1,5 +1,8 @@
 import { saveTeslaConnection } from '../_lib/auth.js';
 import { ensureFleetSchema, hasPostgres, query } from '../_lib/db.js';
+import { PRODUCTION_BROWSER_ORIGIN, resolvePostAuthReturnUrl } from '../../src/utils/publicAppOrigins.js';
+
+const BROWSER_HOME = `${PRODUCTION_BROWSER_ORIGIN}/#/overview`;
 
 const TESLA_AUTH_URL = 'https://fleet-auth.prd.vn.cloud.tesla.com/oauth2/v3/token';
 
@@ -25,7 +28,7 @@ export default async function handler(req, res) {
           <h1>Tesla connection was not started correctly</h1>
           <p>This callback URL must be opened by Tesla after you click Connect Tesla inside OwnerFleet.</p>
           <p>Go back to OwnerFleet onboarding and click Connect Tesla again.</p>
-          <p><a style="color: #7dd3fc;" href="/#/overview">Return to OwnerFleet</a></p>
+          <p><a style="color: #7dd3fc;" href="${BROWSER_HOME}">Return to OwnerFleet</a></p>
         </body>
       </html>
     `);
@@ -49,7 +52,7 @@ export default async function handler(req, res) {
           <h1>Tesla connection expired</h1>
           <p>The Tesla authorization state was invalid or expired. This can happen if the callback URL was opened directly, the browser session changed, or the redirect URI pointed at an old localhost callback.</p>
           <p>Please return to OwnerFleet and start Connect Tesla again.</p>
-          <p><a style="color: #7dd3fc;" href="/#/overview">Return to OwnerFleet</a></p>
+          <p><a style="color: #7dd3fc;" href="${BROWSER_HOME}">Return to OwnerFleet</a></p>
         </body>
       </html>
     `);
@@ -99,5 +102,5 @@ export default async function handler(req, res) {
     return;
   }
 
-  res.redirect(oauthState.return_to || '/#/tesla');
+  res.redirect(resolvePostAuthReturnUrl(oauthState.return_to || '/#/tesla'));
 }

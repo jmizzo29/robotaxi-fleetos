@@ -7,6 +7,15 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      (function () {
+        if (location.hostname !== 'roboagent-fleet.vercel.app') return;
+        var path = location.pathname || '/';
+        if (path === '/api' || path.indexOf('/api/') === 0) return;
+        if (path === '/.well-known' || path.indexOf('/.well-known/') === 0) return;
+        location.replace('https://ownerfleet.com' + path + location.search + location.hash);
+      })();
+    </script>
     <title>OwnerFleet</title>
     <meta name="application-name" content="OwnerFleet" />
     <meta name="description" content="OwnerFleet — command your Tesla fleet. Monitor vehicles, charging, and owner operations." />
