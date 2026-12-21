@@ -1,0 +1,25 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import OwnerBriefPanel from './OwnerBriefPanel';
+
+vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
+
+describe('OwnerBriefPanel', () => {
+  it('renders the bundled brief immediately with filters and a telemetry disclaimer', () => {
+    render(<OwnerBriefPanel />);
+    expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
+    expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/market news — not live tesla telemetry/i);
+    expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated dec 21, 2026/i);
+    expect(screen.getByText(/round rock service partially resumed/i)).toBeInTheDocument();
+    expect(screen.getByText(/first-buyer contract limits cybercab to personal use/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Austin' }));
+    expect(screen.getByText(/round rock service partially resumed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/cybercab rides launched at a \$5 promo fare/i)).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All cities' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Contract' }));
+    expect(screen.getByText(/first-buyer contract limits cybercab to personal use/i)).toBeInTheDocument();
+    expect(screen.queryByText(/round rock service partially resumed/i)).not.toBeInTheDocument();
+  });
+});
