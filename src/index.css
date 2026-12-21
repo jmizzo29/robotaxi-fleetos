@@ -20,6 +20,10 @@
   --shadow-soft: none;
 }
 
+:root {
+  --vv-bottom: 0px;
+}
+
 html,
 body,
 #root {
@@ -33,6 +37,22 @@ body,
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* 100vh includes the area under iPhone Safari's floating toolbar, which clips
+   the bottom nav. 100dvh follows the visible viewport. */
+.fleet-app-frame {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Comfortable clearance above the home indicator, plus any overlay the
+   visual viewport reports (Safari's floating toolbar) when the safe area does not. */
+.fleet-dock-safe {
+  padding-bottom: 1.75rem;
+  padding-bottom: max(1.75rem, calc(max(env(safe-area-inset-bottom, 0px), var(--vv-bottom, 0px)) + 1.15rem));
 }
 
 @keyframes fade-up {

@@ -78,7 +78,7 @@ export default function VibeGallery() {
   }
 
   return (
-    <div className="flex h-screen min-h-0 bg-[#08090B] text-[#F7F7F5]">
+    <div className="fleet-app-frame flex min-h-0 bg-[#08090B] text-[#F7F7F5]">
       <Sidebar route={route === 'dispatch' ? 'dispatch' : route} onNavigate={setRoute} />
       <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <div className="min-h-0 flex-1">{stage}</div>

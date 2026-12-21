@@ -26,6 +26,10 @@ describe('MonumentBottomChrome', () => {
 
     expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByText('Swipe for Fleet')).toBeInTheDocument();
+    const hint = screen.getByTestId('fleet-swipe-hint');
+    const nav = screen.getByTestId('mobile-pill-dock');
+    expect(screen.getByTestId('mobile-dock-safe')).toHaveClass('fleet-dock-safe');
+    expect(hint.nextElementSibling).toBe(nav);
 
     fireEvent.click(screen.getByRole('button', { name: 'Network' }));
     expect(onNavigate).toHaveBeenCalledWith('network');

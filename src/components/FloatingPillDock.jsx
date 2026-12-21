@@ -22,7 +22,7 @@ function DockItem({ item }) {
       onClick={() => item.onSelect?.(item.id)}
       aria-label={item.label}
       aria-current={active ? 'page' : undefined}
-      className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 py-1 touch-manipulation transition active:scale-[0.98]"
+      className="relative flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 px-0.5 pb-1.5 pt-1 touch-manipulation transition active:scale-[0.98]"
     >
       <span
         className="relative flex h-8 w-8 items-center justify-center rounded-full"
@@ -47,7 +47,7 @@ function DockItem({ item }) {
         ) : null}
       </span>
       <span
-        className={`w-full max-w-[4.6rem] px-0.5 text-center ${typography.navLabel}`}
+        className={`w-full max-w-[4.6rem] px-0.5 pb-px text-center ${typography.navLabel}`}
         style={{ color: active ? colors.primary : colors.navIdle }}
       >
         {item.label}
@@ -98,13 +98,14 @@ export default function FloatingPillDock({
 
   return (
     <div
-      className="px-4 pt-1"
-      style={{ paddingBottom: 'max(0.7rem, env(safe-area-inset-bottom, 0px))' }}
+      className="fleet-dock-safe px-4 pt-2"
+      data-testid="mobile-dock-safe"
     >
       {hint ? (
         <p
-          className="pb-1.5 text-center text-[10px] font-medium uppercase tracking-[0.16em]"
+          className="pb-2.5 text-center text-[10px] font-medium uppercase tracking-[0.16em]"
           style={{ color: colors.inkSubtle }}
+          data-testid="fleet-swipe-hint"
         >
           {hint}
         </p>

@@ -242,7 +242,7 @@ export default function MonumentChainShell({
       <div
         ref={pagerRef}
         onScroll={handlePagerScroll}
-        className="flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-pan-x lg:hidden [&::-webkit-scrollbar]:hidden"
+        className="flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-3 touch-pan-x lg:hidden [&::-webkit-scrollbar]:hidden"
         style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
       >
         {command.pages.map((page) => (

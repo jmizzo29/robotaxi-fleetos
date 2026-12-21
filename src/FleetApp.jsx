@@ -697,7 +697,7 @@ export default function FleetApp() {
   if (MONUMENT_CHAIN_ROUTES.has(route)) {
     return (
       <>
-        <div className="flex h-screen min-h-0" style={{ backgroundColor: colors.canvas, backgroundImage: colors.canvasWash }}>
+        <div className="fleet-app-frame flex min-h-0" style={{ backgroundColor: colors.canvas, backgroundImage: colors.canvasWash }}>
           <Sidebar commandQueue={commandQueue} route={route} onNavigate={navigate} />
           <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <MonumentChainShell
@@ -724,7 +724,7 @@ export default function FleetApp() {
   if (OPERATIONS_ROUTES.has(route)) {
     return (
       <>
-        <div className="flex h-screen min-h-0" style={{ backgroundColor: colors.canvas, backgroundImage: colors.canvasWash }}>
+        <div className="fleet-app-frame flex min-h-0" style={{ backgroundColor: colors.canvas, backgroundImage: colors.canvasWash }}>
           <Sidebar commandQueue={commandQueue} route={route} onNavigate={navigate} />
           <main className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
             <MonumentOperations
