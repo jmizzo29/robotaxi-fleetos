@@ -1,13 +1,15 @@
 import { getApiBase } from './apiClient';
 import { acceptTeslaConsent, verifyBetaInvite } from './betaCompliance';
 import { getAuthToken } from './authTokenStore';
+import { resolvePostAuthReturnUrl } from '../utils/publicAppOrigins';
 
 const API_BASE = getApiBase();
 
 export function getTeslaLoginUrl(returnRoute = 'tesla') {
-  const returnTo = typeof window !== 'undefined'
+  const rawReturnTo = typeof window !== 'undefined'
     ? `${window.location.origin}${window.location.pathname}#/${returnRoute}`
     : `/#/${returnRoute}`;
+  const returnTo = resolvePostAuthReturnUrl(rawReturnTo);
   const params = new URLSearchParams({ returnTo });
   if (typeof window !== 'undefined') {
     params.set('clientOrigin', window.location.origin);

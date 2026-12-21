@@ -5,7 +5,7 @@ import { ensureFleetSchema, hasPostgres, query } from '../_lib/db.js';
 import { resolveTeslaLoginStart } from '../_lib/prodGuards.js';
 import { isTeslaOAuthConfigured, oauthStartErrorPage } from '../_lib/teslaConfig.js';
 import { DEFAULT_USER_SCOPES } from '../_lib/teslaScopes.js';
-import { CANONICAL_APP_ORIGIN, resolveTeslaRedirectUri } from '../../src/utils/publicAppOrigins.js';
+import { CANONICAL_APP_ORIGIN, resolvePostAuthReturnUrl, resolveTeslaRedirectUri } from '../../src/utils/publicAppOrigins.js';
 
 const TESLA_AUTHORIZE_URL = process.env.TESLA_AUTHORIZE_URL || 'https://auth.tesla.com/oauth2/v3/authorize';
 const DEFAULT_SCOPES = process.env.TESLA_SCOPES || DEFAULT_USER_SCOPES;
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
   }
   const redirectUri = redirectUriFromRequest(req);
   const state = crypto.randomBytes(24).toString('hex');
-  const returnTo = String(req.query.returnTo || '/#/tesla');
+  const returnTo = resolvePostAuthReturnUrl(String(req.query.returnTo || '/#/tesla'));
 
   await query(
     `insert into fleetos_oauth_states (state, session_id, redirect_uri, return_to, expires_at)

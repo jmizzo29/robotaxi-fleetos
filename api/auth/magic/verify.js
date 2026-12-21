@@ -1,10 +1,12 @@
 import { consumeMagicLink } from '../../_lib/auth.js';
+import { resolvePostAuthReturnUrl } from '../../../src/utils/publicAppOrigins.js';
 
 function appRedirect(req, path = '/#/account') {
-  if (req.query?.return_to) return String(req.query.return_to);
+  if (req.query?.return_to) return resolvePostAuthReturnUrl(String(req.query.return_to));
   const proto = req.headers['x-forwarded-proto'] || 'https';
   const host = req.headers['x-forwarded-host'] || req.headers.host;
-  return host ? `${proto}://${host}${path}` : path;
+  const target = host ? `${proto}://${host}${path}` : path;
+  return resolvePostAuthReturnUrl(target);
 }
 
 export default async function handler(req, res) {

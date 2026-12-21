@@ -34,7 +34,37 @@ describe('startTeslaOAuth', () => {
     const result = startTeslaOAuth('overview');
     expect(result.ok).toBe(true);
     expect(replace).toHaveBeenCalledTimes(1);
-    expect(replace.mock.calls[0][0]).toContain('/tesla/login?');
+    const target = replace.mock.calls[0][0];
+    expect(target).toContain('/tesla/login?');
+    expect(target).toContain('returnTo=');
+    expect(decodeURIComponent(target)).toContain('https://ownerfleet.com/#/overview');
+    expect(decodeURIComponent(target)).not.toContain('https://roboagent-fleet.vercel.app/#/overview');
+  });
+
+  it('keeps staging and preview return URLs on their own hosts', () => {
+    const replace = vi.fn();
+    vi.stubGlobal('window', {
+      location: {
+        origin: 'https://staging.ownerfleet.com',
+        pathname: '/',
+        replace,
+      },
+      dispatchEvent: vi.fn(),
+    });
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn(),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    });
+
+    startTeslaOAuth('overview');
+    expect(decodeURIComponent(replace.mock.calls[0][0])).toContain('https://staging.ownerfleet.com/#/overview');
+
+    replace.mockClear();
+    window.location.origin = 'https://roboagent-fleet-git-staging-jmizzo29s-projects.vercel.app';
+    startTeslaOAuth('overview');
+    expect(decodeURIComponent(replace.mock.calls[0][0]))
+      .toContain('https://roboagent-fleet-git-staging-jmizzo29s-projects.vercel.app/#/overview');
   });
 
   it('returns a clear error instead of failing silently', () => {

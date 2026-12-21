@@ -1,5 +1,6 @@
 import { createMagicLink } from '../../_lib/auth.js';
 import { hasPostgres } from '../../_lib/db.js';
+import { resolvePostAuthReturnUrl } from '../../../src/utils/publicAppOrigins.js';
 
 function apiOrigin(req) {
   const proto = req.headers['x-forwarded-proto'] || 'https';
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
       origin: apiOrigin(req),
     });
     const magicUrl = new URL(magic.magicLink);
-    magicUrl.searchParams.set('return_to', `${appOrigin(req).replace(/\/$/, '')}/#/account`);
+    magicUrl.searchParams.set('return_to', resolvePostAuthReturnUrl(`${appOrigin(req).replace(/\/$/, '')}/#/account`));
     res.status(200).json({
       ok: true,
       message: 'OwnerFleet magic link generated. Email delivery is not connected yet, so use this beta link directly.',
