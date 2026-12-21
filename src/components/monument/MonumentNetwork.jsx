@@ -3,6 +3,7 @@ import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import useNetworkEvents from '../../hooks/useNetworkEvents';
 import useOwnerOps from '../../hooks/useOwnerOps';
 import CityAlertStrip from './CityAlertStrip';
+import OwnerBriefPanel from './OwnerBriefPanel';
 import AccountSheet from './AccountSheet';
 import ExploreMarketSheet from './ExploreMarketSheet';
 import MonumentActionFooter from './MonumentActionFooter';
@@ -156,25 +157,31 @@ export default function MonumentNetwork({
 
   return (
     <div className="flex h-full min-h-0 flex-col" style={{ backgroundColor: monument.canvas }} data-testid="monument-network">
-      <div className="shrink-0 px-6 pb-3 pt-6 text-center">
-        <p className={monumentType.label} style={{ color: monument.ink }}>{hero.label}</p>
-        <p className={`relative mt-2 ${monumentType.monumentSm}`} style={{ color: monument.action }}>
-          <span className="command-hero-bloom command-hero-glow" aria-hidden="true" />
-          <span className="relative">{hero.amount}</span>
-        </p>
-        <p className={`mt-2 ${monumentType.subline}`} style={{ color: monument.inkMuted }}>{hero.subline}</p>
-      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="px-5 pb-4 pt-6">
+          <OwnerBriefPanel compact />
+        </div>
 
-      <div className="shrink-0 overflow-y-auto px-5 pb-3" style={{ maxHeight: '38%' }}>
-        <CityAlertStrip
-          homeCity={ops.homeCity}
-          onChangeCity={(homeCity) => update({ homeCity })}
-          compact
-        />
-      </div>
+        <div className="px-6 pb-3 text-center">
+          <p className={monumentType.label} style={{ color: monument.ink }}>{hero.label}</p>
+          <p className={`relative mt-2 ${monumentType.monumentSm}`} style={{ color: monument.action }}>
+            <span className="command-hero-bloom command-hero-glow" aria-hidden="true" />
+            <span className="relative">{hero.amount}</span>
+          </p>
+          <p className={`mt-2 ${monumentType.subline}`} style={{ color: monument.inkMuted }}>{hero.subline}</p>
+        </div>
 
-      <NetworkMonumentPanel convoy={convoy} />
-      <EventList convoy={convoy} onRetry={live.reload} />
+        <div className="px-5 pb-3">
+          <CityAlertStrip
+            homeCity={ops.homeCity}
+            onChangeCity={(homeCity) => update({ homeCity })}
+            compact
+          />
+        </div>
+
+        <NetworkMonumentPanel convoy={convoy} />
+        <EventList convoy={convoy} onRetry={live.reload} />
+      </div>
 
       <MonumentActionFooter
         line={footerLine}

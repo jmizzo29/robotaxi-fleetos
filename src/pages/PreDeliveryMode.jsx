@@ -4,6 +4,7 @@ import { startTeslaOAuth } from '../services/teslaHealthService';
 import { MARKET_CITIES, cityById, hubsForCity } from '../data/robotaxiMarkets';
 import { previewFleetForCity } from '../data/previewFleet';
 import CityAlertStrip from '../components/monument/CityAlertStrip';
+import OwnerBriefPanel from '../components/monument/OwnerBriefPanel';
 import CommandDesk from '../components/monument/CommandDesk';
 import CommandMapPreview from '../components/home/CommandMapPreview';
 import CrewHandoff from '../components/monument/CrewHandoff';
@@ -14,6 +15,7 @@ import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/u
 import LandingHeader from '../components/landing/LandingHeader';
 
 const TABS = [
+  { id: 'brief', label: 'Brief' },
   { id: 'market', label: 'City' },
   { id: 'profit', label: 'Profit' },
   { id: 'command', label: 'Command' },
@@ -24,7 +26,7 @@ const TABS = [
 export default function PreDeliveryMode({ onNavigate }) {
   const { update } = useOwnerOps();
   const [cityId, setCityId] = useState('austin');
-  const [tab, setTab] = useState('market');
+  const [tab, setTab] = useState('brief');
   const [model, setModel] = useState({
     ...DEFAULT_UNIT_ECONOMICS,
     fareMode: 'normal',
@@ -64,22 +66,24 @@ export default function PreDeliveryMode({ onNavigate }) {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {MARKET_CITIES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => changeCity(item.id)}
-              className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
-              style={{
-                borderColor: cityId === item.id ? monument.action : monument.hairline,
-                color: cityId === item.id ? monument.action : monument.inkMuted,
-              }}
-            >
-              {item.name}
-            </button>
-          ))}
-        </div>
+        {tab !== 'brief' && (
+          <div className="flex flex-wrap gap-2">
+            {MARKET_CITIES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => changeCity(item.id)}
+                className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
+                style={{
+                  borderColor: cityId === item.id ? monument.action : monument.hairline,
+                  color: cityId === item.id ? monument.action : monument.inkMuted,
+                }}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="flex flex-wrap gap-x-5 gap-y-2 border-b pb-3" style={{ borderColor: monument.hairline }}>
           {TABS.map((item) => (
@@ -94,6 +98,10 @@ export default function PreDeliveryMode({ onNavigate }) {
             </button>
           ))}
         </div>
+
+        {tab === 'brief' && (
+          <OwnerBriefPanel />
+        )}
 
         {tab === 'market' && (
           <CityAlertStrip homeCity={cityId} onChangeCity={changeCity} />

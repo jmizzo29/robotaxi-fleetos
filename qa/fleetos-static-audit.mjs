@@ -18,6 +18,7 @@ const publicApiAllowlist = new Set([
   'api/tesla/callback.js',
   'api/social/x-updates.js',
   'api/network/events.js',
+  'api/owner-brief.js',
   'api/cron/network-events.js',
 ]);
 
