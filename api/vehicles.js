@@ -4,6 +4,7 @@ import { isProductionRuntime, vehiclesDebugAccess } from './_lib/prodGuards.js';
 import { RATE_LIMITS } from './_lib/rateLimits.js';
 import { applyVehiclePrivacy, auditEvent, privacyMode } from './_lib/security.js';
 import { notifyOwnerAlertsForUser } from './_lib/ownerAlertNotify.js';
+import { teslaSyncFailurePayload } from './_lib/teslaSyncErrors.js';
 import { enrichVehicleTelemetry } from './_lib/teslaVehicleTelemetry.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
@@ -243,9 +244,7 @@ export default async function handler(req, res) {
       privacy: { location: mode },
     });
   } catch (error) {
-    res.status(502).json({
-      error: 'TESLA_API_UNAVAILABLE',
-      message: error.message,
-    });
+    const failure = teslaSyncFailurePayload(error);
+    res.status(failure.status).json(failure.body);
   }
 }
