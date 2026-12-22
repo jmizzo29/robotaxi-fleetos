@@ -257,13 +257,13 @@ export default function useMonumentCommand({
           doItLabel: fleetStatusCopy.doItLabel,
           onDoItOverride: fleetStatusCopy.action === 'connect'
             ? startTeslaConnect
-            : fleetStatusCopy.action === 'sync'
+            : fleetStatusCopy.action === 'sync' || fleetStatusCopy.action === 'command'
               ? () => syncOrConnectTesla({ force: true })
               : null,
-          secondaryLabel: fleetStatusCopy.action === 'command' ? 'Add vehicle' : null,
-          onSecondary: fleetStatusCopy.action === 'command' ? () => onNavigate('add-vehicle') : null,
-          tertiaryLabel: fleetStatusCopy.action === 'command' ? 'View telemetry' : null,
-          onTertiary: fleetStatusCopy.action === 'command' ? () => openTelemetrySheet() : null,
+          secondaryLabel: realFleet.length > 0 ? 'Add vehicle' : null,
+          onSecondary: realFleet.length > 0 ? () => onNavigate('add-vehicle') : null,
+          tertiaryLabel: realFleet.length > 0 ? 'View telemetry' : null,
+          onTertiary: realFleet.length > 0 ? () => openTelemetrySheet() : null,
         },
       showFleetPanel: true,
     },
@@ -387,6 +387,8 @@ export default function useMonumentCommand({
     teslaConnected,
     teslaAccountConnected,
     teslaConnectNeeded,
+    startTeslaConnect,
+    syncOrConnectTesla,
     accountPayload,
     assetPayload,
     growPayload,

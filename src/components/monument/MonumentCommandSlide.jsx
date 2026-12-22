@@ -18,6 +18,12 @@ export default function MonumentCommandSlide({
   onOpenVehicle,
   mock = false,
   preview = false,
+  realSyncStatus = null,
+  teslaConnectNeeded = false,
+  teslaAccountConnected = null,
+  onSync,
+  onConnectTesla,
+  onViewTelemetry,
 }) {
   if (!page) return null;
 
@@ -28,11 +34,17 @@ export default function MonumentCommandSlide({
           realFleet={realFleet}
           totalEarnings={totalEarnings}
           syncState={syncState}
+          realSyncStatus={realSyncStatus}
+          teslaConnectNeeded={teslaConnectNeeded}
+          teslaAccountConnected={teslaAccountConnected}
           footer={page.footer}
           onDoIt={page.footer?.onDoItOverride || (() => onDoIt?.(page.id))}
           onWake={onWake}
           onQueueCharge={onQueueCharge}
           onOpenVehicle={onOpenVehicle}
+          onSync={onSync}
+          onConnectTesla={onConnectTesla}
+          onViewTelemetry={onViewTelemetry}
           mock={mock}
           preview={preview}
         />

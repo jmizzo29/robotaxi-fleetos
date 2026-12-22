@@ -224,6 +224,12 @@ export default function MonumentChainShell({
                     onQueueCharge={queueCharge}
                     onOpenVehicle={openDeskVehicle}
                     mock={mock}
+                    realSyncStatus={realSyncStatus}
+                    teslaConnectNeeded={command.teslaConnectNeeded}
+                    teslaAccountConnected={command.teslaAccountConnected}
+                    onSync={command.syncOrConnectTesla}
+                    onConnectTesla={command.startTeslaConnect}
+                    onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
                   />
                 ) : null
               ))}
@@ -265,6 +271,12 @@ export default function MonumentChainShell({
               onQueueCharge={queueCharge}
               onOpenVehicle={openDeskVehicle}
               mock={mock}
+              realSyncStatus={realSyncStatus}
+              teslaConnectNeeded={command.teslaConnectNeeded}
+              teslaAccountConnected={command.teslaAccountConnected}
+              onSync={command.syncOrConnectTesla}
+              onConnectTesla={command.startTeslaConnect}
+              onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
             />
           </section>
         ))}
