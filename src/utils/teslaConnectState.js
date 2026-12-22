@@ -74,7 +74,7 @@ export function getFleetMonumentStatusCopy({
   return {
     heroSubline: `active now · ${fleetCity}`,
     footerLine: offline > 0 ? 'CAB offline — needs reconnect.' : 'Fleet healthy.',
-    doItLabel: 'Do it',
-    action: 'command',
+    doItLabel: 'Sync Tesla',
+    action: 'sync',
   };
 }

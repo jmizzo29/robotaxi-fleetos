@@ -140,6 +140,7 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       heading: vehicle.heading,
       gpsAsOf: vehicle.gpsAsOf,
       chargingState: vehicle.chargingState,
+      batteryRange: vehicle.batteryRange ?? vehicle.charge_state?.battery_range ?? previousReal?.batteryRange,
       chargeLimit: vehicle.chargeLimit ?? vehicle.charge_state?.charge_limit_soc,
       softwareVersion: vehicle.softwareVersion,
       locked: vehicle.locked,

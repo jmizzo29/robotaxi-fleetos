@@ -1,14 +1,24 @@
 import { useMemo, useState } from 'react';
 import useOwnerOps from '../../hooks/useOwnerOps';
+import useOwnerExceptionRules from '../../hooks/useOwnerExceptionRules';
 import { hasTrustedFleetRevenue } from '../../utils/vehicleDisplayUtils';
 import { COST_FIELDS, buildFleetEconomics, economicsToCsv, formatOwnerDollars } from '../../utils/ownerEconomics';
 import { buildExceptionQueue } from '../../utils/exceptionQueue';
+import { evaluateFleetExceptions } from '../../utils/ownerExceptionAlerts';
+import {
+  buildTodayFleetSnapshots,
+  todaySnapshotMode,
+  vehicleOdometerMiles,
+} from '../../utils/todayFleetSnapshot';
 import { appendOwnerActivity } from '../../services/ownerOpsStore';
 import ExceptionQueue from './ExceptionQueue';
 import CrewHandoff from './CrewHandoff';
 import CityAlertStrip from './CityAlertStrip';
 import UnitEconomicsCalculator from './UnitEconomicsCalculator';
 import MonumentActionFooter from './MonumentActionFooter';
+import YourFleetTodayCard from './YourFleetTodayCard';
+import TodayExceptionAlerts from './TodayExceptionAlerts';
+import AlertRulesSheet from './AlertRulesSheet';
 import { monument, monumentType } from './monumentTokens';
 
 function downloadCsv(filename, csv) {
@@ -25,20 +35,29 @@ export default function CommandDesk({
   realFleet = [],
   totalEarnings = 0,
   syncState = 'idle',
+  realSyncStatus = null,
+  teslaConnectNeeded = false,
+  teslaAccountConnected = null,
   footer,
   onDoIt,
   onViewVehicle,
   onWake,
   onQueueCharge,
   onOpenVehicle,
+  onSync,
+  onConnectTesla,
+  onViewTelemetry,
   mock = false,
   preview = false,
 }) {
   const { ops, update, chooseHomeCity } = useOwnerOps();
+  const exceptionRules = useOwnerExceptionRules();
   const [editing, setEditing] = useState(false);
   const [crewOpen, setCrewOpen] = useState(false);
   const [rescueFocusKey, setRescueFocusKey] = useState(null);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const [selectedVehicleKey, setSelectedVehicleKey] = useState(null);
   const trusted = hasTrustedFleetRevenue(realFleet, totalEarnings, syncState);
   const economics = useMemo(
     () => buildFleetEconomics({ realFleet, totalEarnings, syncState, costs: ops.costs, trusted }),
@@ -58,6 +77,26 @@ export default function CommandDesk({
     }),
     [realFleet, totalEarnings, syncState, trusted, ops.costs, ops.vehicles, ops.spots, mock, preview],
   );
+  const snapshotMode = todaySnapshotMode({
+    realFleet,
+    preview,
+    teslaConnectNeeded,
+    teslaAccountConnected,
+  });
+  const snapshots = useMemo(
+    () => buildTodayFleetSnapshots(realFleet, { preview, realSyncStatus }),
+    [realFleet, preview, realSyncStatus],
+  );
+  const selectedSnapshot = snapshots.find((item) => item.key === selectedVehicleKey) || snapshots[0] || null;
+  const todayAlerts = useMemo(() => {
+    if (preview || snapshotMode !== 'connected') return [];
+    return evaluateFleetExceptions(realFleet, {
+      rules: exceptionRules.rules,
+      cleaning: exceptionRules.cleaning,
+      dismissed: exceptionRules.dismissed,
+      realSyncStatus,
+    });
+  }, [preview, snapshotMode, realFleet, exceptionRules.rules, exceptionRules.cleaning, exceptionRules.dismissed, realSyncStatus]);
 
   const modeled = !economics.anyLiveGross;
   const amountColor = economics.headline == null
@@ -97,6 +136,25 @@ export default function CommandDesk({
     if (item.action === 'costs') setEditing(true);
   };
 
+  const handleTodayAlert = (alert) => {
+    if (alert?.action === 'clean') {
+      exceptionRules.markCleaned(alert.vehicleKey, {
+        odometer: vehicleOdometerMiles(alert.vehicle),
+        cleanedAt: new Date().toISOString(),
+      });
+      appendOwnerActivity([{
+        ruleId: 'cleaning',
+        outcome: 'checked',
+        mode: preview ? 'preview' : 'live',
+        text: `${alert.vehicleName || 'Tesla'} marked cleaned.`,
+      }]);
+      return;
+    }
+    if (alert?.action === 'sync') {
+      onSync?.({ force: true });
+    }
+  };
+
   const exportPnl = () => {
     const csv = economicsToCsv(economics);
     downloadCsv(`ownerfleet-daily-pl-${new Date().toISOString().slice(0, 10)}.csv`, csv);
@@ -104,6 +162,27 @@ export default function CommandDesk({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
+      <div data-testid="today-car-first">
+        <YourFleetTodayCard
+          mode={snapshotMode}
+          snapshots={snapshots}
+          selectedKey={selectedSnapshot?.key}
+          onSelectVehicle={setSelectedVehicleKey}
+          onSync={() => onSync?.({ force: true })}
+          onViewTelemetry={(vehicle) => onViewTelemetry?.(vehicle)}
+          onConnect={onConnectTesla}
+          syncing={syncState === 'loading'}
+        />
+        <TodayExceptionAlerts
+          alerts={todayAlerts}
+          preview={preview}
+          watching={snapshotMode === 'connected'}
+          onAction={handleTodayAlert}
+          onDismiss={(alert) => exceptionRules.dismissToday(alert.id)}
+          onOpenRules={() => setRulesOpen(true)}
+        />
+      </div>
+
       <CityAlertStrip
         homeCity={ops.homeCity}
         onChangeCity={chooseHomeCity}
@@ -245,6 +324,13 @@ export default function CommandDesk({
         onSecondary={footer?.onSecondary || onViewVehicle}
         tertiaryLabel={footer?.tertiaryLabel}
         onTertiary={footer?.onTertiary}
+      />
+
+      <AlertRulesSheet
+        open={rulesOpen}
+        rules={exceptionRules.rules}
+        onClose={() => setRulesOpen(false)}
+        onChangeThreshold={(batteryLowPercent) => exceptionRules.updateRules({ batteryLowPercent })}
       />
     </div>
   );
