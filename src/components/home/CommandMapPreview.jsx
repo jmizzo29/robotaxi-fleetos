@@ -263,7 +263,9 @@ export default function CommandMapPreview({
                 </p>
                 <ul className="mt-2">
                   {hubs.map((hub) => (
-                    <li key={hub.id} className={monumentType.monoSm} style={{ color: monument.ink }}>{hub.name}</li>
+                    <li key={hub.id} className={monumentType.monoSm} style={{ color: monument.ink }}>
+                      {hub.name}{hub.statusLabel ? ` · ${hub.statusLabel}` : ''}
+                    </li>
                   ))}
                   {vehicles.map((vehicle, index) => (
                     <li key={vehicle.id || index} className={monumentType.monoSm} style={{ color: monument.inkMuted }}>
@@ -298,21 +300,29 @@ export default function CommandMapPreview({
                 <DemandZoneLabel zone={zone} />
               </Marker>
             ))}
-            {(hubs || []).map((hub) => (
-              <Marker
-                key={hub.id}
-                longitude={Number(hub.longitude)}
-                latitude={Number(hub.latitude)}
-                anchor="bottom"
-              >
-                <div className="flex flex-col items-center" title={`${hub.name} · reference pin`}>
-                  <div className="h-3.5 w-3.5 rotate-45 border-2 border-white bg-[#5ED4C8] shadow-md" />
-                  <span className="mt-1 max-w-[9rem] truncate rounded-md bg-slate-950/88 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
-                    {hub.name}
-                  </span>
-                </div>
-              </Marker>
-            ))}
+            {(hubs || []).map((hub) => {
+              const plannedPrivate = hub.status === 'planned' || /private|planned/i.test(hub.statusLabel || '');
+              return (
+                <Marker
+                  key={hub.id}
+                  longitude={Number(hub.longitude)}
+                  latitude={Number(hub.latitude)}
+                  anchor="bottom"
+                >
+                  <div className="flex flex-col items-center" title={`${hub.name} · ${hub.statusLabel || 'reference pin'}`}>
+                    <div className={`h-3.5 w-3.5 rotate-45 border-2 border-white shadow-md ${plannedPrivate ? 'bg-[#E0B45C]' : 'bg-[#5ED4C8]'}`} />
+                    <span className="mt-1 max-w-[10rem] truncate rounded-md bg-slate-950/88 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
+                      {hub.name}
+                    </span>
+                    {hub.statusLabel ? (
+                      <span className="mt-0.5 max-w-[10rem] truncate rounded-md bg-slate-950/80 px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.08em] text-amber-100/90 shadow-sm">
+                        {hub.statusLabel}
+                      </span>
+                    ) : null}
+                  </div>
+                </Marker>
+              );
+            })}
             {(spots || []).map((spot) => (
               <Marker
                 key={spot.id}
