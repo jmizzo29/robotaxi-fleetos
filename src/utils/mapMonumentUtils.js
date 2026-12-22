@@ -17,14 +17,14 @@ function gpsCounts(source, located) {
   };
 }
 
-export function getMapMonumentHero(fleet, realFleet, totalEarnings, syncState, { mock = false } = {}) {
+export function getMapMonumentHero(fleet, realFleet, totalEarnings, syncState, { mock = false, townLabel = null } = {}) {
   void totalEarnings;
   const source = getMapTruthSource(fleet, realFleet, { mock });
   const located = getMapLocatedVehicles(source);
   const { total, fixes, asleep } = gpsCounts(source, located);
   const city = located.find((vehicle) => vehicle.city)?.city
     || source.find((vehicle) => vehicle.city)?.city;
-  const cityLabel = city ? String(city).split(',')[0].trim() : null;
+  const cityLabel = townLabel || (city ? String(city).trim() : null);
 
   let subline = 'no vehicles yet';
   if (mock) {

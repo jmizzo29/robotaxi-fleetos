@@ -1,0 +1,36 @@
+/**
+ * Real town centers used only as a last-resort label when reverse geocoding
+ * is unavailable. These are published place coordinates, not invented markets.
+ */
+export const KNOWN_TOWNS = [
+  { name: 'Lake Alfred', state: 'FL', latitude: 28.09196, longitude: -81.72341 },
+  { name: 'Winter Haven', state: 'FL', latitude: 28.02224, longitude: -81.73286 },
+  { name: 'Auburndale', state: 'FL', latitude: 28.06530, longitude: -81.78869 },
+  { name: 'Lakeland', state: 'FL', latitude: 28.03947, longitude: -81.94980 },
+  { name: 'Bartow', state: 'FL', latitude: 27.89641, longitude: -81.84314 },
+  { name: 'Haines City', state: 'FL', latitude: 28.11450, longitude: -81.62009 },
+  { name: 'Davenport', state: 'FL', latitude: 28.16140, longitude: -81.60174 },
+  { name: 'Lake Wales', state: 'FL', latitude: 27.90141, longitude: -81.58591 },
+  { name: 'Kissimmee', state: 'FL', latitude: 28.29196, longitude: -81.40757 },
+  { name: 'Celebration', state: 'FL', latitude: 28.32529, longitude: -81.53313 },
+  { name: 'St. Cloud', state: 'FL', latitude: 28.24890, longitude: -81.28118 },
+  { name: 'Orlando', state: 'FL', latitude: 28.53834, longitude: -81.37924 },
+  { name: 'Winter Park', state: 'FL', latitude: 28.59999, longitude: -81.33924 },
+  { name: 'Sanford', state: 'FL', latitude: 28.80286, longitude: -81.26945 },
+  { name: 'Tampa', state: 'FL', latitude: 27.95058, longitude: -82.45718 },
+  { name: 'St. Petersburg', state: 'FL', latitude: 27.76760, longitude: -82.64029 },
+  { name: 'Clearwater', state: 'FL', latitude: 27.96585, longitude: -82.80010 },
+  { name: 'Brandon', state: 'FL', latitude: 27.93780, longitude: -82.28592 },
+  { name: 'Miami', state: 'FL', latitude: 25.76168, longitude: -80.19179 },
+  { name: 'Miami Beach', state: 'FL', latitude: 25.79065, longitude: -80.13005 },
+  { name: 'Doral', state: 'FL', latitude: 25.81954, longitude: -80.35533 },
+  { name: 'Hialeah', state: 'FL', latitude: 25.85760, longitude: -80.27811 },
+  { name: 'Austin', state: 'TX', latitude: 30.26715, longitude: -97.74306 },
+  { name: 'Round Rock', state: 'TX', latitude: 30.50826, longitude: -97.67890 },
+  { name: 'Dallas', state: 'TX', latitude: 32.77666, longitude: -96.79699 },
+  { name: 'Fort Worth', state: 'TX', latitude: 32.75549, longitude: -97.33077 },
+  { name: 'Phoenix', state: 'AZ', latitude: 33.44838, longitude: -112.07404 },
+  { name: 'Scottsdale', state: 'AZ', latitude: 33.49417, longitude: -111.92605 },
+  { name: 'Tempe', state: 'AZ', latitude: 33.42551, longitude: -111.94001 },
+  { name: 'Mesa', state: 'AZ', latitude: 33.41518, longitude: -111.83147 },
+];

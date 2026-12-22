@@ -1,6 +1,6 @@
 // @vitest-environment node
-import { describe, expect, it } from 'vitest';
-import handler, { detectCityFromHeaders } from './geo.js';
+import { describe, expect, it, vi } from 'vitest';
+import handler, { detectCityFromHeaders, detectTownFromQuery } from './geo.js';
 
 function mockRes() {
   return {
@@ -38,6 +38,7 @@ describe('/api/geo', () => {
       region: 'Lake Alfred, FL',
     });
     expect(payload.distanceMiles).toBeGreaterThan(0);
+    expect(payload.town?.label).toBe('Lake Alfred, FL');
   });
 
   it('resolves Tampa, Austin, and Miami coordinates to those cities', () => {
@@ -63,12 +64,31 @@ describe('/api/geo', () => {
       distanceMiles: null,
       source: 'fallback',
       region: null,
+      town: null,
     });
   });
 
-  it('sets no-store and never errors when headers are missing', () => {
+  it('reverse-geocodes Lake Alfred coordinates to the actual town', async () => {
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        address: { town: 'Lake Alfred', state: 'Florida' },
+      }),
+    }));
+
+    const payload = await detectTownFromQuery(
+      { lat: '28.0947', lng: '-81.7234' },
+      { fetchImpl, env: {} },
+    );
+
+    expect(payload.town.label).toBe('Lake Alfred, FL');
+    expect(payload.cityId).toBe('orlando');
+    expect(payload.region).toBe('Lake Alfred, FL');
+  });
+
+  it('sets no-store and never errors when headers are missing', async () => {
     const res = mockRes();
-    handler({ method: 'GET', headers: {} }, res);
+    await handler({ method: 'GET', headers: {}, query: {} }, res);
     expect(res.statusCode).toBe(200);
     expect(res.headers['Cache-Control']).toBe('no-store');
     expect(res.body).toMatchObject({ detected: false, cityId: null });

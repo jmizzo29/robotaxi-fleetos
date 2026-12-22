@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import Map, { Layer, Marker, Source } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { Zap } from 'lucide-react';
 import HeatmapLayer from '../HeatmapLayer';
 import heatmapData from '../../data/heatmapData';
 import demandZones from '../../data/demandZones';
@@ -139,26 +140,43 @@ function TripTracesLayer({ vehicles, zones }) {
 
 function LiveVehicleMarker({ vehicle, label }) {
   const tone = getMapMarkerTone(vehicle);
-  const colorClass = tone === 'off' ? 'bg-[#ef4444]' : tone === 'charge' ? 'bg-[#eab308]' : 'bg-[#22c55e]';
+  const colorClass = tone === 'off' ? 'bg-[#ef4444]' : tone === 'charge' ? 'bg-[#eab308]' : 'bg-[#5ED4C8]';
   const isMoving = isVehicleMoving(vehicle);
   const isActive = tone === 'active';
   const isCharging = tone === 'charge';
   const statusWord = isMoving ? 'En route' : isCharging ? 'Charging' : isActive ? 'Active' : 'Offline';
+  const battery = Number(vehicle?.battery);
+  const batteryLabel = Number.isFinite(battery) ? ` · ${Math.round(battery)}%` : '';
 
   return (
-    <div className="relative flex flex-col items-center" title={`${label} · ${statusWord}`}>
+    <div className="relative flex flex-col items-center" title={`${label}${batteryLabel} · ${statusWord}`}>
       {(isActive || isMoving) && (
         <span
-          className={`absolute h-10 w-10 rounded-full opacity-35 ${isMoving ? 'animate-ping' : 'animate-pulse'} ${colorClass}`}
+          className={`absolute h-11 w-11 rounded-full opacity-40 ${isMoving ? 'animate-ping' : 'animate-pulse'} ${colorClass}`}
           aria-hidden="true"
         />
       )}
       <div
-        className={`relative h-4 w-4 rounded-full border-2 border-white shadow-md ${colorClass} ${isMoving ? 'animate-bounce' : ''}`}
+        className={`relative h-[18px] w-[18px] rounded-full border-2 border-white shadow-[0_0_16px_rgba(94,212,200,0.85)] ${colorClass} ${isMoving ? 'animate-bounce' : ''}`}
         style={isMoving ? { animationDuration: '2.4s' } : undefined}
       />
-      <span className="mt-1 rounded-md bg-slate-950/88 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
-        {label}
+      <span className="mt-1 max-w-[8.5rem] truncate rounded-md bg-slate-950/92 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-white shadow-sm">
+        {label}{batteryLabel}
+      </span>
+    </div>
+  );
+}
+
+function SuperchargerMarker({ site, focused = false }) {
+  return (
+    <div className="flex flex-col items-center" title={`${site.name}${site.milesLabel ? ` · ${site.milesLabel}` : ''}`}>
+      <div
+        className={`flex h-7 w-7 items-center justify-center rounded-full border-2 border-white shadow-[0_0_14px_rgba(224,180,92,0.7)] ${focused ? 'bg-[#F0C56A]' : 'bg-[#E0B45C]'}`}
+      >
+        <Zap className="h-3.5 w-3.5 text-[#1A1408]" aria-hidden="true" />
+      </div>
+      <span className="mt-1 max-w-[8.5rem] truncate rounded-md bg-slate-950/92 px-1.5 py-0.5 text-[9px] font-bold tracking-[0.04em] text-amber-50 shadow-sm">
+        {site.name}
       </span>
     </div>
   );
@@ -204,8 +222,12 @@ export default function CommandMapPreview({
   hubs = [],
   spots = [],
   fallbackView = null,
+  superchargers = [],
+  fitChargers = false,
+  focusPoint = null,
 }) {
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
+  const mapRef = useRef(null);
   const showDemoOverlays = shouldShowMapDemoOverlays(mock) && !preview;
   const source = useMemo(
     () => getMapTruthSource(fleet, realFleet, { mock, preview }),
@@ -213,10 +235,23 @@ export default function CommandMapPreview({
   );
   const vehicles = useMemo(() => getMapLocatedVehicles(source), [source]);
   const fittedView = useMemo(
-    () => getMapViewState(vehicles, { mock, preview, fallback: fallbackView }),
-    [vehicles, mock, preview, fallbackView],
+    () => getMapViewState(vehicles, {
+      mock,
+      preview,
+      fallback: fallbackView,
+      extraPoints: fitChargers ? superchargers : [],
+    }),
+    [vehicles, mock, preview, fallbackView, fitChargers, superchargers],
   );
-  const fitKey = `${mock}:${preview}:${vehicles.map((vehicle) => `${vehicle.id}:${vehicle.latitude}:${vehicle.longitude}`).join('|')}:${(hubs || []).map((hub) => hub.id).join('|')}`;
+  const fitKey = `${mock}:${preview}:${vehicles.map((vehicle) => `${vehicle.id}:${vehicle.latitude}:${vehicle.longitude}`).join('|')}:${(hubs || []).map((hub) => hub.id).join('|')}:${fitChargers ? (superchargers || []).map((site) => site.id).join('|') : ''}`;
+
+  useEffect(() => {
+    if (!focusPoint || !mapRef.current) return;
+    const latitude = Number(focusPoint.latitude);
+    const longitude = Number(focusPoint.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return;
+    mapRef.current.flyTo?.({ center: [longitude, latitude], zoom: 12.2, duration: 700 });
+  }, [focusPoint]);
 
   const featuredZones = useMemo(
     () => (showDemoOverlays ? [...demandZones].sort((a, b) => b.demand - a.demand).slice(0, 3) : []),
@@ -237,7 +272,7 @@ export default function CommandMapPreview({
   const mapFrame = (
     <div className={flush ? 'flex h-full min-h-0 w-full flex-col' : bare ? 'w-full px-5' : `${radius.cardLg} bg-[#121316] p-px`}>
       <div
-        className={`relative min-h-0 overflow-hidden ${flush ? 'h-full min-h-0 flex-1' : bare ? 'rounded-[8px] border border-white/[0.08]' : `${radius.card} border border-white/[0.08]`} ${flush ? '' : mapHeightClass}`}
+        className={`command-map-contrast relative min-h-0 overflow-hidden ${flush ? 'h-full min-h-0 flex-1' : bare ? 'rounded-[8px] border border-white/[0.08]' : `${radius.card} border border-white/[0.08]`} ${flush ? '' : mapHeightClass}`}
         data-testid="command-map-frame"
         data-map-mock={mock ? 'true' : 'false'}
         data-map-pins={String(vehicles.length)}
@@ -279,6 +314,7 @@ export default function CommandMapPreview({
         ) : (
           <Map
             key={fitKey}
+            ref={mapRef}
             initialViewState={fittedView}
             mapStyle="mapbox://styles/mapbox/dark-v11"
             mapboxAccessToken={mapboxToken}
@@ -336,6 +372,19 @@ export default function CommandMapPreview({
                     {spot.name}
                   </span>
                 </div>
+              </Marker>
+            ))}
+            {(superchargers || []).map((site) => (
+              <Marker
+                key={site.id}
+                longitude={Number(site.longitude)}
+                latitude={Number(site.latitude)}
+                anchor="bottom"
+              >
+                <SuperchargerMarker
+                  site={site}
+                  focused={focusPoint?.id === site.id}
+                />
               </Marker>
             ))}
             {vehicles.map((vehicle, index) => (
