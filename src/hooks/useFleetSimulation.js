@@ -160,7 +160,7 @@ export function useFleetSimulation({
         lastSyncedAt: null,
         message: 'Beta invite and Tesla telemetry consent are required before sync.',
       });
-      return;
+      return null;
     }
 
     setIsLoadingReal(true);
@@ -184,7 +184,7 @@ export function useFleetSimulation({
             ? 'Could not reach the Tesla sync API. Check your connection and try again from Settings.'
             : 'No Tesla vehicles returned from the telemetry API.',
         });
-        return;
+        return realVehicles;
       }
 
       const syncedAt = new Date().toISOString();
@@ -221,6 +221,7 @@ export function useFleetSimulation({
         cached: Boolean(realVehicles.syncMeta?.cached),
         cacheTtlSeconds: realVehicles.syncMeta?.cacheTtlSeconds,
       });
+      return realVehicles;
     } catch (error) {
       if (!seedDemoRef.current) {
         setFleet((current) => current.filter((vehicle) => vehicle.isReal));
@@ -232,6 +233,7 @@ export function useFleetSimulation({
         httpStatus: error.status,
         message: error.message || 'Tesla telemetry sync failed.',
       });
+      return null;
     } finally {
       setIsLoadingReal(false);
     }

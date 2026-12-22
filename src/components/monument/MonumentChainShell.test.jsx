@@ -17,6 +17,7 @@ vi.mock('../../services/teslaHealthService', () => ({
 
 vi.mock('../../services/teslaService', () => ({
   wakeTeslaVehicle: vi.fn(),
+  getTeslaVehicles: vi.fn(),
 }));
 
 vi.mock('../../services/betaCompliance', () => ({

@@ -1117,9 +1117,25 @@ app.post('/api/vehicles/:vin/wake_up', async (req, res) => {
     const payload = await teslaRequest(`/api/1/vehicles/${req.params.vin}/wake_up`, {
       method: 'POST',
     });
-    res.json(payload);
+    const vehicle = payload?.response || payload || {};
+    const state = String(vehicle.state || '').toLowerCase();
+    const waking = state !== 'online';
+    res.json({
+      ...payload,
+      waking,
+      retryable: waking,
+    });
   } catch (error) {
     const status = error.status || error.response?.status || 500;
+    if (status === 408 || status === 504) {
+      res.json({
+        response: { state: 'offline' },
+        waking: true,
+        retryable: true,
+        message: 'Tesla is still waking. OwnerFleet will keep checking until the car is online.',
+      });
+      return;
+    }
     console.error('Tesla wake request failed:', error.response?.data || error.message);
     res.status(status).json({
       error: 'TESLA_WAKE_UNAVAILABLE',

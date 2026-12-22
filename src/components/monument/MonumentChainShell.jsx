@@ -314,7 +314,11 @@ export default function MonumentChainShell({
         open={command.wakeConfirmOpen}
         payload={FLEET_WAKE_CONFIRM}
         confirming={command.wakingFleet}
-        onClose={() => command.setWakeConfirmOpen(false)}
+        confirmingLabel={command.wakeProgress || 'Waking Tesla…'}
+        onClose={() => {
+          if (command.wakingFleet) return;
+          command.setWakeConfirmOpen(false);
+        }}
         onConfirm={command.handleWakeConfirm}
       />
 
