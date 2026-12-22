@@ -61,13 +61,27 @@ export async function wakeTeslaVehicle(vehicle) {
   });
 
   const data = await readJsonResponse(response);
+  const transitional = response.status === 408 || response.status === 504 || data.retryable || data.waking;
 
-  if (!response.ok) {
+  if (!response.ok && !transitional) {
     const message = data.warning?.message || data.message || data.error || `Tesla wake request failed with ${response.status}`;
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = response.status;
+    error.code = data.error;
+    throw error;
   }
 
-  return data.response || data;
+  const woken = data.response || data;
+  if (transitional && woken && typeof woken === 'object') {
+    return {
+      ...woken,
+      waking: true,
+      retryable: true,
+      state: woken.state || data.state || 'offline',
+    };
+  }
+
+  return woken;
 }
 
 function finiteOrPrevious(current, previous) {

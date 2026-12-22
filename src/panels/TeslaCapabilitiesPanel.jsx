@@ -1,5 +1,11 @@
-import { useMemo, useState } from 'react';
-import { wakeTeslaVehicle } from '../services/teslaService';
+import { useMemo, useRef, useState } from 'react';
+import { getTeslaVehicles } from '../services/teslaService';
+import {
+  WAKE_PROGRESS_WAKING,
+  WAKE_SUCCESS_MESSAGE,
+  WAKE_TIMEOUT_MESSAGE,
+  wakeAndSyncTeslaVehicle,
+} from '../services/teslaWakeSync';
 
 const capabilityGroups = [
   {
@@ -80,6 +86,7 @@ export default function TeslaCapabilitiesPanel({
   onQueueCommand,
 }) {
   const [wakeStatus, setWakeStatus] = useState(null);
+  const wakeInFlightRef = useRef(false);
   const vehicleState = vehicle?.state || vehicle?.status || 'simulation';
   const lastSynced = useMemo(() => {
     const stamp = vehicle?.syncedAt || syncStatus?.lastSyncedAt;
@@ -87,25 +94,34 @@ export default function TeslaCapabilitiesPanel({
   }, [syncStatus?.lastSyncedAt, vehicle?.syncedAt]);
 
   const handleWake = async () => {
-    if (!vehicle) return;
+    if (!vehicle || wakeInFlightRef.current) return;
     const confirmed = window.confirm(
       'Wake Vehicle asks Tesla to bring the vehicle online. This may wake the car and use vehicle power. Continue?',
     );
 
     if (!confirmed) return;
 
-    setWakeStatus({ state: 'loading', message: 'Sending wake request to Tesla...' });
+    wakeInFlightRef.current = true;
+    setWakeStatus({ state: 'loading', message: WAKE_PROGRESS_WAKING });
 
     try {
-      const response = await wakeTeslaVehicle(vehicle);
+      await wakeAndSyncTeslaVehicle(vehicle, {
+        onProgress: (message) => setWakeStatus({ state: 'loading', message }),
+        fetchVehicles: async () => {
+          const synced = await onSync?.({ force: true });
+          if (Array.isArray(synced)) return synced;
+          return getTeslaVehicles({ force: true });
+        },
+      });
       setWakeStatus({
         state: 'success',
-        message: `Wake request accepted. Tesla state: ${response.state || response.vehicle_state || 'processing'}.`,
+        message: WAKE_SUCCESS_MESSAGE,
       });
       onQueueCommand?.(`Wake request sent for ${vehicle.name || vehicle.display_name || vehicle.id}`, 'MEDIUM');
-      window.setTimeout(() => onSync?.(), 1800);
     } catch (error) {
-      setWakeStatus({ state: 'error', message: error.message });
+      setWakeStatus({ state: 'error', message: error.message || WAKE_TIMEOUT_MESSAGE });
+    } finally {
+      wakeInFlightRef.current = false;
     }
   };
 
@@ -161,7 +177,7 @@ export default function TeslaCapabilitiesPanel({
                 disabled={!vehicle || wakeStatus?.state === 'loading'}
                 className="rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-4 py-3 text-left text-sm font-black text-emerald-100 transition hover:bg-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {wakeStatus?.state === 'loading' ? 'Waking...' : 'Wake Vehicle'}
+                {wakeStatus?.state === 'loading' ? (wakeStatus.message || 'Waking Tesla…') : 'Wake Vehicle'}
               </button>
               <button
                 type="button"

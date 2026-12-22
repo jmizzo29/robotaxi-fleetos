@@ -5,6 +5,7 @@ export default function ConfirmActionSheet({
   open,
   payload,
   confirming = false,
+  confirmingLabel = 'Confirming…',
   onClose,
   onConfirm,
 }) {
@@ -24,7 +25,7 @@ export default function ConfirmActionSheet({
             style={{ backgroundColor: monument.action }}
             data-testid="monument-sheet-close"
           >
-            {confirming ? 'Confirming…' : payload.primaryLabel}
+            {confirming ? confirmingLabel : payload.primaryLabel}
           </button>
           <button
             type="button"

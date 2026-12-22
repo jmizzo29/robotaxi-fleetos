@@ -1,5 +1,10 @@
 import { getSession, teslaRequestForSession } from '../../_lib/auth.js';
 import { RATE_LIMITS, checkVinRateLimit } from '../../_lib/rateLimits.js';
+import {
+  isTransitionalTeslaStatus,
+  teslaWakeAcceptedPayload,
+  teslaWakeTimeoutPayload,
+} from '../../_lib/teslaWake.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
 
@@ -51,10 +56,18 @@ export default async function handler(req, res) {
     });
 
     res.status(200).json({
-      ...payload,
+      ...teslaWakeAcceptedPayload(payload),
       warning: rateLimit.warning,
     });
   } catch (error) {
+    if (isTransitionalTeslaStatus(error.status)) {
+      res.status(200).json({
+        ...teslaWakeTimeoutPayload(error),
+        warning: null,
+      });
+      return;
+    }
+
     res.status(error.status || 502).json({
       error: error.status === 401 ? 'TESLA_LOGIN_REQUIRED' : 'TESLA_WAKE_UNAVAILABLE',
       message: error.message,

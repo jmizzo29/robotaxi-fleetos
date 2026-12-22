@@ -1,10 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFleetAuthStatus } from '../auth/FleetAuthContext';
 import { monument } from '../components/monument/monumentTokens';
 import { clearLocalComplianceState } from '../services/betaCompliance';
 import { getFleetOsSession, logoutFleetOsAccount } from '../services/sessionService';
 import { startTeslaOAuth } from '../services/teslaHealthService';
-import { wakeTeslaVehicle } from '../services/teslaService';
+import { getTeslaVehicles } from '../services/teslaService';
+import {
+  WAKE_PROGRESS_WAKING,
+  WAKE_SUCCESS_MESSAGE,
+  WAKE_TIMEOUT_MESSAGE,
+  wakeAndSyncTeslaVehicle,
+} from '../services/teslaWakeSync';
 import { getFleetMonumentStatusCopy, needsTeslaConnect } from '../utils/teslaConnectState';
 import {
   findVehicleByCab,
@@ -57,6 +63,8 @@ export default function useMonumentCommand({
   const [wakeConfirmOpen, setWakeConfirmOpen] = useState(false);
   const [wakeVehicle, setWakeVehicle] = useState(null);
   const [wakingFleet, setWakingFleet] = useState(false);
+  const [wakeProgress, setWakeProgress] = useState('');
+  const wakeInFlightRef = useRef(false);
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
   const [teslaAccountConnected, setTeslaAccountConnected] = useState(null);
@@ -155,9 +163,9 @@ export default function useMonumentCommand({
   const syncOrConnectTesla = useCallback((options = { force: true }) => {
     if (teslaConnectNeeded) {
       startTeslaConnect();
-      return;
+      return Promise.resolve(null);
     }
-    onSync(options);
+    return onSync(options);
   }, [onSync, startTeslaConnect, teslaConnectNeeded]);
 
   const openAssetSheet = (target = null) => {
@@ -188,29 +196,49 @@ export default function useMonumentCommand({
     [fleet, realFleet, totalEarnings, syncState],
   );
 
-  const requestWake = (vehicle) => {
+  const requestWake = useCallback((vehicle) => {
+    if (wakeInFlightRef.current || wakingFleet) return;
     setWakeVehicle(vehicle || wakeTarget?.vehicle || null);
     setWakeConfirmOpen(true);
-  };
+  }, [wakeTarget, wakingFleet]);
 
   const handleWakeConfirm = async () => {
-    const vehicle = wakeVehicle || wakeTarget?.vehicle;
-    if (!vehicle) return;
+    if (wakeInFlightRef.current || wakingFleet) return;
 
+    const vehicle = wakeVehicle || wakeTarget?.vehicle;
+    if (!vehicle) {
+      setActionDone('No Tesla is available to wake.');
+      window.setTimeout(() => setActionDone(''), 5000);
+      return;
+    }
+
+    wakeInFlightRef.current = true;
     setWakingFleet(true);
+    setWakeProgress(WAKE_PROGRESS_WAKING);
+    setActionDone(WAKE_PROGRESS_WAKING);
     try {
-      await wakeTeslaVehicle(vehicle);
+      await wakeAndSyncTeslaVehicle(vehicle, {
+        onProgress: (message) => {
+          setWakeProgress(message);
+          setActionDone(message);
+        },
+        fetchVehicles: async () => {
+          const synced = await syncOrConnectTesla({ force: true });
+          if (Array.isArray(synced)) return synced;
+          return getTeslaVehicles({ force: true });
+        },
+      });
       setWakeConfirmOpen(false);
       setWakeVehicle(null);
-      setActionDone('Wake sent — syncing telemetry…');
-      window.setTimeout(() => {
-        syncOrConnectTesla({ force: true });
-      }, 2000);
+      setWakeProgress('');
+      setActionDone(WAKE_SUCCESS_MESSAGE);
       window.setTimeout(() => setActionDone(''), 5000);
     } catch (error) {
-      setActionDone(error.message || 'Wake request failed.');
-      window.setTimeout(() => setActionDone(''), 5000);
+      setWakeProgress('');
+      setActionDone(error.message || WAKE_TIMEOUT_MESSAGE);
+      window.setTimeout(() => setActionDone(''), 7000);
     } finally {
+      wakeInFlightRef.current = false;
       setWakingFleet(false);
     }
   };
@@ -241,11 +269,13 @@ export default function useMonumentCommand({
       },
       footer: fleetAsleep
         ? {
-          line: 'CAB asleep — last known battery can load without waking. Wake only for live GPS.',
-          doItLabel: wakingFleet || isLoadingReal ? 'Syncing…' : 'Wake & sync',
+          line: wakingFleet
+            ? (wakeProgress || actionDone || WAKE_PROGRESS_WAKING)
+            : (actionDone || 'CAB asleep — last known battery can load without waking. Wake only for live GPS.'),
+          doItLabel: wakingFleet ? (wakeProgress || WAKE_PROGRESS_WAKING) : 'Wake & sync',
           onDoItOverride: () => {
             if (wakingFleet || isLoadingReal) return;
-            setWakeConfirmOpen(true);
+            requestWake();
           },
           secondaryLabel: 'Sync now',
           onSecondary: () => syncOrConnectTesla({ force: true }),
@@ -282,7 +312,7 @@ export default function useMonumentCommand({
         onSecondary: null,
       },
     },
-  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, fleetAsleep, growHero, fleetStatusCopy, isLoadingReal, wakingFleet, teslaConnectNeeded, onSync, onNavigate, startTeslaConnect, syncOrConnectTesla, actionDone]);
+  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, fleetAsleep, growHero, fleetStatusCopy, isLoadingReal, wakingFleet, wakeProgress, teslaConnectNeeded, onSync, onNavigate, startTeslaConnect, syncOrConnectTesla, actionDone, requestWake]);
 
   const handleHeroTap = (pageId) => {
     if (pageId === 'grow') {
@@ -427,5 +457,6 @@ export default function useMonumentCommand({
     wakeConfirmOpen,
     setWakeConfirmOpen,
     wakingFleet,
+    wakeProgress,
   };
 }
