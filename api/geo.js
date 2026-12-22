@@ -5,11 +5,21 @@ function firstHeader(value) {
   return value;
 }
 
+function decodeHeader(value) {
+  const raw = String(firstHeader(value) || '').trim();
+  if (!raw) return null;
+  try {
+    return decodeURIComponent(raw.replace(/\+/g, ' ')).trim() || null;
+  } catch {
+    return raw;
+  }
+}
+
 function headerValue(headers, name) {
   if (name === 'x-vercel-ip-latitude') return firstHeader(headers['x-vercel-ip-latitude']);
   if (name === 'x-vercel-ip-longitude') return firstHeader(headers['x-vercel-ip-longitude']);
-  if (name === 'x-vercel-ip-city') return firstHeader(headers['x-vercel-ip-city']);
-  if (name === 'x-vercel-ip-country-region') return firstHeader(headers['x-vercel-ip-country-region']);
+  if (name === 'x-vercel-ip-city') return decodeHeader(headers['x-vercel-ip-city']);
+  if (name === 'x-vercel-ip-country-region') return decodeHeader(headers['x-vercel-ip-country-region']);
   return undefined;
 }
 
@@ -27,8 +37,8 @@ function undetected(region = null) {
 export function detectCityFromHeaders(headers = {}) {
   const latitude = parseCoordinate(headerValue(headers, 'x-vercel-ip-latitude'));
   const longitude = parseCoordinate(headerValue(headers, 'x-vercel-ip-longitude'));
-  const vercelCity = String(headerValue(headers, 'x-vercel-ip-city') || '').trim() || null;
-  const countryRegion = String(headerValue(headers, 'x-vercel-ip-country-region') || '').trim() || null;
+  const vercelCity = headerValue(headers, 'x-vercel-ip-city');
+  const countryRegion = headerValue(headers, 'x-vercel-ip-country-region');
   const region = [vercelCity, countryRegion].filter(Boolean).join(', ') || null;
 
   const nearest = nearestMarketCity(latitude, longitude);

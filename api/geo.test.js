@@ -40,6 +40,17 @@ describe('/api/geo', () => {
     expect(payload.distanceMiles).toBeGreaterThan(0);
   });
 
+  it('decodes URL-encoded Vercel city headers in the region field', () => {
+    const payload = detectCityFromHeaders({
+      'x-vercel-ip-latitude': '34.0522',
+      'x-vercel-ip-longitude': '-118.2437',
+      'x-vercel-ip-city': 'Los%20Angeles',
+      'x-vercel-ip-country-region': 'CA',
+    });
+    expect(payload.detected).toBe(true);
+    expect(payload.region).toBe('Los Angeles, CA');
+  });
+
   it('resolves Tampa, Austin, and Miami coordinates to those cities', () => {
     expect(detectCityFromHeaders({
       'x-vercel-ip-latitude': '27.9506',
