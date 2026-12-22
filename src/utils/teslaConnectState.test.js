@@ -72,4 +72,17 @@ describe('getFleetMonumentStatusCopy', () => {
     expect(copy.action).toBe('sync');
     expect(copy.doItLabel).toBe('Sync Tesla');
   });
+
+  it('uses Sync Tesla instead of Do it when the fleet is healthy', () => {
+    const copy = getFleetMonumentStatusCopy({
+      realFleet: [{ vin: '5YJ3', name: 'Cybercab' }],
+      realSyncStatus: { state: 'success' },
+      teslaAccountConnected: true,
+      offline: 0,
+    });
+    expect(copy.footerLine).toBe('Fleet healthy.');
+    expect(copy.doItLabel).toBe('Sync Tesla');
+    expect(copy.doItLabel).not.toBe('Do it');
+    expect(copy.action).toBe('sync');
+  });
 });

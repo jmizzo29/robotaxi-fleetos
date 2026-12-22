@@ -68,6 +68,7 @@ export function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     latitude: driveState.latitude ?? locationData.latitude ?? options.previous?.latitude,
     longitude: driveState.longitude ?? locationData.longitude ?? options.previous?.longitude,
     chargingState: chargeState.charging_state ?? options.previous?.chargingState,
+    batteryRange: chargeState.battery_range ?? options.previous?.batteryRange,
     chargeLimit: chargeState.charge_limit_soc ?? options.previous?.chargeLimit,
     softwareVersion: vehicleState.car_version ?? options.previous?.softwareVersion,
     locked: vehicleState.locked ?? options.previous?.locked,
