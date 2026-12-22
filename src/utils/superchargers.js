@@ -1,4 +1,3 @@
-import { VERIFIED_SUPERCHARGERS } from '../data/verifiedSuperchargers.js';
 import { formatMiles, hasCoords, milesBetween } from './geoDistance.js';
 import { isValidLatLng, parseCoordinate } from './nearestCity.js';
 
@@ -40,7 +39,7 @@ export function normalizeSupercharger(site) {
   };
 }
 
-export function closestSuperchargers(origin, sites = VERIFIED_SUPERCHARGERS, { limit = 5, radiusMiles = 40 } = {}) {
+export function closestSuperchargers(origin, sites = [], { limit = 5, radiusMiles = 40 } = {}) {
   if (!hasCoords(origin)) return [];
   return (Array.isArray(sites) ? sites : [])
     .map(normalizeSupercharger)
@@ -80,6 +79,6 @@ export function directionsUrl(point, userAgent = typeof navigator !== 'undefined
   return googleMapsDirectionsUrl(point);
 }
 
-export function verifiedFallbackSuperchargers() {
-  return VERIFIED_SUPERCHARGERS.map(normalizeSupercharger).filter(Boolean);
+export function verifiedFallbackSuperchargers(sites = []) {
+  return (Array.isArray(sites) ? sites : []).map(normalizeSupercharger).filter(Boolean);
 }

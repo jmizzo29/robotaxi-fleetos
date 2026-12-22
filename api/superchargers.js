@@ -31,7 +31,8 @@ export default async function handler(req, res) {
     const payload = await nearbySuperchargers({ latitude, longitude, limit, radiusMiles });
     res.setHeader('Cache-Control', 's-maxage=1800, stale-while-revalidate=21600');
     res.status(200).json(payload);
-  } catch {
+  } catch (error) {
+    console.error('superchargers lookup failed', error);
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({
       origin: null,

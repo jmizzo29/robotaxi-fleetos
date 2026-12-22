@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import handler from './superchargers.js';
 import { nearbySuperchargers, resetSuperchargerCache } from './_lib/superchargers.js';
+import { spawnSync } from 'node:child_process';
 
 function mockRes() {
   return {
@@ -27,6 +28,15 @@ afterEach(() => {
 });
 
 describe('/api/superchargers', () => {
+  it('loads under Node ESM without a JSON import crash', () => {
+    const result = spawnSync(
+      process.execPath,
+      ['--input-type=module', '-e', "import('./api/superchargers.js').then((mod) => { if (typeof mod.default !== 'function') process.exit(2); })"],
+      { encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
+  });
+
   it('returns live open Superchargers near Lake Alfred without inventing availability', async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,

@@ -1,3 +1,4 @@
+import { VERIFIED_SUPERCHARGERS } from '../data/verifiedSuperchargers';
 import { closestSuperchargers, verifiedFallbackSuperchargers } from '../utils/superchargers';
 import { resolveLocalTown, resolveLocalTownSync } from '../utils/localTown';
 import { isValidLatLng, parseCoordinate } from '../utils/nearestCity';
@@ -39,7 +40,7 @@ export async function fetchNearbySuperchargers({
     stallAvailability: 'unavailable',
     sites: closestSuperchargers(
       { latitude: lat, longitude: lng },
-      verifiedFallbackSuperchargers(),
+      verifiedFallbackSuperchargers(VERIFIED_SUPERCHARGERS),
       { limit, radiusMiles },
     ),
   };
