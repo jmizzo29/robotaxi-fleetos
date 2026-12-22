@@ -1,7 +1,8 @@
 import { Suspense, lazy, useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import useOwnerOps from '../../hooks/useOwnerOps';
-import { MARKET_CITIES, cityById, hubsForCity } from '../../data/robotaxiMarkets';
+import { cityById, hubsForCity } from '../../data/robotaxiMarkets';
+import HomeCitySelect from './HomeCitySelect';
 import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
 import AccountSheet from './AccountSheet';
 import HubReachPanel from './HubReachPanel';
@@ -32,7 +33,7 @@ export default function MonumentMap({
   teslaAccountConnected = null,
 }) {
   const { user } = useFleetAuthStatus();
-  const { ops, update } = useOwnerOps();
+  const { ops, update, chooseHomeCity } = useOwnerOps();
   const [mapOpen, setMapOpen] = useState(false);
   const [hubsOpen, setHubsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -151,21 +152,15 @@ export default function MonumentMap({
           >
             {hubsOpen ? 'Hide hubs' : 'Hubs and spots'}
           </button>
-          <label className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             <span className={monumentType.revealHint} style={{ color: monument.inkMuted }}>City</span>
-            <select
+            <HomeCitySelect
               value={ops.homeCity}
-              onChange={(event) => update({ homeCity: event.target.value })}
-              className={`bg-transparent ${monumentType.monoSm}`}
-              style={{ color: monument.ink }}
-              aria-label="Map home city"
-            >
-              <option value="all">All cities</option>
-              {MARKET_CITIES.map((city) => (
-                <option key={city.id} value={city.id}>{city.name}</option>
-              ))}
-            </select>
-          </label>
+              onChange={chooseHomeCity}
+              ariaLabel="Map home city"
+              testId="map-home-city-select"
+            />
+          </div>
         </div>
         {hubsOpen && (
           <div className="max-h-56 overflow-y-auto px-5 pb-3">

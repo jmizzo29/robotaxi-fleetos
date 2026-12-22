@@ -47,6 +47,7 @@ export function defaultOwnerOps() {
     automations: sanitizeAutomations(DEFAULT_AUTOMATIONS),
     activity: [],
     homeCity: 'austin',
+    homeCityManual: false,
     spots: [],
     unitEconomics: sanitizeUnitEconomics(DEFAULT_UNIT_ECONOMICS),
   };
@@ -71,6 +72,9 @@ export function normalizeOwnerOps(input) {
     automations: sanitizeAutomations(input.automations),
     activity,
     homeCity: sanitizeHomeCity(input.homeCity || base.homeCity),
+    // Older builds stored austin as a silent default. Only an explicit picker
+    // choice sets this flag, so auto-detect can still replace that leftover.
+    homeCityManual: input.homeCityManual === true,
     spots: sanitizeOwnerSpots(input.spots),
     unitEconomics: sanitizeUnitEconomics({ ...base.unitEconomics, ...(input.unitEconomics || {}) }),
   };
@@ -102,8 +106,30 @@ export function patchOwnerOps(partial = {}) {
     automations: partial.automations || current.automations,
     activity: partial.activity || current.activity,
     homeCity: partial.homeCity || current.homeCity,
+    homeCityManual: partial.homeCityManual !== undefined ? partial.homeCityManual === true : current.homeCityManual,
     spots: partial.spots !== undefined ? partial.spots : current.spots,
     unitEconomics: partial.unitEconomics ? { ...current.unitEconomics, ...partial.unitEconomics } : current.unitEconomics,
+  });
+}
+
+export function selectHomeCity(homeCity) {
+  return patchOwnerOps({
+    homeCity: sanitizeHomeCity(homeCity),
+    homeCityManual: true,
+  });
+}
+
+export function applyDetectedHomeCity(homeCity) {
+  const current = readOwnerOps();
+  if (current.homeCityManual) return current;
+  const nextCity = sanitizeHomeCity(homeCity);
+  if (nextCity === 'all') return current;
+  if (current.homeCity === nextCity && current.homeCityManual === false) {
+    return current;
+  }
+  return patchOwnerOps({
+    homeCity: nextCity,
+    homeCityManual: false,
   });
 }
 
