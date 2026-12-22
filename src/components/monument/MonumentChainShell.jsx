@@ -180,6 +180,7 @@ export default function MonumentChainShell({
     embedded: true,
     ownerAlert,
     mock,
+    teslaAccountConnected: command.teslaAccountConnected,
   };
 
   return (

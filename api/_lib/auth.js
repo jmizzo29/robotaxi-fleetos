@@ -565,6 +565,7 @@ export async function getTeslaAccessTokenForRequest(req, res) {
   if (!result?.connection) {
     const error = new Error('Connect Tesla for this OwnerFleet user before syncing telemetry.');
     error.status = 401;
+    error.code = 'TESLA_NOT_CONNECTED';
     throw error;
   }
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useFleetAuthStatus } from '../../auth/FleetAuthContext';
 import AccountSheet from './AccountSheet';
 import AssetDetailSheet from './AssetDetailSheet';
@@ -13,7 +13,9 @@ import TodayDetailSheet from './TodayDetailSheet';
 import MonumentHero from './MonumentHero';
 import { monument } from './monumentTokens';
 import { clearLocalComplianceState } from '../../services/betaCompliance';
-import { logoutFleetOsAccount } from '../../services/sessionService';
+import { getFleetOsSession, logoutFleetOsAccount } from '../../services/sessionService';
+import { startTeslaOAuth } from '../../services/teslaHealthService';
+import { getFleetMonumentStatusCopy } from '../../utils/teslaConnectState';
 import {
   findVehicleByCab,
   getAccountSheetPayload,
@@ -64,10 +66,26 @@ export default function MonumentToday({
   const scrollRaf = useRef(null);
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
+  const [teslaAccountConnected, setTeslaAccountConnected] = useState(null);
   const teslaConnected = useMemo(
-    () => isTeslaConnected(realFleet, realSyncStatus),
-    [realFleet, realSyncStatus],
+    () => teslaAccountConnected === true || isTeslaConnected(realFleet, realSyncStatus),
+    [teslaAccountConnected, realFleet, realSyncStatus],
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    getFleetOsSession()
+      .then((session) => {
+        if (!cancelled) setTeslaAccountConnected(Boolean(session?.teslaConnected));
+      })
+      .catch(() => {
+        if (!cancelled) setTeslaAccountConnected(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [realSyncStatus?.state, realFleet.length]);
+
   const totalEarnings = realFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
   const take = useMemo(
     () => getMonumentTake(fleet, realFleet, totalEarnings, syncState),
@@ -119,11 +137,18 @@ export default function MonumentToday({
 
   const actionLine = actionDone || action.line.replace(/\.$/, '');
   const offline = Number(strip.offline?.value) || 0;
-  const fleetSyncHint = realFleet.length === 0 && realSyncStatus?.state === 'error'
-    ? realSyncStatus.message
-    : realFleet.length === 0 && !isLoadingReal
-      ? 'Tesla connected? Sync from Settings to load your vehicle.'
-      : null;
+  const fleetStatusCopy = getFleetMonumentStatusCopy({
+    realFleet,
+    realSyncStatus,
+    isLoadingReal,
+    teslaAccountConnected,
+    fleetCity,
+    offline,
+  });
+
+  const startTeslaConnect = () => {
+    startTeslaOAuth('overview');
+  };
 
   const scrollToTab = useCallback((nextTab) => {
     const index = TAB_ORDER.indexOf(nextTab);
@@ -279,17 +304,21 @@ export default function MonumentToday({
       hero: {
         label: 'FLEET',
         amount: `${strip.active?.value || 0}/${strip.total || realFleet.length || 0}`,
-        subline: fleetSyncHint || `active now · ${fleetCity}`,
+        subline: fleetStatusCopy.heroSubline,
         labelColor: monument.inkMuted,
       },
       footer: {
-        line: fleetSyncHint || (offline > 0 ? 'CAB offline — needs reconnect.' : 'Fleet healthy.'),
-        doItLabel: fleetSyncHint ? 'Sync Tesla' : 'Do it',
-        onDoItOverride: fleetSyncHint ? () => onSync() : null,
-        secondaryLabel: action.secondary?.label,
-        onSecondary: () => openAssetSheet(),
-        tertiaryLabel: 'View telemetry',
-        onTertiary: () => openTelemetrySheet(),
+        line: fleetStatusCopy.footerLine,
+        doItLabel: fleetStatusCopy.doItLabel,
+        onDoItOverride: fleetStatusCopy.action === 'connect'
+          ? startTeslaConnect
+          : fleetStatusCopy.action === 'sync'
+            ? () => onSync()
+            : null,
+        secondaryLabel: fleetStatusCopy.action === 'command' ? action.secondary?.label : null,
+        onSecondary: fleetStatusCopy.action === 'command' ? () => openAssetSheet() : null,
+        tertiaryLabel: fleetStatusCopy.action === 'command' ? 'View telemetry' : null,
+        onTertiary: fleetStatusCopy.action === 'command' ? () => openTelemetrySheet() : null,
       },
       showFleetPanel: true,
     },
@@ -308,7 +337,7 @@ export default function MonumentToday({
         onSecondary: null,
       },
     },
-  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, growHero, fleetSyncHint, isLoadingReal]);
+  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, growHero, fleetStatusCopy, isLoadingReal, onSync]);
 
   return (
     <div

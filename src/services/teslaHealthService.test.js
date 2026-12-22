@@ -41,6 +41,30 @@ describe('startTeslaOAuth', () => {
     expect(decodeURIComponent(target)).not.toContain('https://roboagent-fleet.vercel.app/#/overview');
   });
 
+  it('starts Tesla login from ownerfleet.com without bouncing to the Vercel alias', () => {
+    const replace = vi.fn();
+    vi.stubGlobal('window', {
+      location: {
+        origin: 'https://ownerfleet.com',
+        pathname: '/',
+        replace,
+      },
+      dispatchEvent: vi.fn(),
+    });
+    vi.stubGlobal('localStorage', {
+      getItem: vi.fn(),
+      setItem: vi.fn(),
+      removeItem: vi.fn(),
+    });
+
+    const result = startTeslaOAuth('overview');
+    expect(result.ok).toBe(true);
+    const target = replace.mock.calls[0][0];
+    expect(target).toContain('/tesla/login?');
+    expect(decodeURIComponent(target)).toContain('https://ownerfleet.com/#/overview');
+    expect(decodeURIComponent(target)).toContain('clientOrigin=https://ownerfleet.com');
+  });
+
   it('keeps staging and preview return URLs on their own hosts', () => {
     const replace = vi.fn();
     vi.stubGlobal('window', {
