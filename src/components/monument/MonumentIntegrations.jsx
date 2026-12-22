@@ -10,6 +10,7 @@ import MonumentBottomChrome from './MonumentBottomChrome';
 import { monument } from './monumentTokens';
 import { clearLocalComplianceState } from '../../services/betaCompliance';
 import { getFleetOsSession, logoutFleetOsAccount } from '../../services/sessionService';
+import { startTeslaOAuth } from '../../services/teslaHealthService';
 import useMonumentTeslaDisconnect from '../../hooks/useMonumentTeslaDisconnect';
 import { getAccountSheetPayload, isTeslaConnected } from '../../utils/monumentUtils';
 import {
@@ -137,7 +138,13 @@ export default function MonumentIntegrations({
       <MonumentActionFooter
         line={footerLine}
         doItLabel={teslaConnected ? 'Add vehicle' : 'Connect Tesla'}
-        onDoIt={() => onNavigate('add-vehicle')}
+        onDoIt={() => {
+          if (teslaConnected) {
+            onNavigate('add-vehicle');
+            return;
+          }
+          startTeslaOAuth('overview');
+        }}
         secondaryLabel={teslaConnected ? 'Disconnect Tesla' : null}
         onSecondary={teslaConnected ? requestDisconnect : undefined}
         tertiaryLabel={teslaConnected ? (isLoadingReal ? 'Syncing…' : 'Sync now') : null}

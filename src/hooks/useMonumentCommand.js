@@ -1,9 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFleetAuthStatus } from '../auth/FleetAuthContext';
 import { monument } from '../components/monument/monumentTokens';
 import { clearLocalComplianceState } from '../services/betaCompliance';
-import { logoutFleetOsAccount } from '../services/sessionService';
+import { getFleetOsSession, logoutFleetOsAccount } from '../services/sessionService';
+import { startTeslaOAuth } from '../services/teslaHealthService';
 import { wakeTeslaVehicle } from '../services/teslaService';
+import { getFleetMonumentStatusCopy, needsTeslaConnect } from '../utils/teslaConnectState';
 import {
   findVehicleByCab,
   getAccountSheetPayload,
@@ -57,10 +59,31 @@ export default function useMonumentCommand({
   const [wakingFleet, setWakingFleet] = useState(false);
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
+  const [teslaAccountConnected, setTeslaAccountConnected] = useState(null);
   const teslaConnected = useMemo(
-    () => isTeslaConnected(realFleet, realSyncStatus),
-    [realFleet, realSyncStatus],
+    () => teslaAccountConnected === true || isTeslaConnected(realFleet, realSyncStatus),
+    [teslaAccountConnected, realFleet, realSyncStatus],
   );
+  const teslaConnectNeeded = needsTeslaConnect({
+    realFleet,
+    realSyncStatus,
+    teslaAccountConnected,
+  });
+
+  useEffect(() => {
+    let cancelled = false;
+    getFleetOsSession()
+      .then((session) => {
+        if (!cancelled) setTeslaAccountConnected(Boolean(session?.teslaConnected));
+      })
+      .catch(() => {
+        if (!cancelled) setTeslaAccountConnected(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [realSyncStatus?.state, realFleet.length]);
+
   const totalEarnings = realFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
   const take = useMemo(
     () => getMonumentTake(fleet, realFleet, totalEarnings, syncState),
@@ -112,11 +135,30 @@ export default function useMonumentCommand({
   const actionLine = actionDone || action.line.replace(/\.$/, '');
   const offline = Number(strip.offline?.value) || 0;
   const fleetAsleep = realFleet.length > 0 && offline > 0;
-  const fleetSyncHint = realFleet.length === 0 && realSyncStatus?.state === 'error'
-    ? realSyncStatus.message
-    : realFleet.length === 0 && !isLoadingReal
-      ? 'Tesla connected? Sync from Settings to load your vehicle.'
-      : null;
+  const fleetStatusCopy = getFleetMonumentStatusCopy({
+    realFleet,
+    realSyncStatus,
+    isLoadingReal,
+    teslaAccountConnected,
+    fleetCity,
+    offline,
+  });
+
+  const startTeslaConnect = useCallback(() => {
+    const result = startTeslaOAuth('overview');
+    if (result?.ok === false) {
+      setActionDone(result.message || 'Unable to start Tesla sign-in. Please try again.');
+      window.setTimeout(() => setActionDone(''), 5000);
+    }
+  }, []);
+
+  const syncOrConnectTesla = useCallback((options = { force: true }) => {
+    if (teslaConnectNeeded) {
+      startTeslaConnect();
+      return;
+    }
+    onSync(options);
+  }, [onSync, startTeslaConnect, teslaConnectNeeded]);
 
   const openAssetSheet = (target = null) => {
     setAssetTarget(target || getTopEarner(fleet, realFleet, totalEarnings, syncState));
@@ -162,7 +204,7 @@ export default function useMonumentCommand({
       setWakeVehicle(null);
       setActionDone('Wake sent — syncing telemetry…');
       window.setTimeout(() => {
-        onSync({ force: true });
+        syncOrConnectTesla({ force: true });
       }, 2000);
       window.setTimeout(() => setActionDone(''), 5000);
     } catch (error) {
@@ -194,7 +236,7 @@ export default function useMonumentCommand({
       hero: {
         label: 'FLEET',
         amount: `${strip.active?.value || 0}/${strip.total || realFleet.length || 0}`,
-        subline: fleetSyncHint || `active now · ${fleetCity}`,
+        subline: fleetStatusCopy.heroSubline,
         labelColor: monument.inkMuted,
       },
       footer: fleetAsleep
@@ -206,18 +248,22 @@ export default function useMonumentCommand({
             setWakeConfirmOpen(true);
           },
           secondaryLabel: 'Sync now',
-          onSecondary: () => onSync({ force: true }),
+          onSecondary: () => syncOrConnectTesla({ force: true }),
           tertiaryLabel: 'View telemetry',
           onTertiary: () => openTelemetrySheet(),
         }
         : {
-          line: fleetSyncHint || (offline > 0 ? 'CAB offline — needs reconnect.' : 'Fleet healthy.'),
-          doItLabel: fleetSyncHint ? 'Sync Tesla' : 'Do it',
-          onDoItOverride: fleetSyncHint ? () => onSync({ force: true }) : null,
-          secondaryLabel: fleetSyncHint ? null : 'Add vehicle',
-          onSecondary: fleetSyncHint ? null : () => onNavigate('add-vehicle'),
-          tertiaryLabel: fleetSyncHint ? null : 'View telemetry',
-          onTertiary: fleetSyncHint ? null : () => openTelemetrySheet(),
+          line: actionDone || fleetStatusCopy.footerLine,
+          doItLabel: fleetStatusCopy.doItLabel,
+          onDoItOverride: fleetStatusCopy.action === 'connect'
+            ? startTeslaConnect
+            : fleetStatusCopy.action === 'sync'
+              ? () => syncOrConnectTesla({ force: true })
+              : null,
+          secondaryLabel: fleetStatusCopy.action === 'command' ? 'Add vehicle' : null,
+          onSecondary: fleetStatusCopy.action === 'command' ? () => onNavigate('add-vehicle') : null,
+          tertiaryLabel: fleetStatusCopy.action === 'command' ? 'View telemetry' : null,
+          onTertiary: fleetStatusCopy.action === 'command' ? () => openTelemetrySheet() : null,
         },
       showFleetPanel: true,
     },
@@ -236,7 +282,7 @@ export default function useMonumentCommand({
         onSecondary: null,
       },
     },
-  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, fleetAsleep, growHero, fleetSyncHint, isLoadingReal, wakingFleet, onSync, onNavigate]);
+  ], [take, actionLine, action.secondary, strip, realFleet.length, fleetCity, offline, fleetAsleep, growHero, fleetStatusCopy, isLoadingReal, wakingFleet, teslaConnectNeeded, onSync, onNavigate, startTeslaConnect, syncOrConnectTesla, actionDone]);
 
   const handleHeroTap = (pageId) => {
     if (pageId === 'grow') {
@@ -336,6 +382,8 @@ export default function useMonumentCommand({
     syncState,
     totalEarnings,
     teslaConnected,
+    teslaAccountConnected,
+    teslaConnectNeeded,
     accountPayload,
     assetPayload,
     growPayload,

@@ -13,9 +13,11 @@ import MonumentBottomChrome from './MonumentBottomChrome';
 import { monument, monumentType } from './monumentTokens';
 import { clearLocalComplianceState } from '../../services/betaCompliance';
 import { logoutFleetOsAccount } from '../../services/sessionService';
+import { startTeslaOAuth } from '../../services/teslaHealthService';
 import { getAccountSheetPayload, isTeslaConnected } from '../../utils/monumentUtils';
 import { getMapFooterLine, getMapMonumentHero } from '../../utils/mapMonumentUtils';
 import { isMockPreviewEnabled } from '../../utils/mockPreview';
+import { TESLA_CONNECT_COPY, needsTeslaConnect } from '../../utils/teslaConnectState';
 
 export default function MonumentMap({
   fleet = [],
@@ -27,6 +29,7 @@ export default function MonumentMap({
   embedded = false,
   mock = isMockPreviewEnabled(),
   preview = false,
+  teslaAccountConnected = null,
 }) {
   const { user } = useFleetAuthStatus();
   const { ops, update } = useOwnerOps();
@@ -37,9 +40,14 @@ export default function MonumentMap({
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
   const teslaConnected = useMemo(
-    () => isTeslaConnected(realFleet, realSyncStatus),
-    [realFleet, realSyncStatus],
+    () => teslaAccountConnected === true || isTeslaConnected(realFleet, realSyncStatus),
+    [teslaAccountConnected, realFleet, realSyncStatus],
   );
+  const teslaConnectNeeded = needsTeslaConnect({
+    realFleet,
+    realSyncStatus,
+    teslaAccountConnected,
+  });
   const totalEarnings = realFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
   const hubs = useMemo(
     () => hubsForCity(ops.homeCity, { allCities: ops.homeCity === 'all' }),
@@ -172,9 +180,15 @@ export default function MonumentMap({
           </div>
         )}
         <MonumentActionFooter
-          line={footerLine}
-          doItLabel="Open map"
-          onDoIt={() => setMapOpen(true)}
+          line={teslaConnectNeeded ? TESLA_CONNECT_COPY : footerLine}
+          doItLabel={teslaConnectNeeded ? 'Connect Tesla' : 'Open map'}
+          onDoIt={() => {
+            if (teslaConnectNeeded) {
+              startTeslaOAuth('overview');
+              return;
+            }
+            setMapOpen(true);
+          }}
         />
       </div>
 
