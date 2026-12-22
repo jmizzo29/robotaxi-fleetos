@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-21T16:00:00.000Z",
-  "updatedLabel": "Dec 21, 2026",
+  "updatedAt": "2026-12-22T16:00:00.000Z",
+  "updatedLabel": "Dec 22, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "robotaxi-17m-miles-2026-12-22",
+      "date": "2026-12-22",
+      "city": "National",
+      "category": "Zones",
+      "title": "Tesla Robotaxi fleet passes 17M autonomous miles",
+      "summary": "Tesla's Robotaxi counter crossed 17 million autonomous miles at roughly 423k miles per day, up about 1.8x from early December's pace. Faster fleet scaling shows growing utilization across active cities, though privately owned Cybercabs remain excluded from commercial rides for now.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135200830546391521"
+    },
+    {
+      "id": "tampa-private-hub-2026-12-21",
+      "date": "2026-12-21",
+      "city": "Tampa",
+      "category": "Hubs",
+      "title": "48-stall private Tesla Robotaxi hub filed near Tampa Airport",
+      "summary": "Tesla filed plans for a 48-stall V4 Robotaxi charging hub at 4636 N Dale Mabry Hwy near Tampa Airport, currently in plan review. Plans list it as private business use only, so private owners should not count on charging there, though it signals major Tesla fleet investment in Tampa.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135115846380859621"
+    },
     {
       "id": "contract-personal-use-2026-12-21",
       "date": "2026-12-21",
