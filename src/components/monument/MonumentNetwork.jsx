@@ -111,7 +111,7 @@ export default function MonumentNetwork({
 }) {
   const { user } = useFleetAuthStatus();
   const live = useNetworkEvents();
-  const { ops, update } = useOwnerOps();
+  const { ops, chooseHomeCity } = useOwnerOps();
   const [accountOpen, setAccountOpen] = useState(false);
   const [exploreOpen, setExploreOpen] = useState(false);
   const [growCity, setGrowCity] = useState('Tampa');
@@ -174,7 +174,7 @@ export default function MonumentNetwork({
         <div className="px-5 pb-3">
           <CityAlertStrip
             homeCity={ops.homeCity}
-            onChangeCity={(homeCity) => update({ homeCity })}
+            onChangeCity={chooseHomeCity}
             compact
           />
         </div>

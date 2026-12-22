@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import useOwnerBrief from '../../hooks/useOwnerBrief';
+import useOwnerOps from '../../hooks/useOwnerOps';
+import { cityById } from '../../data/robotaxiMarkets';
 import {
   OWNER_BRIEF_CATEGORIES,
   filterOwnerBrief,
@@ -35,9 +37,12 @@ function FilterPills({ label, options, value, onChange }) {
 
 export default function OwnerBriefPanel({ compact = false }) {
   const feed = useOwnerBrief();
-  const [city, setCity] = useState('all');
+  const { ops } = useOwnerOps();
+  const homeCityName = ops.homeCity === 'all' ? 'all' : cityById(ops.homeCity).name;
+  const [cityOverride, setCityOverride] = useState(null);
   const [category, setCategory] = useState('all');
   const cities = useMemo(() => ownerBriefCities(feed.items), [feed.items]);
+  const city = cityOverride ?? (homeCityName === 'all' || cities.includes(homeCityName) ? homeCityName : 'all');
   const items = useMemo(
     () => filterOwnerBrief(feed.items, { city, category }),
     [feed.items, city, category],
@@ -57,7 +62,7 @@ export default function OwnerBriefPanel({ compact = false }) {
         <FilterPills
           label="Filter by city"
           value={city}
-          onChange={setCity}
+          onChange={setCityOverride}
           options={[{ id: 'all', label: 'All cities' }, ...cities.map((name) => ({ id: name, label: name }))]}
         />
         <FilterPills

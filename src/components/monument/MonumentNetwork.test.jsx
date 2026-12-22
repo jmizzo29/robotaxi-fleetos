@@ -20,6 +20,7 @@ vi.mock('../../hooks/useOwnerOps', () => ({
   default: () => ({
     ops: { homeCity: 'austin' },
     update: vi.fn(),
+    chooseHomeCity: vi.fn(),
   }),
 }));
 

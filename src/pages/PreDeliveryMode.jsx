@@ -26,8 +26,8 @@ const TABS = [
 ];
 
 export default function PreDeliveryMode({ onNavigate }) {
-  const { update } = useOwnerOps();
-  const [cityId, setCityId] = useState('austin');
+  const { ops, chooseHomeCity } = useOwnerOps();
+  const cityId = ops.homeCity === 'all' ? 'austin' : ops.homeCity;
   const [tab, setTab] = useState('brief');
   const [model, setModel] = useState({
     ...DEFAULT_UNIT_ECONOMICS,
@@ -46,8 +46,7 @@ export default function PreDeliveryMode({ onNavigate }) {
 
   const changeCity = (next) => {
     const id = next === 'all' ? 'austin' : next;
-    setCityId(id);
-    update({ homeCity: id });
+    chooseHomeCity(id);
     if (id === 'miami') setModel((current) => ({ ...current, fareMode: 'promo' }));
   };
 
