@@ -224,8 +224,21 @@ export const ROBOTAXI_HUBS = [
   },
 ];
 
+export const SERVICE_ZONE_STATUS = {
+  austin: { id: 'live', label: 'Live' },
+  dallas: { id: 'live', label: 'Live' },
+  miami: { id: 'live', label: 'Live' },
+  orlando: { id: 'live', label: 'Live' },
+  tampa: { id: 'live', label: 'Live' },
+  phoenix: { id: 'testing', label: 'Testing' },
+};
+
 export function cityById(cityId) {
   return MARKET_CITIES.find((city) => city.id === cityId) || MARKET_CITIES[0];
+}
+
+export function serviceZoneForCity(cityId) {
+  return SERVICE_ZONE_STATUS[cityId] || { id: 'planned', label: 'Planned' };
 }
 
 export function marketPlaceName(cityId) {

@@ -1,3 +1,4 @@
+import { reverseGeocodeTown } from './_lib/reverseGeocode.js';
 import { nearestMarketCity, parseCoordinate, roundMiles } from '../src/utils/nearestCity.js';
 
 function firstHeader(value) {
@@ -13,6 +14,18 @@ function headerValue(headers, name) {
   return undefined;
 }
 
+function queryValue(query, name) {
+  if (!query) return undefined;
+  let value;
+  if (name === 'lat') value = query.lat;
+  else if (name === 'lng') value = query.lng;
+  else if (name === 'latitude') value = query.latitude;
+  else if (name === 'longitude') value = query.longitude;
+  else return undefined;
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
+
 function undetected(region = null) {
   return {
     detected: false,
@@ -21,6 +34,7 @@ function undetected(region = null) {
     distanceMiles: null,
     source: 'fallback',
     region,
+    town: null,
   };
 }
 
@@ -41,10 +55,31 @@ export function detectCityFromHeaders(headers = {}) {
     distanceMiles: roundMiles(nearest.distanceMiles),
     source: 'vercel-ip',
     region,
+    town: region ? { label: region, name: vercelCity, state: countryRegion, source: 'vercel-ip' } : null,
   };
 }
 
-export default function handler(req, res) {
+export async function detectTownFromQuery(query = {}, options = {}) {
+  const latitude = parseCoordinate(queryValue(query, 'lat') ?? queryValue(query, 'latitude'));
+  const longitude = parseCoordinate(queryValue(query, 'lng') ?? queryValue(query, 'longitude'));
+  if (latitude == null || longitude == null) return null;
+
+  const town = await reverseGeocodeTown(latitude, longitude, options);
+  const nearest = nearestMarketCity(latitude, longitude);
+  return {
+    detected: Boolean(town?.label || nearest),
+    cityId: nearest?.id || null,
+    cityName: nearest?.name || null,
+    distanceMiles: nearest ? roundMiles(nearest.distanceMiles) : null,
+    source: town?.source || 'coordinates',
+    region: town?.label || null,
+    town: town || null,
+    latitude,
+    longitude,
+  };
+}
+
+export default async function handler(req, res) {
   if (req.method !== 'GET') {
     res.setHeader('Allow', 'GET');
     res.status(405).json({ error: 'METHOD_NOT_ALLOWED' });
@@ -53,6 +88,11 @@ export default function handler(req, res) {
 
   res.setHeader('Cache-Control', 'no-store');
   try {
+    const fromQuery = await detectTownFromQuery(req.query || {});
+    if (fromQuery) {
+      res.status(200).json(fromQuery);
+      return;
+    }
     res.status(200).json(detectCityFromHeaders(req.headers || {}));
   } catch {
     res.status(200).json(undetected());

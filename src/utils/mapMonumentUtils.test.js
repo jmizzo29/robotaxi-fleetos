@@ -30,6 +30,9 @@ describe('mapMonumentUtils', () => {
     expect(hero.subline).toMatch(/austin/i);
     expect(hero.subline).not.toMatch(/orlando/i);
 
+    const localHero = getMapMonumentHero(demoFleet, [realTesla], 0, 'success', { townLabel: 'Lake Alfred, FL' });
+    expect(localHero.subline).toMatch(/Lake Alfred, FL/);
+
     const line = getMapFooterLine(demoFleet, [realTesla], 0, 'success');
     expect(line).toMatch(/Model Y/i);
     expect(line).toMatch(/Austin/i);

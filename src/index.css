@@ -225,6 +225,14 @@ body,
     inset 0 1px 0 rgba(247, 247, 245, 0.06);
 }
 
+.command-map-contrast .mapboxgl-canvas {
+  filter: contrast(1.12) saturate(1.08) brightness(1.06);
+}
+
+.command-map-contrast {
+  box-shadow: inset 0 0 0 1px rgba(94, 212, 200, 0.18);
+}
+
 /* Reserved sheet chrome — always keep the green Done/close control fully visible. */
 .monument-sheet-footer {
   flex-shrink: 0;
