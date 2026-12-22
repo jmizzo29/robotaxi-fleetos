@@ -11,6 +11,9 @@ export default function ExploreMarketSheet({
 }) {
   if (!payload) return null;
 
+  const previewOnly = !payload.command;
+  const handlePrimary = previewOnly ? onClose : onStagePlan;
+
   return (
     <MonumentSheet
       open={open}
@@ -19,19 +22,20 @@ export default function ExploreMarketSheet({
         <>
           <button
             type="button"
-            disabled={staging}
-            onClick={onStagePlan}
+            disabled={staging && !previewOnly}
+            onClick={handlePrimary}
             className={`w-full rounded-xl py-3 ${monumentType.buttonPrimary} text-white transition active:scale-[0.98] disabled:opacity-60`}
             style={{ backgroundColor: monument.action }}
             data-testid="monument-sheet-close"
           >
-            {staging ? 'Staging…' : payload.primaryLabel}
+            {staging && !previewOnly ? 'Staging…' : payload.primaryLabel}
           </button>
           <button
             type="button"
             onClick={onCompare}
             className={`mt-2.5 w-full py-2.5 ${monumentType.actionLink}`}
             style={{ color: monument.inkMuted }}
+            data-testid="grow-compare-city"
           >
             Compare {payload.compareCity}
           </button>
