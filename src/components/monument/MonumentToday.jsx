@@ -242,7 +242,10 @@ export default function MonumentToday({
   };
 
   const handleStagePlan = async () => {
-    if (!growPayload?.command) return;
+    if (!growPayload?.command) {
+      setExploreOpen(false);
+      return;
+    }
     setStaging(true);
     try {
       onQueueCommand(growPayload.command, 'NORMAL');
