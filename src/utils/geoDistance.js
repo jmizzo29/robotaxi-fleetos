@@ -38,6 +38,16 @@ export function mapsLink(point) {
   return `https://maps.google.com/?q=${lat},${lng}`;
 }
 
+export function directionsLink(point, userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '') {
+  if (!hasCoords(point)) return null;
+  const lat = Number(point.latitude).toFixed(6);
+  const lng = Number(point.longitude).toFixed(6);
+  if (/iPhone|iPad|iPod/i.test(userAgent)) {
+    return `https://maps.apple.com/?daddr=${lat},${lng}`;
+  }
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+}
+
 export function formatCoords(point) {
   if (!hasCoords(point)) return 'Location unknown';
   return `${Number(point.latitude).toFixed(5)}, ${Number(point.longitude).toFixed(5)}`;

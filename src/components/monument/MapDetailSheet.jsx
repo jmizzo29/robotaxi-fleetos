@@ -17,6 +17,9 @@ export default function MapDetailSheet({
   hubs = [],
   spots = [],
   fallbackView = null,
+  superchargers = [],
+  fitChargers = false,
+  focusPoint = null,
 }) {
   if (!open) return null;
 
@@ -50,7 +53,10 @@ export default function MapDetailSheet({
             hubs={hubs}
             spots={spots}
             fallbackView={fallbackView}
-            mapHeightClass="h-[min(40dvh,360px)]"
+            superchargers={superchargers}
+            fitChargers={fitChargers}
+            focusPoint={focusPoint}
+            mapHeightClass="h-[min(52dvh,460px)]"
             bare
             showChromeFooter={false}
           />

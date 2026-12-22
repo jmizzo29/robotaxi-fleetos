@@ -1,4 +1,5 @@
 import { vehicleDisplayName, vehicleStateLabel } from './vehicleDisplayUtils';
+import { fitPointsView, localFitPoints } from './mapViewport';
 
 const DEMO_ID = /^CAR-\d+/i;
 const US_FALLBACK_VIEW = {
@@ -61,30 +62,18 @@ export function getMapVehicleLabel(vehicle, index = 0, { mock = false, preview =
   return vehicleDisplayName(vehicle);
 }
 
-export function getMapViewState(located = [], { mock = false, preview = false, fallback = null } = {}) {
-  if (located.length === 1) {
-    return {
-      longitude: Number(located[0].longitude),
-      latitude: Number(located[0].latitude),
-      zoom: 12,
-    };
-  }
-  if (located.length > 1) {
-    const lats = located.map((vehicle) => Number(vehicle.latitude));
-    const lngs = located.map((vehicle) => Number(vehicle.longitude));
-    return {
-      longitude: (Math.min(...lngs) + Math.max(...lngs)) / 2,
-      latitude: (Math.min(...lats) + Math.max(...lats)) / 2,
-      zoom: 9,
-    };
-  }
-  if (fallback && Number.isFinite(Number(fallback.latitude)) && Number.isFinite(Number(fallback.longitude))) {
-    return {
-      longitude: Number(fallback.longitude),
-      latitude: Number(fallback.latitude),
-      zoom: fallback.zoom || 10,
-    };
-  }
+export function getMapViewState(located = [], {
+  mock = false,
+  preview = false,
+  fallback = null,
+  extraPoints = [],
+  localRadiusMiles = 20,
+} = {}) {
+  const fitPoints = extraPoints.length
+    ? localFitPoints(located, extraPoints, { radiusMiles: Math.max(localRadiusMiles, 25) })
+    : located;
+  const fitted = fitPointsView(fitPoints.length ? fitPoints : located, { fallback, localRadiusMiles });
+  if (fitted) return fitted;
   if (mock || preview) {
     return { longitude: -81.3792, latitude: 28.5383, zoom: 10 };
   }
