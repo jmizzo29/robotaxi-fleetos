@@ -127,6 +127,7 @@ app.post('/api/agent/ask', (req, res) => handleServerlessRoute('api/agent/ask.js
 app.get('/api/social/x-updates', (req, res) => handleServerlessRoute('api/social/x-updates.js', req, res));
 app.get('/api/network/events', (req, res) => handleServerlessRoute('api/network/events.js', req, res));
 app.get('/api/geo', (req, res) => handleServerlessRoute('api/geo.js', req, res));
+app.get('/api/owner-brief', (req, res) => handleServerlessRoute('api/owner-brief.js', req, res));
 app.post('/api/admin/purge-user', (req, res) => handleServerlessRoute('api/admin/purge-user.js', req, res));
 app.get('/api/owner-alerts/prefs', (req, res) => handleServerlessRoute('api/owner-alerts/prefs.js', req, res));
 app.patch('/api/owner-alerts/prefs', (req, res) => handleServerlessRoute('api/owner-alerts/prefs.js', req, res));
