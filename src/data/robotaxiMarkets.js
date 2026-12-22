@@ -208,6 +208,20 @@ export const ROBOTAXI_HUBS = [
     source: 'Tesla location listing, first-responder training reports',
     dateLabel: '2026',
   },
+  {
+    id: 'tampa-dale-mabry',
+    cityId: 'tampa',
+    name: 'Tampa private Robotaxi hub',
+    address: '4636 N Dale Mabry Hwy, Tampa, FL 33614',
+    latitude: 27.985922,
+    longitude: -82.506454,
+    kind: 'hub',
+    status: 'planned',
+    statusLabel: 'Planned · private',
+    detail: '48 V4 stalls filed Nov 30, 2026 and still in plan review. Tesla private fleet only — not open to the public or private owners.',
+    source: '@RobotaxiRadar on X',
+    dateLabel: 'Dec 21, 2026',
+  },
 ];
 
 export function cityById(cityId) {
@@ -244,7 +258,7 @@ export function rolloutForCity(cityId) {
     dallas: 'Cybercab rides have been running since Nov 19.',
     miami: 'Cybercab rides launched Dec 10. Launch fare was $5. Zone is about 125 sq mi.',
     orlando: 'Paid Robotaxi rides are running. A hub permit is on file; the hub is not confirmed open.',
-    tampa: 'Driverless Robotaxi service is running.',
+    tampa: 'Driverless Robotaxi service is running. A 48-stall private charging hub is in plan review near the airport and is not open to private owners.',
     phoenix: 'Named as a next market. Driverless testing approval is reported, not confirmed by Tesla.',
   };
   return {

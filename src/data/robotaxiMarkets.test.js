@@ -56,4 +56,21 @@ describe('robotaxi markets', () => {
     expect(ROBOTAXI_HUBS.some((hub) => hub.cityId === 'austin')).toBe(true);
     expect(ROBOTAXI_HUBS.some((hub) => hub.cityId === 'miami')).toBe(true);
   });
+
+  it('pins the planned private Tampa Robotaxi hub near the airport', () => {
+    const tampa = ROBOTAXI_HUBS.find((hub) => hub.id === 'tampa-dale-mabry');
+    expect(tampa).toMatchObject({
+      cityId: 'tampa',
+      address: '4636 N Dale Mabry Hwy, Tampa, FL 33614',
+      kind: 'hub',
+      status: 'planned',
+      statusLabel: 'Planned · private',
+    });
+    expect(tampa.latitude).toBeCloseTo(27.985922, 5);
+    expect(tampa.longitude).toBeCloseTo(-82.506454, 5);
+    expect(tampa.detail).toMatch(/48 V4 stalls/i);
+    expect(tampa.detail).toMatch(/not open to the public or private owners/i);
+    expect(tampa.source).toMatch(/RobotaxiRadar/i);
+    expect(rolloutForCity('tampa').hubs.some((hub) => hub.id === 'tampa-dale-mabry')).toBe(true);
+  });
 });

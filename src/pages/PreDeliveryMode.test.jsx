@@ -36,6 +36,12 @@ describe('PreDeliveryMode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dallas' }));
     expect(screen.getByText(/cybercab rides running since nov 19/i)).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'Tampa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+    expect(screen.getAllByText(/tampa private robotaxi hub/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(/planned · private/i)).toBeInTheDocument();
+    expect(screen.getByText(/not open to the public or private owners/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole('button', { name: 'Profit' }));
     expect(screen.getByTestId('unit-economics')).toBeInTheDocument();
     expect(screen.getByTestId('unit-economics-commercial-note')).toHaveTextContent(/hypothetical until commercial owner use opens/i);
