@@ -291,20 +291,26 @@ export default function CommandMapPreview({
           <div className="absolute inset-0" style={{ backgroundColor: monument.canvas }}>
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(94,212,200,0.16),transparent_55%)]" />
             <div className="command-empty-radar opacity-70" aria-hidden="true" />
-            {(hubs.length > 0 || vehicles.length > 0) && (
-              <div className="absolute inset-x-4 top-12 z-10 rounded-xl border px-4 py-3" style={{ borderColor: monument.hairline, backgroundColor: 'rgba(8,9,11,0.88)' }}>
+            {(hubs.length > 0 || vehicles.length > 0 || (superchargers || []).length > 0) && (
+              <div className="absolute inset-x-4 top-4 z-10 max-h-[70%] overflow-y-auto rounded-xl border px-4 py-3" style={{ borderColor: monument.hairline, backgroundColor: 'rgba(8,9,11,0.88)' }}>
                 <p className={monumentType.revealHint} style={{ color: monument.inkMuted }}>
                   Map tiles need a Mapbox token. Pins below are still listed.
                 </p>
                 <ul className="mt-2">
+                  {vehicles.map((vehicle, index) => (
+                    <li key={vehicle.id || index} className={monumentType.monoSm} style={{ color: monument.ink }}>
+                      {getMapVehicleLabel(vehicle, index, { mock, preview })}
+                      {Number.isFinite(Number(vehicle.battery)) ? ` · ${Math.round(Number(vehicle.battery))}%` : ''}
+                    </li>
+                  ))}
+                  {(superchargers || []).slice(0, 3).map((site) => (
+                    <li key={site.id} className={monumentType.monoSm} style={{ color: monument.inkMuted }}>
+                      {site.name}{site.milesLabel ? ` · ${site.milesLabel}` : ''}
+                    </li>
+                  ))}
                   {hubs.map((hub) => (
                     <li key={hub.id} className={monumentType.monoSm} style={{ color: monument.ink }}>
                       {hub.name}{hub.statusLabel ? ` · ${hub.statusLabel}` : ''}
-                    </li>
-                  ))}
-                  {vehicles.map((vehicle, index) => (
-                    <li key={vehicle.id || index} className={monumentType.monoSm} style={{ color: monument.inkMuted }}>
-                      {getMapVehicleLabel(vehicle, index, { mock, preview })}
                     </li>
                   ))}
                 </ul>

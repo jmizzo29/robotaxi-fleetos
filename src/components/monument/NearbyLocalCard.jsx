@@ -106,7 +106,7 @@ export default function NearbyLocalCard({
           </li>
         </ul>
       ) : (
-        <ul className="max-h-44 overflow-y-auto px-2 pb-2" data-testid="map-supercharger-list">
+        <ul className="max-h-[11.75rem] overflow-y-auto px-2 pb-2" data-testid="map-supercharger-list">
           {closest.length === 0 ? (
             <li className={`px-1.5 py-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
               {vehicles.length ? 'Looking up nearby Superchargers…' : 'Connect a car with GPS to list nearby Superchargers.'}
@@ -117,7 +117,7 @@ export default function NearbyLocalCard({
             return (
               <li key={site.id}>
                 <div
-                  className="flex items-center gap-2 rounded-xl px-1.5 py-1.5"
+                  className="flex items-center gap-2 rounded-xl px-1.5 py-1"
                   data-testid="map-supercharger-row"
                 >
                   <button
@@ -132,7 +132,7 @@ export default function NearbyLocalCard({
                       <Zap className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[14px]" style={{ color: monument.ink }}>{site.name}</span>
+                      <span className="block text-[14px] leading-snug" style={{ color: monument.ink }}>{site.name}</span>
                       <span className={`block truncate ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
                         {site.milesLabel || '—'}
                         {stalls ? ` · ${stalls}` : ''}

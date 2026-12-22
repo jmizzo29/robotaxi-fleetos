@@ -7,7 +7,6 @@ import MapLocationSelect from './MapLocationSelect';
 import NearbyLocalCard from './NearbyLocalCard';
 import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
 import AccountSheet from './AccountSheet';
-import HubReachPanel from './HubReachPanel';
 import MapDetailSheet from './MapDetailSheet';
 
 const CommandMapPreview = lazy(() => import('../home/CommandMapPreview'));
@@ -34,7 +33,7 @@ export default function MonumentMap({
   teslaAccountConnected = null,
 }) {
   const { user } = useFleetAuthStatus();
-  const { ops, update, chooseHomeCity } = useOwnerOps();
+  const { ops, chooseHomeCity } = useOwnerOps();
   const [mapOpen, setMapOpen] = useState(false);
   const [hubsOpen, setHubsOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -129,7 +128,7 @@ export default function MonumentMap({
       style={{ backgroundColor: monument.canvas }}
       data-testid="monument-map"
     >
-      <div className="shrink-0 px-4 pb-2 pt-4 text-center">
+      <div className="shrink-0 px-4 pb-1.5 pt-3 text-center">
         <p className={monumentType.label} style={{ color: monument.ink }}>{hero.label}</p>
         <button
           type="button"
@@ -188,18 +187,6 @@ export default function MonumentMap({
           selectedMarketId={viewingLocal ? 'local' : marketCityId}
           vehicles={locatedVehicles}
         />
-        {hubsOpen && (
-          <div className="max-h-40 overflow-y-auto px-4 pb-2">
-            <HubReachPanel
-              vehicles={locatedVehicles}
-              homeCity={marketCityId}
-              spots={ops.spots}
-              preview={preview}
-              onAddSpot={(spot) => update({ spots: [...ops.spots, spot] })}
-              onRemoveSpot={(id) => update({ spots: ops.spots.filter((spot) => spot.id !== id) })}
-            />
-          </div>
-        )}
         {teslaConnectNeeded ? (
           <div className="px-5 pb-3 text-center">
             <p className={monumentType.actionLine} style={{ color: monument.ink }} data-testid="monument-action-line">

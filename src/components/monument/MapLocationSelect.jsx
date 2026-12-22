@@ -14,7 +14,7 @@ export default function MapLocationSelect({
       <select
         value={value}
         onChange={(event) => onChange?.(event.target.value)}
-        className={`max-w-[11.5rem] appearance-none truncate rounded-full border bg-transparent py-1.5 pl-3 pr-8 ${monumentType.monoSm}`}
+        className={`max-w-[18.5rem] appearance-none rounded-full border bg-transparent py-1.5 pl-3 pr-8 ${monumentType.monoSm}`}
         style={{
           color: monument.ink,
           borderColor: monument.hairline,
