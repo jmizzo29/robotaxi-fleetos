@@ -34,7 +34,7 @@ export default function CommandDesk({
   mock = false,
   preview = false,
 }) {
-  const { ops, update } = useOwnerOps();
+  const { ops, update, chooseHomeCity } = useOwnerOps();
   const [editing, setEditing] = useState(false);
   const [crewOpen, setCrewOpen] = useState(false);
   const [rescueFocusKey, setRescueFocusKey] = useState(null);
@@ -106,7 +106,7 @@ export default function CommandDesk({
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
       <CityAlertStrip
         homeCity={ops.homeCity}
-        onChangeCity={(homeCity) => update({ homeCity })}
+        onChangeCity={chooseHomeCity}
       />
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import PreDeliveryMode from './PreDeliveryMode';
 
 vi.mock('../services/teslaHealthService', () => ({
@@ -13,6 +13,10 @@ vi.mock('../components/home/CommandMapPreview', () => ({
 vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
 
 describe('PreDeliveryMode', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it('lets a future buyer pick a city and open the profit calculator without Tesla sign-in', () => {
     render(<PreDeliveryMode onNavigate={vi.fn()} />);
     expect(screen.getByTestId('pre-delivery-mode')).toBeInTheDocument();

@@ -1,11 +1,11 @@
 import {
-  MARKET_CITIES,
   MARKET_NATIONAL_NOTES,
   bulletinsForCity,
   cityById,
   marketPlaceName,
   rolloutForCity,
 } from '../../data/robotaxiMarkets';
+import HomeCitySelect from './HomeCitySelect';
 import { monument, monumentType } from './monumentTokens';
 
 function BulletinList({ items }) {
@@ -45,22 +45,15 @@ export default function CityAlertStrip({
             Market notes, not live Tesla telemetry.
           </p>
         </div>
-        <label className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
           <span className={monumentType.revealHint} style={{ color: monument.inkMuted }}>Home city</span>
-          <select
+          <HomeCitySelect
             value={homeCity}
-            onChange={(event) => onChangeCity?.(event.target.value)}
-            className={`bg-transparent ${monumentType.monoSm}`}
-            style={{ color: monument.ink }}
-            aria-label="Home city"
-            data-testid="home-city-select"
-          >
-            <option value="all">All cities</option>
-            {MARKET_CITIES.map((item) => (
-              <option key={item.id} value={item.id}>{item.name}</option>
-            ))}
-          </select>
-        </label>
+            onChange={onChangeCity}
+            ariaLabel="Home city"
+            testId="home-city-select"
+          />
+        </div>
       </div>
 
       {rollout && (

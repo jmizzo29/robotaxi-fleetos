@@ -12,8 +12,11 @@ describe('CityAlertStrip', () => {
     expect(screen.getAllByText(/dec 20, 2026/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/first private cybercab handover not yet confirmed/i)).toBeInTheDocument();
     expect(screen.getByLabelText('Home city')).toBeInTheDocument();
+    expect(screen.getByTestId('home-city-select')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Use phone location' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Dallas' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'Tampa' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Orlando' })).toBeInTheDocument();
   });
 
   it('marks Phoenix as reported and unconfirmed', () => {
