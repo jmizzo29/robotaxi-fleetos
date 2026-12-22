@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TESLA_CONNECT_COPY, TESLA_NOT_CONNECTED_API_MESSAGE } from '../utils/teslaConnectState';
 import useMonumentCommand from './useMonumentCommand';
@@ -105,5 +105,46 @@ describe('useMonumentCommand disconnected Tesla fleet CTA', () => {
     page.footer.onDoItOverride();
     expect(onSync).toHaveBeenCalledWith({ force: true });
     expect(startTeslaOAuth).not.toHaveBeenCalled();
+  });
+});
+
+describe('useMonumentCommand Grow preview close', () => {
+  beforeEach(() => {
+    getFleetOsSession.mockReset();
+    startTeslaOAuth.mockClear();
+    getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: false });
+  });
+
+  it('closes the Grow preview when Close preview runs with no staging command', async () => {
+    const onQueueCommand = vi.fn();
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: [],
+      realFleet: [],
+      realSyncStatus: { state: 'idle' },
+      onQueueCommand,
+    }));
+
+    await waitFor(() => {
+      expect(result.current.growPayload.primaryLabel).toBe('Close preview');
+    });
+
+    act(() => {
+      result.current.handleDoIt('grow');
+    });
+    expect(result.current.exploreOpen).toBe(true);
+    expect(result.current.growPayload.city).toBe('Tampa');
+    expect(result.current.growPayload.command).toBeNull();
+
+    act(() => {
+      result.current.handleCompareMarket();
+    });
+    expect(result.current.growPayload.city).toBe('Jacksonville');
+    expect(result.current.exploreOpen).toBe(true);
+
+    await act(async () => {
+      await result.current.handleStagePlan();
+    });
+    expect(result.current.exploreOpen).toBe(false);
+    expect(onQueueCommand).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import MonumentNetwork from './MonumentNetwork';
 
@@ -33,5 +33,21 @@ describe('MonumentNetwork', () => {
     expect(screen.getByRole('heading', { name: /owner brief/i })).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/not live tesla telemetry/i);
     expect(screen.getAllByText(/round rock service partially resumed/i).length).toBeGreaterThan(0);
+  });
+
+  it('closes the watch-market preview from Close preview', async () => {
+    render(<MonumentNetwork fleet={[]} realFleet={[]} onNavigate={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: /review watch markets/i }));
+    expect(screen.getAllByRole('heading', { name: 'Tampa' }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /compare jacksonville/i })[0]);
+    expect(screen.getAllByRole('heading', { name: 'Jacksonville' }).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByRole('button', { name: /close preview/i })[0]);
+    await waitFor(() => {
+      expect(screen.queryByRole('button', { name: /close preview/i })).toBeNull();
+    });
+    expect(screen.getByTestId('monument-network')).toBeInTheDocument();
   });
 });

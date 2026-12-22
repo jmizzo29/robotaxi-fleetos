@@ -58,5 +58,15 @@ describe('getGrowSheetPayload', () => {
     expect(payload.weeklyLabel).toMatch(/no personal weekly forecast/i);
     expect(payload.score).toBeNull();
     expect(payload.command).toBeNull();
+    expect(payload.primaryLabel).toBe('Close preview');
+    expect(payload.compareCity).toBe('Jacksonville');
+  });
+
+  it('compares Jacksonville back to Tampa', () => {
+    const payload = getGrowSheetPayload(fleet, 'Jacksonville');
+    expect(payload.city).toBe('Jacksonville');
+    expect(payload.compareCity).toBe('Tampa');
+    expect(payload.primaryLabel).toBe('Close preview');
+    expect(payload.command).toBeNull();
   });
 });
