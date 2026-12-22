@@ -737,6 +737,7 @@ export default function FleetApp() {
               onNavigate={navigate}
               initialTab={routeToOperationsTab(route)}
               onDisconnect={disconnectRealTesla}
+              onSync={refreshRealTesla}
               route={route}
             />
           </main>

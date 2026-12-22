@@ -6,6 +6,7 @@ import { applyVehiclePrivacy, auditEvent, privacyMode } from './_lib/security.js
 import { notifyOwnerAlertsForUser } from './_lib/ownerAlertNotify.js';
 import { teslaSyncFailurePayload } from './_lib/teslaSyncErrors.js';
 import { enrichVehicleTelemetry } from './_lib/teslaVehicleTelemetry.js';
+import { isTransitionalTeslaStatus } from './_lib/teslaWake.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
 
@@ -163,8 +164,9 @@ export default async function handler(req, res) {
     return;
   }
 
+  let context = null;
   try {
-    const context = await getDefaultFleetForSession(req, res);
+    context = await getDefaultFleetForSession(req, res);
     if (!context?.fleet?.id) {
       res.status(401).json({ error: 'LOGIN_REQUIRED', message: 'Sign in before syncing Tesla telemetry.' });
       return;
@@ -244,6 +246,33 @@ export default async function handler(req, res) {
       privacy: { location: mode },
     });
   } catch (error) {
+    if (isTransitionalTeslaStatus(error.status) && context?.fleet?.id) {
+      try {
+        const previous = await getLastKnownVehicles(context.fleet.id);
+        if (previous.length > 0) {
+          const mode = privacyMode(req);
+          res.status(200).json({
+            response: previous.map((vehicle) => applyVehiclePrivacy(vehicle, mode)),
+            postgres: hasPostgres(),
+            cached: true,
+            waking: true,
+            retryable: true,
+            cacheTtlSeconds: RATE_LIMITS.telemetry_cache_seconds,
+            warnings: [
+              {
+                type: 'tesla_waking',
+                message: 'Tesla is still waking. Showing last known state while OwnerFleet keeps checking.',
+              },
+            ],
+            privacy: { location: mode },
+          });
+          return;
+        }
+      } catch {
+        // Fall through to the normal Tesla sync error payload.
+      }
+    }
+
     const failure = teslaSyncFailurePayload(error);
     res.status(failure.status).json(failure.body);
   }
