@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { mergeWithSimulation } from './teslaService';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { mergeWithSimulation, wakeTeslaVehicle } from './teslaService';
+
+vi.mock('./authTokenStore', () => ({
+  getAuthToken: vi.fn(async () => 'token'),
+}));
 
 const demoFleet = [
   { id: 'CAR-001', isReal: false, revenue: 4822, utilization: 72, city: 'Lakeland' },
@@ -45,5 +49,27 @@ describe('mergeWithSimulation', () => {
     expect(vehicle.assignment).toMatch(/last known/i);
     expect(vehicle.telemetryCached).toBe(true);
     expect(vehicle.battery).toBe(61);
+  });
+});
+
+describe('wakeTeslaVehicle', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('treats HTTP 408 as a transitional waking state instead of a hard failure', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: false,
+      status: 408,
+      text: async () => JSON.stringify({
+        error: 'TESLA_WAKE_UNAVAILABLE',
+        message: 'vehicle unavailable: vehicle is offline or asleep',
+      }),
+    })));
+
+    await expect(wakeTeslaVehicle({ vin: '5YJ3E1EA7NF000001' })).resolves.toMatchObject({
+      waking: true,
+      retryable: true,
+    });
   });
 });

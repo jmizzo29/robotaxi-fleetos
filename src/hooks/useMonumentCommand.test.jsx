@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TESLA_CONNECT_COPY, TESLA_NOT_CONNECTED_API_MESSAGE } from '../utils/teslaConnectState';
+import { wakeAndSyncTeslaVehicle } from '../services/teslaWakeSync';
 import useMonumentCommand from './useMonumentCommand';
 
 const getFleetOsSession = vi.fn();
@@ -21,7 +22,16 @@ vi.mock('../services/teslaHealthService', () => ({
 
 vi.mock('../services/teslaService', () => ({
   wakeTeslaVehicle: vi.fn(),
+  getTeslaVehicles: vi.fn(),
 }));
+
+vi.mock('../services/teslaWakeSync', async () => {
+  const actual = await vi.importActual('../services/teslaWakeSync');
+  return {
+    ...actual,
+    wakeAndSyncTeslaVehicle: vi.fn(),
+  };
+});
 
 vi.mock('../services/betaCompliance', () => ({
   clearLocalComplianceState: vi.fn(),
@@ -146,5 +156,105 @@ describe('useMonumentCommand Grow preview close', () => {
     });
     expect(result.current.exploreOpen).toBe(false);
     expect(onQueueCommand).not.toHaveBeenCalled();
+  });
+});
+
+describe('useMonumentCommand one-tap wake and sync', () => {
+  const asleepFleet = [{
+    vin: '5YJ3E1EA7NF000001',
+    id: 'tesla-11',
+    isReal: true,
+    display_name: 'Cybercab',
+    name: 'Cybercab',
+    state: 'asleep',
+    status: 'ASLEEP',
+    battery: 61,
+  }];
+
+  beforeEach(() => {
+    getFleetOsSession.mockReset();
+    startTeslaOAuth.mockClear();
+    wakeAndSyncTeslaVehicle.mockReset();
+    getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: true });
+  });
+
+  it('completes wake and sync from a single confirm without a second tap', async () => {
+    let finishWake;
+    wakeAndSyncTeslaVehicle.mockImplementation((_vehicle, options) => new Promise((resolve) => {
+      options.onProgress?.('Waking Tesla…');
+      finishWake = () => {
+        options.onProgress?.('Syncing telemetry…');
+        resolve({ ok: true, vehicle: { ...asleepFleet[0], state: 'online' } });
+      };
+    }));
+
+    const onSync = vi.fn(async () => asleepFleet);
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: asleepFleet,
+      realFleet: asleepFleet,
+      realSyncStatus: { state: 'success' },
+      onSync,
+    }));
+
+    await waitFor(() => {
+      expect(fleetPage(result).footer.doItLabel).toBe('Wake & sync');
+    });
+
+    act(() => {
+      fleetPage(result).footer.onDoItOverride();
+    });
+    expect(result.current.wakeConfirmOpen).toBe(true);
+
+    let wakePromise;
+    act(() => {
+      wakePromise = result.current.handleWakeConfirm();
+    });
+
+    await waitFor(() => {
+      expect(result.current.wakingFleet).toBe(true);
+      expect(result.current.wakeProgress).toBe('Waking Tesla…');
+    });
+
+    await act(async () => {
+      await result.current.handleWakeConfirm();
+    });
+    expect(wakeAndSyncTeslaVehicle).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finishWake();
+      await wakePromise;
+    });
+
+    expect(result.current.wakingFleet).toBe(false);
+    expect(result.current.wakeConfirmOpen).toBe(false);
+    expect(wakeAndSyncTeslaVehicle).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a helpful timeout message when the retry window is exhausted', async () => {
+    const timeout = new Error('Tesla did not come online in time. Keep the car in coverage, wait a few seconds, then tap Wake & sync again.');
+    timeout.code = 'TESLA_WAKE_TIMEOUT';
+    wakeAndSyncTeslaVehicle.mockRejectedValue(timeout);
+
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: asleepFleet,
+      realFleet: asleepFleet,
+      realSyncStatus: { state: 'success' },
+      onSync: vi.fn(),
+    }));
+
+    await waitFor(() => {
+      expect(result.current.teslaAccountConnected).toBe(true);
+    });
+
+    act(() => {
+      result.current.requestWake(asleepFleet[0]);
+    });
+
+    await act(async () => {
+      await result.current.handleWakeConfirm();
+    });
+
+    expect(result.current.wakingFleet).toBe(false);
+    expect(fleetPage(result).footer.line).toMatch(/did not come online in time/i);
   });
 });

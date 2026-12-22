@@ -9,7 +9,13 @@ import MonumentSwipeStrip from './MonumentSwipeStrip';
 import MonumentChargePanel from './MonumentChargePanel';
 import OperationsLedgerStrip from './OperationsLedgerStrip';
 import { TESLA_VIRTUAL_KEY_REQUIRED_MESSAGE } from '../../services/teslaChargingService';
-import { wakeTeslaVehicle } from '../../services/teslaService';
+import { getTeslaVehicles } from '../../services/teslaService';
+import {
+  WAKE_PROGRESS_WAKING,
+  WAKE_SUCCESS_MESSAGE,
+  WAKE_TIMEOUT_MESSAGE,
+  wakeAndSyncTeslaVehicle,
+} from '../../services/teslaWakeSync';
 import OperationsDesk from './OperationsDesk';
 import PlanDetailSheet from './PlanDetailSheet';
 import TelemetryDetailSheet from './TelemetryDetailSheet';
@@ -74,6 +80,7 @@ export default function MonumentOperations({
   onNavigate = () => {},
   initialTab = 'plan',
   onDisconnect = null,
+  onSync = () => {},
   route = 'dispatch',
 }) {
   const { user } = useFleetAuthStatus();
@@ -88,6 +95,8 @@ export default function MonumentOperations({
   const [nudging, setNudging] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [actionDone, setActionDone] = useState('');
+  const [wakeProgress, setWakeProgress] = useState('');
+  const wakeInFlightRef = useRef(false);
   const [assetTarget, setAssetTarget] = useState(null);
   const [telemetryOpen, setTelemetryOpen] = useState(false);
   const [telemetryTarget, setTelemetryTarget] = useState(null);
@@ -239,17 +248,33 @@ export default function MonumentOperations({
   };
 
   const handleWakeConfirm = async () => {
-    if (!wakeTarget) return;
+    if (!wakeTarget || wakeInFlightRef.current) return;
+    wakeInFlightRef.current = true;
     setConfirming(true);
+    setWakeProgress(WAKE_PROGRESS_WAKING);
+    setActionDone(WAKE_PROGRESS_WAKING);
     try {
-      await wakeTeslaVehicle(wakeTarget);
+      await wakeAndSyncTeslaVehicle(wakeTarget, {
+        onProgress: (message) => {
+          setWakeProgress(message);
+          setActionDone(message);
+        },
+        fetchVehicles: async () => {
+          const synced = await onSync({ force: true });
+          if (Array.isArray(synced)) return synced;
+          return getTeslaVehicles({ force: true });
+        },
+      });
       setWakeTarget(null);
-      setActionDone('Wake sent. Tesla decides when the car comes online.');
-      window.setTimeout(() => setActionDone(''), 4000);
+      setWakeProgress('');
+      setActionDone(WAKE_SUCCESS_MESSAGE);
+      window.setTimeout(() => setActionDone(''), 5000);
     } catch (error) {
-      setActionDone(error.message || 'Wake request failed.');
-      window.setTimeout(() => setActionDone(''), 4000);
+      setWakeProgress('');
+      setActionDone(error.message || WAKE_TIMEOUT_MESSAGE);
+      window.setTimeout(() => setActionDone(''), 7000);
     } finally {
+      wakeInFlightRef.current = false;
       setConfirming(false);
     }
   };
@@ -494,7 +519,11 @@ export default function MonumentOperations({
           primaryLabel: 'Wake & sync',
         }}
         confirming={confirming}
-        onClose={() => setWakeTarget(null)}
+        confirmingLabel={wakeProgress || WAKE_PROGRESS_WAKING}
+        onClose={() => {
+          if (confirming) return;
+          setWakeTarget(null);
+        }}
         onConfirm={handleWakeConfirm}
       />
 
