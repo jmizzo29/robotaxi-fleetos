@@ -47,7 +47,7 @@ export function ownerBriefDateLabel(iso) {
   });
 }
 
-const CITY_ORDER = ['National', 'Austin', 'Dallas', 'Miami', 'Orlando', 'Tampa', 'Phoenix', 'California'];
+const CITY_ORDER = ['National', 'Austin', 'Dallas', 'Miami', 'Orlando', 'Tampa', 'Phoenix', 'California', 'Texas'];
 
 export function ownerBriefCities(items = []) {
   const present = [...new Set(items.map((item) => item.city).filter(Boolean))];
