@@ -1,8 +1,38 @@
 {
-  "updatedAt": "2026-12-23T14:00:00.000Z",
+  "updatedAt": "2026-12-23T22:00:00.000Z",
   "updatedLabel": "Dec 23, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "tampa-five-private-hubs-2026-12-23",
+      "date": "2026-12-23",
+      "city": "Tampa",
+      "category": "Hubs",
+      "title": "Tesla expands Tampa private Robotaxi charging plans to 5 sites (up to 136 stalls)",
+      "summary": "Tesla now has five private Supercharger sites in the works around Tampa, adding a 24-stall V4 site on E M.L.K. Jr Blvd near I-75 alongside 48 stalls at N Dale Mabry, 8 stalls each at N Florida Ave and Wesley Chapel, and a 48-stall site in pre-application talks at 5102 W Nassau St near Tampa Airport. All sites are marked private with no public access, so private owners cannot charge there, but 88 to 136 planned stalls point to major Tesla fleet growth in Tampa.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135832970275541325"
+    },
+    {
+      "id": "first-cybercab-deliveries-2026-12-23",
+      "date": "2026-12-23",
+      "city": "Austin",
+      "category": "Delivery",
+      "title": "First personally owned Cybercab completes autonomous delivery in Austin",
+      "summary": "Tesla completed the first autonomous customer delivery of a personally owned Cybercab in Austin on Dec 23, with the car driving itself to the buyer and showing the active geofence directly in the main screen UI. Early owner reports confirm the car can drive itself to a manned Supercharger to charge and return home, though first-buyer agreements still restrict use to personal, non-commercial driving.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135782488547225857"
+    },
+    {
+      "id": "hamburg-robotaxi-trial-talks-2026-12-23",
+      "date": "2026-12-23",
+      "city": "Hamburg",
+      "category": "Regulatory",
+      "title": "Tesla joins Hamburg Robotaxi trial talks (100 vehicles per operator)",
+      "summary": "Hamburg's Transport Authority confirmed Tesla joined talks this month about running Robotaxi trials in Germany, where the city plans to start by allowing 100 vehicles per operator alongside competitors like Waymo and Uber. No formal Tesla application or launch date has been filed yet, so European commercial availability remains early-stage.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135758386134151319"
+    },
     {
       "id": "texas-fleet-2128-cybercabs-2026-12-23",
       "date": "2026-12-23",
@@ -12,16 +42,6 @@
       "summary": "Tesla added a single-day record 416 Cybercabs in Texas, bringing its Texas fleet to 2,862 vehicles (2,128 Cybercabs and 734 Model Ys), up 90% in 30 days. Rapid fleet expansion shows Tesla is scaling Texas supply quickly, which can mean more competition once private owners are allowed on the network.",
       "sourceLabel": "@RobotaxiRadar on X",
       "sourceUrl": "https://x.com/RobotaxiRadar/status/2135711172762468432"
-    },
-    {
-      "id": "first-cybercab-deliveries-2026-12-23",
-      "date": "2026-12-23",
-      "city": "Austin",
-      "category": "Delivery",
-      "title": "First personally owned Cybercab deliveries set for Austin today",
-      "summary": "At least two personally owned Cybercabs are scheduled for customer delivery in Austin on Dec 23, with Tesla autonomously driving vehicles to buyers' driveways. This marks the first handovers to private buyers, though current first-buyer agreements still restrict use to personal, non-commercial driving.",
-      "sourceLabel": "@RobotaxiRadar on X",
-      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135706683057848502"
     },
     {
       "id": "robotaxi-17m-miles-2026-12-22",

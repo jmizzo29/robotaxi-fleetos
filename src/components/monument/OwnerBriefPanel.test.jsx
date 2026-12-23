@@ -15,26 +15,29 @@ describe('OwnerBriefPanel', () => {
     expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/market news — not live tesla telemetry/i);
     expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated dec 23, 2026/i);
     expect(screen.getByText(/round rock service partially resumed/i)).toBeInTheDocument();
-    expect(screen.getByText(/first personally owned cybercab deliveries set for austin today/i)).toBeInTheDocument();
+    expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
     expect(screen.queryByText(/first-buyer contract limits cybercab to personal use/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/texas robotaxi fleet tops 2,100 cybercabs/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Austin' }));
     expect(screen.getByText(/round rock service partially resumed/i)).toBeInTheDocument();
-    expect(screen.getByText(/first personally owned cybercab deliveries set for austin today/i)).toBeInTheDocument();
+    expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
     expect(screen.queryByText(/cybercab rides launched at a \$5 promo fare/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'All cities' }));
     expect(screen.getByText(/first-buyer contract limits cybercab to personal use/i)).toBeInTheDocument();
     expect(screen.getByText(/48-stall private tesla robotaxi hub filed near tampa airport/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla expands tampa private robotaxi charging plans to 5 sites/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla joins hamburg robotaxi trial talks/i)).toBeInTheDocument();
     expect(screen.getByText(/tesla robotaxi fleet passes 17m autonomous miles/i)).toBeInTheDocument();
     expect(screen.getByText(/texas robotaxi fleet tops 2,100 cybercabs/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Texas' }));
     expect(screen.getByText(/texas robotaxi fleet tops 2,100 cybercabs/i)).toBeInTheDocument();
     expect(screen.queryByText(/tesla robotaxi fleet passes 17m autonomous miles/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/first personally owned cybercab deliveries set for austin today/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/first personally owned cybercab completes autonomous delivery in austin/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Tampa' }));
     expect(screen.getByText(/48-stall private tesla robotaxi hub filed near tampa airport/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla expands tampa private robotaxi charging plans to 5 sites/i)).toBeInTheDocument();
     expect(screen.queryByText(/tesla robotaxi fleet passes 17m autonomous miles/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'All cities' }));
