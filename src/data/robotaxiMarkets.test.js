@@ -73,4 +73,25 @@ describe('robotaxi markets', () => {
     expect(tampa.source).toMatch(/RobotaxiRadar/i);
     expect(rolloutForCity('tampa').hubs.some((hub) => hub.id === 'tampa-dale-mabry')).toBe(true);
   });
+
+  it('pins the pre-application Tampa Airport private hub on W Nassau', () => {
+    const tampaHubs = ROBOTAXI_HUBS.filter((hub) => hub.cityId === 'tampa');
+    expect(tampaHubs.map((hub) => hub.id)).toEqual(['tampa-dale-mabry', 'tampa-w-nassau']);
+    const nassau = ROBOTAXI_HUBS.find((hub) => hub.id === 'tampa-w-nassau');
+    expect(nassau).toMatchObject({
+      cityId: 'tampa',
+      address: '5102 W Nassau St, Tampa, FL 33607',
+      kind: 'hub',
+      status: 'planned',
+      statusLabel: 'Pre-application · private',
+    });
+    expect(nassau.latitude).toBeCloseTo(27.954138, 5);
+    expect(nassau.longitude).toBeCloseTo(-82.530371, 5);
+    expect(nassau.detail).toMatch(/48 V4 stalls/i);
+    expect(nassau.detail).toMatch(/not open to the public or private owners/i);
+    expect(nassau.source).toMatch(/RobotaxiRadar/i);
+    expect(rolloutForCity('tampa').hubs.some((hub) => hub.id === 'tampa-w-nassau')).toBe(true);
+    expect(rolloutForCity('tampa').headline).toMatch(/five private tesla charging hubs/i);
+    expect(rolloutForCity('tampa').headline).toMatch(/88–136 stalls/);
+  });
 });

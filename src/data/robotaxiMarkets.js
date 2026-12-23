@@ -222,6 +222,20 @@ export const ROBOTAXI_HUBS = [
     source: '@RobotaxiRadar on X',
     dateLabel: 'Dec 21, 2026',
   },
+  {
+    id: 'tampa-w-nassau',
+    cityId: 'tampa',
+    name: 'Tampa Airport private Robotaxi hub (pre-app)',
+    address: '5102 W Nassau St, Tampa, FL 33607',
+    latitude: 27.954138,
+    longitude: -82.530371,
+    kind: 'hub',
+    status: 'planned',
+    statusLabel: 'Pre-application · private',
+    detail: '48 V4 stalls in early pre-application talks about 2 miles south of Tampa International Airport (no construction permit filed yet). Private use only — not open to the public or private owners.',
+    source: '@RobotaxiRadar on X',
+    dateLabel: 'Dec 23, 2026',
+  },
 ];
 
 export const SERVICE_ZONE_STATUS = {
@@ -271,7 +285,7 @@ export function rolloutForCity(cityId) {
     dallas: 'Cybercab rides have been running since Nov 19.',
     miami: 'Cybercab rides launched Dec 10. Launch fare was $5. Zone is about 125 sq mi.',
     orlando: 'Paid Robotaxi rides are running. A hub permit is on file; the hub is not confirmed open.',
-    tampa: 'Driverless Robotaxi service is running. A 48-stall private charging hub is in plan review near the airport and is not open to private owners.',
+    tampa: 'Driverless Robotaxi service is running. Five private Tesla charging hubs (88–136 stalls) are in planning or early review around Tampa and are not open to private owners.',
     phoenix: 'Named as a next market. Driverless testing approval is reported, not confirmed by Tesla.',
   };
   return {

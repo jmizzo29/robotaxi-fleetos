@@ -39,8 +39,10 @@ describe('PreDeliveryMode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Tampa' }));
     fireEvent.click(screen.getByRole('button', { name: 'Map' }));
     expect(screen.getAllByText(/tampa private robotaxi hub/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/tampa airport private robotaxi hub/i).length).toBeGreaterThan(0);
     expect(screen.getByText(/planned · private/i)).toBeInTheDocument();
-    expect(screen.getByText(/not open to the public or private owners/i)).toBeInTheDocument();
+    expect(screen.getByText(/pre-application · private/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/not open to the public or private owners/i).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Profit' }));
     expect(screen.getByTestId('unit-economics')).toBeInTheDocument();
