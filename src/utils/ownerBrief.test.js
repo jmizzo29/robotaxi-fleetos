@@ -21,9 +21,12 @@ describe('owner brief feed', () => {
     expect(feed.items.some((item) => item.city === 'California')).toBe(true);
     expect(feed.items.some((item) => /AQ26-002/.test(item.summary))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Tampa' && item.category === 'Hubs' && /48-stall private Tesla Robotaxi hub/i.test(item.title))).toBe(true);
+    expect(feed.items.some((item) => item.city === 'Tampa' && item.category === 'Hubs' && /5 sites \(up to 136 stalls\)/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'National' && item.category === 'Zones' && /17M autonomous miles/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Texas' && item.category === 'Zones' && /2,100 Cybercabs/i.test(item.title))).toBe(true);
-    expect(feed.items.some((item) => item.city === 'Austin' && item.category === 'Delivery' && /personally owned Cybercab deliveries/i.test(item.title))).toBe(true);
+    expect(feed.items.some((item) => item.city === 'Austin' && item.category === 'Delivery' && /personally owned Cybercab completes autonomous delivery/i.test(item.title))).toBe(true);
+    expect(feed.items.some((item) => item.city === 'Hamburg' && item.category === 'Regulatory' && /Hamburg Robotaxi trial talks/i.test(item.title))).toBe(true);
+    expect(feed.items.filter((item) => item.id === 'first-cybercab-deliveries-2026-12-23')).toHaveLength(1);
   });
 
   it('keeps the public Owner Brief JSON identical to the bundled feed', () => {
@@ -33,7 +36,7 @@ describe('owner brief feed', () => {
 
   it('filters by city and category without inventing items', () => {
     const feed = normalizeOwnerBrief(bundledFeed);
-    expect(ownerBriefCities(feed.items)).toEqual(['National', 'Austin', 'Dallas', 'Miami', 'Orlando', 'Tampa', 'Phoenix', 'California', 'Texas']);
+    expect(ownerBriefCities(feed.items)).toEqual(['National', 'Austin', 'Dallas', 'Miami', 'Orlando', 'Tampa', 'Phoenix', 'California', 'Texas', 'Hamburg']);
     expect(filterOwnerBrief(feed.items, { city: 'Austin' }).every((item) => item.city === 'Austin')).toBe(true);
     expect(filterOwnerBrief(feed.items, { category: 'Contract' })).toHaveLength(1);
     expect(ownerBriefDateLabel('2026-12-20')).toBe('Dec 20, 2026');
