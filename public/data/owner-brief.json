@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-22T16:00:00.000Z",
-  "updatedLabel": "Dec 22, 2026",
+  "updatedAt": "2026-12-23T14:00:00.000Z",
+  "updatedLabel": "Dec 23, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "texas-fleet-2128-cybercabs-2026-12-23",
+      "date": "2026-12-23",
+      "city": "Texas",
+      "category": "Zones",
+      "title": "Texas Robotaxi fleet tops 2,100 Cybercabs after record 416-car day",
+      "summary": "Tesla added a single-day record 416 Cybercabs in Texas, bringing its Texas fleet to 2,862 vehicles (2,128 Cybercabs and 734 Model Ys), up 90% in 30 days. Rapid fleet expansion shows Tesla is scaling Texas supply quickly, which can mean more competition once private owners are allowed on the network.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135711172762468432"
+    },
+    {
+      "id": "first-cybercab-deliveries-2026-12-23",
+      "date": "2026-12-23",
+      "city": "Austin",
+      "category": "Delivery",
+      "title": "First personally owned Cybercab deliveries set for Austin today",
+      "summary": "At least two personally owned Cybercabs are scheduled for customer delivery in Austin on Dec 23, with Tesla autonomously driving vehicles to buyers' driveways. This marks the first handovers to private buyers, though current first-buyer agreements still restrict use to personal, non-commercial driving.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135706683057848502"
+    },
     {
       "id": "robotaxi-17m-miles-2026-12-22",
       "date": "2026-12-22",
