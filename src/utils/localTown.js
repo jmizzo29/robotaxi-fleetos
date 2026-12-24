@@ -1,6 +1,8 @@
 import { KNOWN_TOWNS } from '../data/knownTowns.js';
 import { haversineMiles, isValidLatLng, parseCoordinate } from './nearestCity.js';
 
+const MAX_TOWN_MATCH_MILES = 45;
+
 const STATE_ABBR = {
   florida: 'FL',
   texas: 'TX',
@@ -76,7 +78,15 @@ export function parseMapboxTown(payload) {
     const state = region?.short_code?.split('-').pop() || region?.text || null;
     const label = formatTownLabel(name, state);
     if (label) {
-      return { name, state: abbreviateState(state), label, source: 'mapbox' };
+      const center = Array.isArray(feature?.center) ? feature.center : Array.isArray(place?.center) ? place.center : null;
+      return {
+        name,
+        state: abbreviateState(state),
+        label,
+        source: 'mapbox',
+        longitude: parseCoordinate(center?.[0]),
+        latitude: parseCoordinate(center?.[1]),
+      };
     }
   }
   return null;
@@ -88,7 +98,24 @@ export function parseNominatimTown(payload) {
   const state = address.state || address.region;
   const label = formatTownLabel(name, state);
   if (!label) return null;
-  return { name, state: abbreviateState(state), label, source: 'nominatim' };
+  return {
+    name,
+    state: abbreviateState(state),
+    label,
+    source: 'nominatim',
+    latitude: parseCoordinate(payload?.lat),
+    longitude: parseCoordinate(payload?.lon),
+  };
+}
+
+export function townMatchesOrigin(town, latitude, longitude, maxMiles = MAX_TOWN_MATCH_MILES) {
+  if (!town?.label) return false;
+  const originLat = parseCoordinate(latitude);
+  const originLng = parseCoordinate(longitude);
+  const townLat = parseCoordinate(town.latitude);
+  const townLng = parseCoordinate(town.longitude);
+  if (!isValidLatLng(originLat, originLng) || !isValidLatLng(townLat, townLng)) return true;
+  return haversineMiles(originLat, originLng, townLat, townLng) <= maxMiles;
 }
 
 export function parseGeoRegion(region) {
@@ -133,9 +160,11 @@ export async function reverseGeocodeFromApi(latitude, longitude, fetchImpl = fet
   const response = await fetchImpl(`/api/geo?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`, { cache: 'no-store' });
   if (!response.ok) return null;
   const payload = await response.json();
-  if (payload?.town?.label) return payload.town;
-  if (payload?.region) return parseGeoRegion(payload.region);
-  return null;
+  if (payload?.source === 'vercel-ip') return null;
+  const town = payload?.town?.label ? payload.town : (payload?.region ? parseGeoRegion(payload.region) : null);
+  if (!town?.label) return null;
+  if (!townMatchesOrigin(town, lat, lng)) return null;
+  return town;
 }
 
 export async function resolveLocalTown({
@@ -150,14 +179,14 @@ export async function resolveLocalTown({
 
   try {
     const mapboxTown = await reverseGeocodeWithMapbox(latitude, longitude, mapboxToken, fetchImpl);
-    if (mapboxTown?.label) return mapboxTown;
+    if (mapboxTown?.label && townMatchesOrigin(mapboxTown, latitude, longitude)) return mapboxTown;
   } catch {
     // Keep going — town labels must never block the map.
   }
 
   try {
     const apiTown = await reverseGeocodeFromApi(latitude, longitude, fetchImpl);
-    if (apiTown?.label) return apiTown;
+    if (apiTown?.label && townMatchesOrigin(apiTown, latitude, longitude)) return apiTown;
   } catch {
     // Offline or local preview without /api.
   }

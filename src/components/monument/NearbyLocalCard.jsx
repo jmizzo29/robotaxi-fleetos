@@ -14,6 +14,8 @@ export default function NearbyLocalCard({
   onFocusCharger,
   selectedMarketId = null,
   vehicles = [],
+  chargersStatus = 'idle',
+  locationSource = null,
 }) {
   const marketId = selectedMarketId && selectedMarketId !== 'local' && selectedMarketId !== 'all'
     ? selectedMarketId
@@ -108,8 +110,14 @@ export default function NearbyLocalCard({
       ) : (
         <ul className="max-h-[11.75rem] overflow-y-auto px-2 pb-2" data-testid="map-supercharger-list">
           {closest.length === 0 ? (
-            <li className={`px-1.5 py-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
-              {vehicles.length ? 'Looking up nearby Superchargers…' : 'Connect a car with GPS to list nearby Superchargers.'}
+            <li className={`px-1.5 py-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="map-supercharger-status">
+              {chargersStatus === 'loading'
+                ? 'Looking up nearby Superchargers…'
+                : chargersStatus === 'error'
+                  ? 'Could not load nearby Superchargers. Try again in a moment.'
+                  : vehicles.length || locationSource === 'ip'
+                    ? 'No nearby Superchargers found.'
+                    : 'Connect a car with GPS to list nearby Superchargers.'}
             </li>
           ) : closest.map((site) => {
             const stalls = stallCountLabel(site);

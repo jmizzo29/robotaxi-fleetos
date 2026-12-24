@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Map, { Layer, Marker, Source } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Zap } from 'lucide-react';
@@ -19,6 +19,12 @@ import {
   isVehicleMoving,
   shouldShowMapDemoOverlays,
 } from '../../utils/mapTruthUtils';
+import {
+  MAPBOX_REFRESH_EVENT,
+  mapContainerHasSize,
+  mapContainerIsVisible,
+  refreshMapboxMap,
+} from '../../utils/mapCanvasLifecycle';
 
 function MapChrome({ total, active, mock }) {
   return (
@@ -225,9 +231,13 @@ export default function CommandMapPreview({
   superchargers = [],
   fitChargers = false,
   focusPoint = null,
+  mapActive = true,
 }) {
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
   const mapRef = useRef(null);
+  const frameRef = useRef(null);
+  const [mapMounted, setMapMounted] = useState(false);
+  const [mapVisible, setMapVisible] = useState(false);
   const showDemoOverlays = shouldShowMapDemoOverlays(mock) && !preview;
   const source = useMemo(
     () => getMapTruthSource(fleet, realFleet, { mock, preview }),
@@ -253,6 +263,54 @@ export default function CommandMapPreview({
     mapRef.current.flyTo?.({ center: [longitude, latitude], zoom: 12.2, duration: 700 });
   }, [focusPoint]);
 
+  useEffect(() => {
+    const node = frameRef.current;
+    if (!node) return undefined;
+
+    const syncVisibility = () => {
+      const sized = mapContainerHasSize(node);
+      const visible = Boolean(mapActive) && mapContainerIsVisible(node);
+      setMapVisible(visible);
+      if (visible && sized) {
+        setMapMounted(true);
+        refreshMapboxMap(mapRef);
+      }
+    };
+
+    syncVisibility();
+
+    const resizeObserver = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => syncVisibility())
+      : null;
+    resizeObserver?.observe(node);
+
+    const intersectionObserver = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(() => syncVisibility(), { threshold: [0, 0.01, 0.25, 0.6, 1] })
+      : null;
+    intersectionObserver?.observe(node);
+
+    window.addEventListener('resize', syncVisibility);
+    window.addEventListener(MAPBOX_REFRESH_EVENT, syncVisibility);
+    const raf = window.requestAnimationFrame(syncVisibility);
+    const timers = [50, 180, 420].map((delay) => window.setTimeout(syncVisibility, delay));
+
+    return () => {
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      window.removeEventListener('resize', syncVisibility);
+      window.removeEventListener(MAPBOX_REFRESH_EVENT, syncVisibility);
+      window.cancelAnimationFrame(raf);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [mapActive]);
+
+  useEffect(() => {
+    if (!mapVisible || !mapMounted) return undefined;
+    refreshMapboxMap(mapRef);
+    const timers = [40, 160, 400].map((delay) => window.setTimeout(() => refreshMapboxMap(mapRef), delay));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [mapVisible, mapMounted, fitKey]);
+
   const featuredZones = useMemo(
     () => (showDemoOverlays ? [...demandZones].sort((a, b) => b.demand - a.demand).slice(0, 3) : []),
     [showDemoOverlays],
@@ -272,11 +330,15 @@ export default function CommandMapPreview({
   const mapFrame = (
     <div className={flush ? 'flex h-full min-h-0 w-full flex-col' : bare ? 'w-full px-5' : `${radius.cardLg} bg-[#121316] p-px`}>
       <div
+        ref={frameRef}
         className={`command-map-contrast relative min-h-0 overflow-hidden ${flush ? 'h-full min-h-0 flex-1' : bare ? 'rounded-[8px] border border-white/[0.08]' : `${radius.card} border border-white/[0.08]`} ${flush ? '' : mapHeightClass}`}
         data-testid="command-map-frame"
         data-map-canvas="true"
         data-map-mock={mock ? 'true' : 'false'}
         data-map-pins={String(vehicles.length)}
+        data-map-active={mapActive ? 'true' : 'false'}
+        data-map-visible={mapVisible ? 'true' : 'false'}
+        data-map-mounted={mapMounted ? 'true' : 'false'}
       >
         {(showDemoOverlays || preview) && (
           <p
@@ -318,7 +380,7 @@ export default function CommandMapPreview({
               </div>
             )}
           </div>
-        ) : (
+        ) : mapMounted ? (
           <Map
             key={fitKey}
             ref={mapRef}
@@ -327,8 +389,8 @@ export default function CommandMapPreview({
             mapboxAccessToken={mapboxToken}
             style={{ width: '100%', height: '100%' }}
             attributionControl={false}
-            reuseMaps
             touchPitch={false}
+            onLoad={() => refreshMapboxMap(mapRef)}
           >
             {showDemoOverlays && <HeatmapLayer heatmapData={heatmapData} />}
             {showDemoOverlays && <DemandZonesLayer />}
@@ -408,6 +470,8 @@ export default function CommandMapPreview({
               </Marker>
             ))}
           </Map>
+        ) : (
+          <div className="absolute inset-0" style={{ backgroundColor: monument.canvas }} data-testid="map-canvas-pending" />
         )}
 
         {showEmpty && <MapEmptyState copy={emptyCopy} mock={mock} />}
