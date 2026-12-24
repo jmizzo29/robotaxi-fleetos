@@ -12,7 +12,7 @@ describe('owner brief feed', () => {
   it('ships dated owner-impacting December 2026 items', () => {
     const feed = normalizeOwnerBrief(bundledFeed);
     expect(feed.disclaimer).toMatch(/not live tesla telemetry/i);
-    expect(feed.updatedLabel).toMatch(/dec 23, 2026/i);
+    expect(feed.updatedLabel).toMatch(/dec 24, 2026/i);
     expect(feed.items.length).toBeGreaterThanOrEqual(12);
     expect(feed.items.every((item) => item.id && item.date && item.city && item.category && item.title && item.summary && item.sourceLabel && item.sourceUrl)).toBe(true);
     expect(feed.items.some((item) => /round rock service partially resumed/i.test(item.title))).toBe(true);
@@ -26,6 +26,9 @@ describe('owner brief feed', () => {
     expect(feed.items.some((item) => item.city === 'Texas' && item.category === 'Zones' && /2,100 Cybercabs/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Austin' && item.category === 'Delivery' && /personally owned Cybercab completes autonomous delivery/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Hamburg' && item.category === 'Regulatory' && /Hamburg Robotaxi trial talks/i.test(item.title))).toBe(true);
+    expect(feed.items.some((item) => item.city === 'National' && item.category === 'Delivery' && /176 MPGe EPA rating/i.test(item.title))).toBe(true);
+    expect(feed.items.filter((item) => item.id === 'cybercab-epa-176-mpge-window-sticker-2026-12-24')).toHaveLength(1);
+    expect(feed.items[0].id).toBe('cybercab-epa-176-mpge-window-sticker-2026-12-24');
     expect(feed.items.filter((item) => item.id === 'first-cybercab-deliveries-2026-12-23')).toHaveLength(1);
   });
 
