@@ -23,6 +23,7 @@ import {
   chainEntryFromIndex,
   chainIndexFromRoute,
   chainSwipeHint,
+  isMapCanvasGestureTarget,
   MONUMENT_SWIPE_CHAIN,
 } from '../../utils/monumentSwipeChain';
 import { COMMAND_SWIPE_PAGES } from '../../utils/monumentDockUtils';
@@ -45,6 +46,7 @@ export default function MonumentChainShell({
   const pagerRef = useRef(null);
   const scrollRaf = useRef(null);
   const syncingRef = useRef(false);
+  const mapGestureLockRef = useRef(false);
 
   const command = useMonumentCommand({
     fleet,
@@ -90,7 +92,7 @@ export default function MonumentChainShell({
   }, [onNavigate, route]);
 
   const handlePagerScroll = useCallback(() => {
-    if (syncingRef.current) return;
+    if (syncingRef.current || mapGestureLockRef.current) return;
     if (scrollRaf.current) cancelAnimationFrame(scrollRaf.current);
     scrollRaf.current = requestAnimationFrame(() => {
       const el = pagerRef.current;
@@ -102,7 +104,10 @@ export default function MonumentChainShell({
 
   const scrollToChainIndex = useCallback((index) => {
     const el = pagerRef.current;
-    if (!el) return;
+    if (!el) {
+      applyChainIndex(index);
+      return;
+    }
     syncingRef.current = true;
     el.scrollTo({ left: index * el.clientWidth, behavior: 'smooth' });
     applyChainIndex(index);
@@ -112,14 +117,41 @@ export default function MonumentChainShell({
   }, [applyChainIndex]);
 
   const handleUtilitySelect = useCallback((utilityId) => {
+    if (utilityId === 'integrations') {
+      onNavigate('integrations');
+      return;
+    }
     const index = MONUMENT_SWIPE_CHAIN.findIndex((entry) => entry.id === utilityId);
     if (index >= 0) scrollToChainIndex(index);
-  }, [scrollToChainIndex]);
+  }, [onNavigate, scrollToChainIndex]);
 
   const handleCommandSelect = useCallback((tabId) => {
+    if (tabId === 'grow') {
+      setCommandTab('grow');
+      if (route !== 'overview') onNavigate('overview');
+      return;
+    }
     const index = MONUMENT_SWIPE_CHAIN.findIndex((entry) => entry.id === tabId);
     if (index >= 0) scrollToChainIndex(index);
-  }, [scrollToChainIndex]);
+  }, [onNavigate, route, scrollToChainIndex]);
+
+  const lockPagerForMapGesture = useCallback((event) => {
+    if (!isMapCanvasGestureTarget(event.target)) return;
+    mapGestureLockRef.current = true;
+    const el = pagerRef.current;
+    if (!el) return;
+    el.dataset.mapGesture = 'true';
+    el.style.overflowX = 'hidden';
+  }, []);
+
+  const unlockPagerForMapGesture = useCallback(() => {
+    if (!mapGestureLockRef.current) return;
+    mapGestureLockRef.current = false;
+    const el = pagerRef.current;
+    if (!el) return;
+    delete el.dataset.mapGesture;
+    el.style.overflowX = '';
+  }, []);
 
   const openCostLedger = useCallback(() => {
     handleCommandSelect('fleet');
@@ -131,9 +163,20 @@ export default function MonumentChainShell({
     }, 360);
   }, [handleCommandSelect]);
 
-  const utilityActive = chainIndex >= 3 ? chainEntryFromIndex(chainIndex).id : null;
-  const commandActive = chainIndex <= 2 ? chainEntryFromIndex(chainIndex).id : null;
-  const swipeHint = chainSwipeHint(chainIndex);
+  const showingIntegrations = route === 'integrations';
+  const showingGrow = route === 'overview' && commandTab === 'grow';
+  const dedicatedMobilePage = showingIntegrations || showingGrow;
+  const chainEntry = chainEntryFromIndex(chainIndex);
+  const utilityActive = showingIntegrations
+    ? 'integrations'
+    : chainEntry.kind === 'utility' ? chainEntry.id : null;
+  const commandActive = showingGrow
+    ? 'grow'
+    : (!showingIntegrations && chainEntry.kind === 'command' ? chainEntry.id : null);
+  const swipeHint = dedicatedMobilePage ? null : chainSwipeHint(chainIndex);
+  const todayPage = command.pages.find((page) => page.id === 'today');
+  const fleetPage = command.pages.find((page) => page.id === 'fleet');
+  const growPage = command.pages.find((page) => page.id === 'grow');
 
   const queueCharge = useCallback((vehicle) => {
     const name = vehicle?.name || vehicle?.display_name || 'Tesla';
@@ -193,10 +236,33 @@ export default function MonumentChainShell({
     teslaAccountConnected: command.teslaAccountConnected,
   };
 
+  const commandSlideProps = {
+    strip: command.strip,
+    realFleet,
+    totalEarnings: command.totalEarnings,
+    syncState: command.syncState,
+    onHeroTap: command.handleHeroTap,
+    onDoIt: command.handleDoIt,
+    onFleetStatusSelect: command.handleFleetStatusSelect,
+    onWake: command.requestWake,
+    onQueueCharge: queueCharge,
+    onOpenVehicle: openDeskVehicle,
+    mock,
+    realSyncStatus,
+    teslaConnectNeeded: command.teslaConnectNeeded,
+    teslaAccountConnected: command.teslaAccountConnected,
+    onSync: command.syncOrConnectTesla,
+    onConnectTesla: command.startTeslaConnect,
+    onViewTelemetry: (vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name),
+    onSeeAllOwnerBrief: () => onNavigate('network'),
+    onOpenCostLedger: openCostLedger,
+  };
+
   return (
     <div
-      className="flex h-full min-h-0 flex-col"
+      className="fleet-shell-safe-top flex h-full min-h-0 flex-col"
       style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }}
+      data-testid="monument-chain-shell"
     >
       {commandActive && (
         <OwnerAlertBanner
@@ -223,25 +289,7 @@ export default function MonumentChainShell({
                   <MonumentCommandSlide
                     key={page.id}
                     page={page}
-                    strip={command.strip}
-                    realFleet={realFleet}
-                    totalEarnings={command.totalEarnings}
-                    syncState={command.syncState}
-                    onHeroTap={command.handleHeroTap}
-                    onDoIt={command.handleDoIt}
-                    onFleetStatusSelect={command.handleFleetStatusSelect}
-                    onWake={command.requestWake}
-                    onQueueCharge={queueCharge}
-                    onOpenVehicle={openDeskVehicle}
-                    mock={mock}
-                    realSyncStatus={realSyncStatus}
-                    teslaConnectNeeded={command.teslaConnectNeeded}
-                    teslaAccountConnected={command.teslaAccountConnected}
-                    onSync={command.syncOrConnectTesla}
-                    onConnectTesla={command.startTeslaConnect}
-                    onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
-                    onSeeAllOwnerBrief={() => onNavigate('network')}
-                    onOpenCostLedger={openCostLedger}
+                    {...commandSlideProps}
                   />
                 ) : null
               ))}
@@ -258,56 +306,45 @@ export default function MonumentChainShell({
         )}
       </div>
 
-      <div
-        ref={pagerRef}
-        onScroll={handlePagerScroll}
-        className="flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-3 touch-pan-x lg:hidden [&::-webkit-scrollbar]:hidden"
-        style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
-      >
-        {command.pages.map((page) => (
-          <section
-            key={page.id}
-            className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col"
-            aria-label={page.id}
-          >
-            <MonumentCommandSlide
-              page={page}
-              strip={command.strip}
-              realFleet={realFleet}
-              totalEarnings={command.totalEarnings}
-              syncState={command.syncState}
-              onHeroTap={command.handleHeroTap}
-              onDoIt={command.handleDoIt}
-              onFleetStatusSelect={command.handleFleetStatusSelect}
-              onWake={command.requestWake}
-              onQueueCharge={queueCharge}
-              onOpenVehicle={openDeskVehicle}
-              mock={mock}
-              realSyncStatus={realSyncStatus}
-              teslaConnectNeeded={command.teslaConnectNeeded}
-              teslaAccountConnected={command.teslaAccountConnected}
-              onSync={command.syncOrConnectTesla}
-              onConnectTesla={command.startTeslaConnect}
-              onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
-              onSeeAllOwnerBrief={() => onNavigate('network')}
-              onOpenCostLedger={openCostLedger}
-            />
+      {dedicatedMobilePage ? (
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:hidden" data-testid="monument-dedicated-page">
+          {showingGrow ? (
+            <MonumentCommandSlide page={growPage} {...commandSlideProps} />
+          ) : (
+            <MonumentIntegrations {...sharedUtilityProps} />
+          )}
+        </div>
+      ) : (
+        <div
+          ref={pagerRef}
+          onScroll={handlePagerScroll}
+          onTouchStart={lockPagerForMapGesture}
+          onTouchEnd={unlockPagerForMapGesture}
+          onTouchCancel={unlockPagerForMapGesture}
+          onPointerDown={lockPagerForMapGesture}
+          onPointerUp={unlockPagerForMapGesture}
+          onPointerCancel={unlockPagerForMapGesture}
+          className="flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-3 touch-pan-x lg:hidden [&::-webkit-scrollbar]:hidden"
+          style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+          data-testid="monument-swipe-pager"
+        >
+          <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="today">
+            <MonumentCommandSlide page={todayPage} {...commandSlideProps} />
           </section>
-        ))}
-
-        <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="map">
-          <MonumentMap {...sharedUtilityProps} />
-        </section>
-        <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="network">
-          <MonumentNetwork {...sharedUtilityProps} />
-        </section>
-        <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="integrations">
-          <MonumentIntegrations {...sharedUtilityProps} />
-        </section>
-        <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="settings">
-          <MonumentSettings {...sharedUtilityProps} />
-        </section>
-      </div>
+          <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="map">
+            <MonumentMap {...sharedUtilityProps} />
+          </section>
+          <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="fleet">
+            <MonumentCommandSlide page={fleetPage} {...commandSlideProps} />
+          </section>
+          <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="network">
+            <MonumentNetwork {...sharedUtilityProps} />
+          </section>
+          <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="settings">
+            <MonumentSettings {...sharedUtilityProps} />
+          </section>
+        </div>
+      )}
 
       <div className="lg:hidden">
         <MonumentBottomChrome

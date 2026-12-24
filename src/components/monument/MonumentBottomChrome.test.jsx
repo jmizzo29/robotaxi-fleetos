@@ -13,7 +13,7 @@ describe('MonumentBottomChrome', () => {
         utilityActive={null}
         onNavigate={onNavigate}
         onCommandSelect={onCommandSelect}
-        swipeHint="Fleet"
+        swipeHint="Map"
       />,
     );
 
@@ -25,7 +25,7 @@ describe('MonumentBottomChrome', () => {
     }
 
     expect(screen.getByRole('button', { name: 'Today' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByText('Swipe for Fleet')).toBeInTheDocument();
+    expect(screen.getByText('Swipe for Map')).toBeInTheDocument();
     const hint = screen.getByTestId('fleet-swipe-hint');
     const nav = screen.getByTestId('mobile-pill-dock');
     expect(screen.getByTestId('mobile-dock-safe')).toHaveClass('fleet-dock-safe');

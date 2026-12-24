@@ -47,7 +47,14 @@ vi.mock('../../hooks/useOwnerOps', () => ({
 }));
 
 vi.mock('./MonumentMap', () => ({
-  default: () => <div data-testid="monument-map-stub">Map</div>,
+  default: () => (
+    <div data-testid="monument-map-stub">
+      <p>MAP</p>
+      <div data-testid="command-map-frame" data-map-canvas="true">
+        <canvas className="mapboxgl-canvas" data-testid="map-canvas" />
+      </div>
+    </div>
+  ),
 }));
 
 vi.mock('./MonumentIntegrations', () => ({
@@ -81,10 +88,13 @@ describe('MonumentChainShell Grow city preview', () => {
     renderGrowShell();
 
     await waitFor(() => {
-      expect(screen.getByText('GROW')).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Grow' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Grow' }));
+    expect(screen.getAllByText('GROW').length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Explore' })[0]);
 
     expect(screen.getAllByRole('heading', { name: 'Tampa' }).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: /close preview/i }).length).toBeGreaterThan(0);
@@ -99,31 +109,142 @@ describe('MonumentChainShell Grow city preview', () => {
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /close preview/i })).toBeNull();
     });
-    expect(screen.getByText('GROW')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Explore' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Grow' }));
+    expect(screen.getAllByText('GROW').length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: 'Explore' }).length).toBeGreaterThan(0);
   });
 
   it('reopens the Grow preview after Close preview and can dismiss from the backdrop', async () => {
     renderGrowShell();
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Explore' })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: 'Grow' })).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Grow' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Explore' })[0]);
     fireEvent.click(screen.getAllByRole('button', { name: /close preview/i })[0]);
 
     await waitFor(() => {
       expect(screen.queryByRole('heading', { name: 'Tampa' })).toBeNull();
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Grow' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Explore' })[0]);
     expect(screen.getAllByRole('heading', { name: 'Tampa' }).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]);
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: /close preview/i })).toBeNull();
     });
-    expect(screen.getByText('GROW')).toBeInTheDocument();
+    expect(screen.getAllByText('GROW').length).toBeGreaterThan(0);
+  });
+});
+
+describe('MonumentChainShell tab swipe order', () => {
+  beforeEach(() => {
+    window.HTMLElement.prototype.scrollTo = vi.fn();
+  });
+
+  it('renders mobile swipe pages in the same order as the bottom nav', async () => {
+    renderGrowShell();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('monument-swipe-pager')).toBeInTheDocument();
+    });
+
+    const labels = [...screen.getByTestId('monument-swipe-pager').children]
+      .map((section) => section.getAttribute('aria-label'));
+    expect(labels).toEqual(['today', 'map', 'fleet', 'network', 'settings']);
+    expect(screen.getByText('Swipe for Map')).toBeInTheDocument();
+  });
+
+  it('moves from Today to Map when Map is selected, then on to Fleet', async () => {
+    const onNavigate = vi.fn();
+    const { rerender } = render(
+      <MonumentChainShell
+        route="overview"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Map' })).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+    expect(onNavigate).toHaveBeenCalledWith('map');
+
+    rerender(
+      <MonumentChainShell
+        route="map"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+    expect(screen.getByText('Swipe for Fleet')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Fleet' }));
+    expect(onNavigate).toHaveBeenCalledWith('overview');
+
+    rerender(
+      <MonumentChainShell
+        route="overview"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+    expect(screen.getByText('Swipe for Network')).toBeInTheDocument();
+  });
+
+  it('locks the pager when a gesture starts inside the map canvas', async () => {
+    render(
+      <MonumentChainShell
+        route="map"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('monument-swipe-pager')).toBeInTheDocument();
+    });
+
+    const pager = screen.getByTestId('monument-swipe-pager');
+    fireEvent.touchStart(pager.querySelector('[data-testid="map-canvas"]'));
+    expect(pager).toHaveAttribute('data-map-gesture', 'true');
+    expect(pager.style.overflowX).toBe('hidden');
+
+    fireEvent.touchEnd(pager);
+    expect(pager).not.toHaveAttribute('data-map-gesture');
+  });
+
+  it('does not lock the pager when a swipe starts on the map header', async () => {
+    render(
+      <MonumentChainShell
+        route="map"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={vi.fn()}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('monument-swipe-pager')).toBeInTheDocument();
+    });
+
+    const pager = screen.getByTestId('monument-swipe-pager');
+    fireEvent.touchStart(pager.querySelector('[data-testid="monument-map-stub"] p'));
+    expect(pager).not.toHaveAttribute('data-map-gesture');
   });
 });

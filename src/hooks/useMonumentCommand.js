@@ -265,7 +265,7 @@ export default function useMonumentCommand({
         label: 'FLEET',
         amount: `${strip.active?.value || 0}/${strip.total || realFleet.length || 0}`,
         subline: fleetStatusCopy.heroSubline,
-        labelColor: monument.inkMuted,
+        labelColor: monument.ink,
       },
       footer: fleetAsleep
         ? {
