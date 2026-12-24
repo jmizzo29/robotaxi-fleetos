@@ -10,6 +10,7 @@ import CommandDesk from '../components/monument/CommandDesk';
 import CrewHandoff from '../components/monument/CrewHandoff';
 import HubReachPanel from '../components/monument/HubReachPanel';
 import UnitEconomicsCalculator from '../components/monument/UnitEconomicsCalculator';
+import CostBreakEvenLedger from '../components/monument/CostBreakEvenLedger';
 import { monument, monumentType } from '../components/monument/monumentTokens';
 import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
 import LandingHeader from '../components/landing/LandingHeader';
@@ -145,10 +146,20 @@ export default function PreDeliveryMode({ onNavigate }) {
         )}
 
         {tab === 'profit' && (
-          <UnitEconomicsCalculator
-            value={model}
-            onChange={(patch) => setModel((current) => ({ ...current, ...patch }))}
-          />
+          <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden">
+            <UnitEconomicsCalculator
+              value={model}
+              onChange={(patch) => setModel((current) => ({ ...current, ...patch }))}
+            />
+            <div className="border-t pt-5" style={{ borderColor: monument.hairline }}>
+              <p className={monumentType.revealHint} style={{ color: monument.projected }} data-testid="pre-delivery-ledger-label">
+                Sample / planning ledger — separate from hypothetical fare estimates
+              </p>
+              <div className="mt-3">
+                <CostBreakEvenLedger planning startOpen vehicles={[]} />
+              </div>
+            </div>
+          </div>
         )}
 
         {tab === 'command' && (

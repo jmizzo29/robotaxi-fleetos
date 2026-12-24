@@ -1,4 +1,5 @@
 import CommandDesk from './CommandDesk';
+import CostBreakEvenLedger from './CostBreakEvenLedger';
 import FleetMonumentPanel from './FleetMonumentPanel';
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentHero from './MonumentHero';
@@ -25,6 +26,7 @@ export default function MonumentCommandSlide({
   onConnectTesla,
   onViewTelemetry,
   onSeeAllOwnerBrief,
+  onOpenCostLedger,
 }) {
   if (!page) return null;
 
@@ -47,6 +49,7 @@ export default function MonumentCommandSlide({
           onConnectTesla={onConnectTesla}
           onViewTelemetry={onViewTelemetry}
           onSeeAllOwnerBrief={onSeeAllOwnerBrief}
+          onOpenCostLedger={onOpenCostLedger}
           mock={mock}
           preview={preview}
         />
@@ -55,7 +58,7 @@ export default function MonumentCommandSlide({
   }
 
   return (
-    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }}>
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden overflow-y-auto" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }} data-testid={page.id === 'fleet' ? 'command-fleet' : undefined}>
       <MonumentHero
         {...page.hero}
         onTapAmount={() => onHeroTap(page.id)}
@@ -65,6 +68,11 @@ export default function MonumentCommandSlide({
           strip={strip}
           onSelectStatus={onFleetStatusSelect}
         />
+      )}
+      {page.id === 'fleet' && (
+        <div className="px-5 pb-4">
+          <CostBreakEvenLedger vehicles={realFleet} compact />
+        </div>
       )}
       <MonumentActionFooter
         line={page.footer.line}

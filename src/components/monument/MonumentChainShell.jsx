@@ -121,6 +121,16 @@ export default function MonumentChainShell({
     if (index >= 0) scrollToChainIndex(index);
   }, [scrollToChainIndex]);
 
+  const openCostLedger = useCallback(() => {
+    handleCommandSelect('fleet');
+    window.setTimeout(() => {
+      document.getElementById('cost-break-even-ledger')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    }, 360);
+  }, [handleCommandSelect]);
+
   const utilityActive = chainIndex >= 3 ? chainEntryFromIndex(chainIndex).id : null;
   const commandActive = chainIndex <= 2 ? chainEntryFromIndex(chainIndex).id : null;
   const swipeHint = chainSwipeHint(chainIndex);
@@ -231,6 +241,7 @@ export default function MonumentChainShell({
                     onConnectTesla={command.startTeslaConnect}
                     onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
                     onSeeAllOwnerBrief={() => onNavigate('network')}
+                    onOpenCostLedger={openCostLedger}
                   />
                 ) : null
               ))}
@@ -279,6 +290,7 @@ export default function MonumentChainShell({
               onConnectTesla={command.startTeslaConnect}
               onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
               onSeeAllOwnerBrief={() => onNavigate('network')}
+              onOpenCostLedger={openCostLedger}
             />
           </section>
         ))}
