@@ -11,6 +11,8 @@ import CrewHandoff from '../components/monument/CrewHandoff';
 import HubReachPanel from '../components/monument/HubReachPanel';
 import UnitEconomicsCalculator from '../components/monument/UnitEconomicsCalculator';
 import CostBreakEvenLedger from '../components/monument/CostBreakEvenLedger';
+import DayOneReadyChecklist from '../components/monument/DayOneReadyChecklist';
+import { requestOpenCostLedger } from '../utils/costLedgerOpen';
 import { monument, monumentType } from '../components/monument/monumentTokens';
 import { CYBERCAB_COMMERCIAL_USE_NOTE, DEFAULT_UNIT_ECONOMICS } from '../utils/unitEconomics';
 import LandingHeader from '../components/landing/LandingHeader';
@@ -138,7 +140,17 @@ export default function PreDeliveryMode({ onNavigate }) {
         </div>
 
         {tab === 'brief' && (
-          <OwnerBriefPanel />
+          <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden">
+            <OwnerBriefPanel />
+            <DayOneReadyChecklist
+              planning
+              onOpenCrew={() => openTab('crew')}
+              onOpenCostLedger={() => {
+                openTab('profit');
+                window.setTimeout(() => requestOpenCostLedger(), 80);
+              }}
+            />
+          </div>
         )}
 
         {tab === 'market' && (
@@ -159,6 +171,10 @@ export default function PreDeliveryMode({ onNavigate }) {
                 <CostBreakEvenLedger planning startOpen vehicles={[]} />
               </div>
             </div>
+            <DayOneReadyChecklist
+              planning
+              onOpenCrew={() => openTab('crew')}
+            />
           </div>
         )}
 
