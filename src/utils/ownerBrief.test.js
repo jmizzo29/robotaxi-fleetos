@@ -13,6 +13,7 @@ describe('owner brief feed', () => {
   it('ships dated owner-impacting December 2026 items', () => {
     const feed = normalizeOwnerBrief(bundledFeed);
     expect(feed.disclaimer).toMatch(/not live tesla telemetry/i);
+    expect(feed.updatedAt).toBe('2026-12-24T22:05:00.000Z');
     expect(feed.updatedLabel).toMatch(/dec 24, 2026/i);
     expect(feed.items.length).toBeGreaterThanOrEqual(12);
     expect(feed.items.every((item) => item.id && item.date && item.city && item.category && item.title && item.summary && item.sourceLabel && item.sourceUrl)).toBe(true);
@@ -24,12 +25,15 @@ describe('owner brief feed', () => {
     expect(feed.items.some((item) => item.city === 'Tampa' && item.category === 'Hubs' && /48-stall private Tesla Robotaxi hub/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Tampa' && item.category === 'Hubs' && /5 sites \(up to 136 stalls\)/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'National' && item.category === 'Zones' && /17M autonomous miles/i.test(item.title))).toBe(true);
+    expect(feed.items.some((item) => item.city === 'National' && item.category === 'Zones' && /18M autonomous miles/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Texas' && item.category === 'Zones' && /2,100 Cybercabs/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Austin' && item.category === 'Delivery' && /personally owned Cybercab completes autonomous delivery/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'Hamburg' && item.category === 'Regulatory' && /Hamburg Robotaxi trial talks/i.test(item.title))).toBe(true);
     expect(feed.items.some((item) => item.city === 'National' && item.category === 'Delivery' && /176 MPGe EPA rating/i.test(item.title))).toBe(true);
+    expect(feed.items.filter((item) => item.id === 'robotaxi-18m-miles-2026-12-24')).toHaveLength(1);
     expect(feed.items.filter((item) => item.id === 'cybercab-epa-176-mpge-window-sticker-2026-12-24')).toHaveLength(1);
-    expect(feed.items[0].id).toBe('cybercab-epa-176-mpge-window-sticker-2026-12-24');
+    expect(feed.items[0].id).toBe('robotaxi-18m-miles-2026-12-24');
+    expect(feed.items[0].title).toBe('Tesla Robotaxi fleet passes 18M autonomous miles');
     expect(feed.items.filter((item) => item.id === 'first-cybercab-deliveries-2026-12-23')).toHaveLength(1);
   });
 
@@ -51,7 +55,7 @@ describe('owner brief feed', () => {
     const latest = latestOwnerBriefItems(feed.items, 3);
     expect(latest).toHaveLength(3);
     expect(latest.map((item) => item.id)).toEqual(feed.items.slice(0, 3).map((item) => item.id));
-    expect(latest[0].id).toBe('cybercab-epa-176-mpge-window-sticker-2026-12-24');
+    expect(latest[0].id).toBe('robotaxi-18m-miles-2026-12-24');
     expect(latest.every((item) => feed.items.some((source) => source.id === item.id && source.title === item.title && source.sourceUrl === item.sourceUrl))).toBe(true);
   });
 });
