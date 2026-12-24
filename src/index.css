@@ -48,6 +48,11 @@ body,
   overflow: hidden;
 }
 
+/* Keep signed-in tab titles below the iPhone status bar / Dynamic Island. */
+.fleet-shell-safe-top {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem);
+}
+
 /* Comfortable clearance above the home indicator, plus any overlay the
    visual viewport reports (Safari's floating toolbar) when the safe area does not. */
 .fleet-dock-safe {
@@ -231,6 +236,7 @@ body,
 
 .command-map-contrast {
   box-shadow: inset 0 0 0 1px rgba(94, 212, 200, 0.18);
+  touch-action: none;
 }
 
 /* Reserved sheet chrome — always keep the green Done/close control fully visible. */

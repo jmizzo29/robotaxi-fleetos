@@ -27,8 +27,14 @@ export default function MonumentHero({
   );
 
   return (
-    <div className="relative flex flex-1 flex-col items-center justify-center px-6 text-center">
-      <p className={monumentType.label} style={{ color: labelColor || monument.ink }}>{label}</p>
+    <div className="relative flex flex-1 flex-col items-center justify-center px-6 pt-3 text-center">
+      <p
+        className={monumentType.label}
+        style={{ color: labelColor || monument.ink }}
+        data-testid="monument-tab-header"
+      >
+        {label}
+      </p>
       {onTapAmount ? (
         <button type="button" onClick={onTapAmount} className="relative block">
           {content}

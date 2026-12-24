@@ -35,7 +35,7 @@ describe('cost ledger calculations', () => {
     expect(summary.dailyBreakEven).toBe(45.98);
     expect(summary.annualizedCost).toBe(16554);
     expect(summary.dailyCopy).toMatch(/\$45\.98\/day net needed to break even/);
-    expect(summary.honesty).toMatch(/not live Tesla billing or commercial ride revenue/i);
+    expect(summary.honesty).toMatch(/not live Tesla billing or Robotaxi fares/i);
     expect(summary.monthExpenses).toHaveLength(1);
   });
 
