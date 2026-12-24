@@ -1,5 +1,6 @@
 import CommandDesk from './CommandDesk';
 import CostBreakEvenLedger from './CostBreakEvenLedger';
+import DayOneReadyChecklist from './DayOneReadyChecklist';
 import FleetMonumentPanel from './FleetMonumentPanel';
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentHero from './MonumentHero';
@@ -27,6 +28,7 @@ export default function MonumentCommandSlide({
   onViewTelemetry,
   onSeeAllOwnerBrief,
   onOpenCostLedger,
+  onOpenCrew,
 }) {
   if (!page) return null;
 
@@ -70,8 +72,9 @@ export default function MonumentCommandSlide({
         />
       )}
       {page.id === 'fleet' && (
-        <div className="px-5 pb-4">
+        <div className="flex min-w-0 flex-col gap-4 px-5 pb-4">
           <CostBreakEvenLedger vehicles={realFleet} compact />
+          <DayOneReadyChecklist onOpenCrew={onOpenCrew} />
         </div>
       )}
       <MonumentActionFooter

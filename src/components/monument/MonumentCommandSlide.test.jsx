@@ -44,5 +44,6 @@ describe('MonumentCommandSlide fleet connect CTA', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Connect Tesla' }));
     expect(onConnect).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
+    expect(screen.getByTestId('day-one-ready-checklist')).toBeInTheDocument();
   });
 });
