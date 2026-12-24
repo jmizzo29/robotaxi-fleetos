@@ -8,9 +8,18 @@ import {
 } from '../../utils/ownerBrief';
 import { monument, monumentType } from './monumentTokens';
 
-function FilterPills({ label, options, value, onChange }) {
+const SCROLL_STRIP = 'flex min-w-0 flex-nowrap gap-2 overflow-x-auto overscroll-x-contain scrollbar-none';
+const SCROLL_STRIP_STYLE = { WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' };
+
+function FilterPills({ label, options, value, onChange, testId }) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
+    <div
+      className={SCROLL_STRIP}
+      role="group"
+      aria-label={label}
+      data-testid={testId}
+      style={SCROLL_STRIP_STYLE}
+    >
       {options.map((option) => {
         const selected = value === option.id;
         return (
@@ -18,7 +27,7 @@ function FilterPills({ label, options, value, onChange }) {
             key={option.id}
             type="button"
             onClick={() => onChange(option.id)}
-            className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
+            className={`shrink-0 rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
             style={{
               borderColor: selected ? monument.action : monument.hairline,
               color: selected ? monument.action : monument.inkMuted,
@@ -44,33 +53,47 @@ export default function OwnerBriefPanel({ compact = false }) {
   );
 
   return (
-    <section data-testid="owner-brief" aria-label="Owner Brief">
-      <h2 className={monumentType.label} style={{ color: monument.ink }}>Owner Brief</h2>
-      <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="owner-brief-disclaimer">
-        {feed.disclaimer}
-      </p>
-      <p className={`mt-1 ${monumentType.revealHint}`} style={{ color: monument.inkGhost }} data-testid="owner-brief-updated">
-        Last updated {feed.updatedLabel || 'recently'}
-      </p>
+    <section className="min-w-0 overflow-x-hidden" data-testid="owner-brief" aria-label="Owner Brief">
+      <div className="flex min-w-0 flex-col gap-0.5">
+        <div className="flex min-w-0 items-baseline justify-between gap-3">
+          <h2 className={monumentType.label} style={{ color: monument.ink }}>Owner Brief</h2>
+          <p
+            className="shrink-0 font-mono text-[10px] leading-snug tracking-tight tabular-nums"
+            style={{ color: monument.inkGhost }}
+            data-testid="owner-brief-updated"
+          >
+            Last updated {feed.updatedLabel || 'recently'}
+          </p>
+        </div>
+        <p
+          className="min-w-0 font-mono text-[10px] leading-snug tracking-tight tabular-nums sm:text-[11px]"
+          style={{ color: monument.inkMuted }}
+          data-testid="owner-brief-disclaimer"
+        >
+          {feed.disclaimer}
+        </p>
+      </div>
 
-      <div className="mt-4 flex flex-col gap-3">
+      <div className="mt-3 flex min-w-0 flex-col gap-2">
         <FilterPills
           label="Filter by city"
+          testId="owner-brief-city-filters"
           value={city}
           onChange={setCity}
           options={[{ id: 'all', label: 'All cities' }, ...cities.map((name) => ({ id: name, label: name }))]}
         />
         <FilterPills
           label="Filter by category"
+          testId="owner-brief-topic-filters"
           value={category}
           onChange={setCategory}
           options={[{ id: 'all', label: 'All topics' }, ...OWNER_BRIEF_CATEGORIES.map((name) => ({ id: name, label: name }))]}
         />
       </div>
 
-      <ul className={`mt-3 ${compact ? 'max-h-[28rem] overflow-y-auto' : ''}`}>
+      <ul className={`mt-2 ${compact ? 'max-h-[28rem] overflow-y-auto' : ''}`}>
         {items.map((item) => (
-          <li key={item.id} className="border-t py-3" style={{ borderColor: monument.hairline }}>
+          <li key={item.id} className="border-t py-2.5" style={{ borderColor: monument.hairline }}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className={monumentType.revealHint} style={{ color: monument.action }}>
                 {item.city} · {item.category}
