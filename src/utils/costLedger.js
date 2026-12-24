@@ -7,7 +7,7 @@ export const FSD_SUBSCRIPTION_MONTHLY = 99;
 export const CYBERCAB_SUBSCRIPTION_MONTHLY = CYBERCAB_AUTONOMY_MONTHLY;
 export const COST_LEDGER_DAYS_PER_MONTH = 30;
 export const COST_LEDGER_HONESTY =
-  'Calculated from your entered costs — not live Tesla billing or commercial ride revenue.';
+  'Entered monthly costs for this car — not live Tesla billing or Robotaxi fares.';
 export const COST_LEDGER_PLANNING_LABEL =
   'Sample / planning mode — example numbers stay on this device until you save your own.';
 

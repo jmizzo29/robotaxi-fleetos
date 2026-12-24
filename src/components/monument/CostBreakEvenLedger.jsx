@@ -112,8 +112,12 @@ export default function CostBreakEvenLedger({
       aria-label="Cost and Break-Even Ledger"
     >
       <p className={monumentType.label} style={{ color: monument.ink }}>Cost & Break-Even</p>
-      <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: planning ? monument.projected : monument.inkMuted }} data-testid="cost-ledger-mode">
-        {planning ? COST_LEDGER_PLANNING_LABEL : 'Your monthly costs for this car. Separate from hypothetical Robotaxi fares.'}
+      <p
+        className={`mt-2 ${monumentType.monoSm}`}
+        style={{ color: planning ? monument.projected : monument.inkMuted }}
+        data-testid={planning ? 'cost-ledger-mode' : 'cost-ledger-honesty'}
+      >
+        {planning ? COST_LEDGER_PLANNING_LABEL : COST_LEDGER_HONESTY}
       </p>
 
       {scopes.length > 1 && (
@@ -158,9 +162,6 @@ export default function CostBreakEvenLedger({
       </p>
       <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkGhost }} data-testid="cost-ledger-annual">
         Annualized cost {summary.annualizedLabel}
-      </p>
-      <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="cost-ledger-honesty">
-        {COST_LEDGER_HONESTY}
       </p>
 
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">

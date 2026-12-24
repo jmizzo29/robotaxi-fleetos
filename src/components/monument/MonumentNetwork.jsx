@@ -163,7 +163,7 @@ export default function MonumentNetwork({
         </div>
 
         <div className="px-6 pb-3 text-center">
-          <p className={monumentType.label} style={{ color: monument.ink }}>{hero.label}</p>
+          <p className={monumentType.label} style={{ color: monument.ink }} data-testid="monument-tab-header">{hero.label}</p>
           <p className={`relative mt-2 ${monumentType.monumentSm}`} style={{ color: monument.action }}>
             <span className="command-hero-bloom command-hero-glow" aria-hidden="true" />
             <span className="relative">{hero.amount}</span>

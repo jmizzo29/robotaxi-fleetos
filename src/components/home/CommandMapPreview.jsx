@@ -274,6 +274,7 @@ export default function CommandMapPreview({
       <div
         className={`command-map-contrast relative min-h-0 overflow-hidden ${flush ? 'h-full min-h-0 flex-1' : bare ? 'rounded-[8px] border border-white/[0.08]' : `${radius.card} border border-white/[0.08]`} ${flush ? '' : mapHeightClass}`}
         data-testid="command-map-frame"
+        data-map-canvas="true"
         data-map-mock={mock ? 'true' : 'false'}
         data-map-pins={String(vehicles.length)}
       >

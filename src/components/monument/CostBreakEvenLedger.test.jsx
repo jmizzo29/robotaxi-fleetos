@@ -18,7 +18,10 @@ describe('Cost & Break-Even Ledger UI', () => {
 
     expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
     expect(screen.getByText('Cost & Break-Even')).toBeInTheDocument();
-    expect(screen.getByTestId('cost-ledger-honesty')).toHaveTextContent(/not live Tesla billing or commercial ride revenue/i);
+    expect(screen.getByTestId('cost-ledger-honesty')).toHaveTextContent(/not live Tesla billing or Robotaxi fares/i);
+    expect(screen.queryByText(/Separate from hypothetical Robotaxi fares/i)).toBeNull();
+    expect(screen.queryByText(/Calculated from your entered costs/i)).toBeNull();
+    expect(screen.getAllByText(/not live Tesla billing or Robotaxi fares/i)).toHaveLength(1);
     expect(screen.getByLabelText('Loan / lease payment')).toHaveValue(0);
     expect(screen.getByTestId('cybercab-baseline-label')).toHaveTextContent(/\$29,990 financed/i);
     expect(screen.getByTestId('cybercab-baseline-label')).toHaveTextContent(/\$299\/mo subscription/i);

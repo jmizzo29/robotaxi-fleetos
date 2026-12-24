@@ -129,7 +129,7 @@ export default function MonumentMap({
       data-testid="monument-map"
     >
       <div className="shrink-0 px-4 pb-1.5 pt-3 text-center">
-        <p className={monumentType.label} style={{ color: monument.ink }}>{hero.label}</p>
+        <p className={monumentType.label} style={{ color: monument.ink }} data-testid="monument-tab-header">{hero.label}</p>
         <button
           type="button"
           onClick={() => setMapOpen(true)}
