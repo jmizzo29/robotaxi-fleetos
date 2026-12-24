@@ -5,17 +5,21 @@ import TeslaChargingScopeNotice from '../TeslaChargingScopeNotice';
 import OwnerAlertToggle from './OwnerAlertToggle';
 import { getFleetOsSession } from '../../services/sessionService';
 import AccountSheet from './AccountSheet';
+import AlertRulesSheet from './AlertRulesSheet';
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentHero from './MonumentHero';
 import MonumentBottomChrome from './MonumentBottomChrome';
 import OperationsLedgerStrip from './OperationsLedgerStrip';
-import { monument } from './monumentTokens';
+import { monument, monumentType } from './monumentTokens';
 import { getAccountSheetPayload, isTeslaConnected } from '../../utils/monumentUtils';
 import {
   getSettingsFooterLine,
   getSettingsHero,
   getSettingsRows,
 } from '../../utils/settingsMonumentUtils';
+import useOwnerExceptionRules from '../../hooks/useOwnerExceptionRules';
+import useAlertDelivery from '../../hooks/useAlertDelivery';
+import useOwnerOps from '../../hooks/useOwnerOps';
 
 export default function MonumentSettings({
   fleet = [],
@@ -27,7 +31,11 @@ export default function MonumentSettings({
   ownerAlert = null,
 }) {
   const { user } = useFleetAuthStatus();
+  const { ops } = useOwnerOps();
+  const exceptionRules = useOwnerExceptionRules();
+  const alertDelivery = useAlertDelivery({ homeCity: ops.homeCity, rules: exceptionRules.rules });
   const [accountOpen, setAccountOpen] = useState(false);
+  const [alertsOpen, setAlertsOpen] = useState(false);
   const [missingChargingScope, setMissingChargingScope] = useState(false);
 
   const teslaConnected = useMemo(
@@ -37,7 +45,6 @@ export default function MonumentSettings({
 
   useEffect(() => {
     if (!teslaConnected) {
-      setMissingChargingScope(false);
       return undefined;
     }
     let cancelled = false;
@@ -89,6 +96,26 @@ export default function MonumentSettings({
         />
       )}
 
+      <div className="shrink-0 px-5 pb-3">
+        <button
+          type="button"
+          onClick={() => setAlertsOpen(true)}
+          className="flex w-full items-center justify-between gap-4 rounded-2xl border px-4 py-3.5 text-left"
+          style={{ borderColor: monument.hairline, backgroundColor: monument.surface }}
+          data-testid="settings-email-alerts"
+        >
+          <div className="min-w-0">
+            <p className={monumentType.ledgerLabel} style={{ color: monument.inkGhost }}>Email alerts</p>
+            <p className={`mt-1 ${monumentType.sheetBody}`} style={{ color: monument.ink }}>
+              {alertDelivery.prefs.emailEnabled
+                ? 'On — OwnerFleet can email you when something actually matters.'
+                : 'Off until you choose what reaches your inbox.'}
+            </p>
+          </div>
+          <span className={monumentType.actionLink} style={{ color: monument.action }}>Open</span>
+        </button>
+      </div>
+
       <MonumentActionFooter
         line={footerLine}
         doItLabel="Privacy"
@@ -97,7 +124,7 @@ export default function MonumentSettings({
         onSecondary={() => onNavigate('terms')}
       />
 
-      {missingChargingScope && (
+      {teslaConnected && missingChargingScope && (
         <div className="shrink-0 px-5 pb-2">
           <TeslaChargingScopeNotice compact />
         </div>
@@ -127,6 +154,16 @@ export default function MonumentSettings({
         onNavigate={onNavigate}
         teslaConnected={teslaConnected}
         onDisconnectTesla={onDisconnect}
+      />
+
+      <AlertRulesSheet
+        open={alertsOpen}
+        rules={exceptionRules.rules}
+        deliveryPrefs={alertDelivery.prefs}
+        signedInEmail={alertDelivery.signedInEmail}
+        onClose={() => setAlertsOpen(false)}
+        onChangeThreshold={(batteryLowPercent) => exceptionRules.updateRules({ batteryLowPercent })}
+        onChangeDelivery={alertDelivery.updatePrefs}
       />
     </div>
   );
