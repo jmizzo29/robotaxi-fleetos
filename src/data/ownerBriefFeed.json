@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-24T14:00:00.000Z",
+  "updatedAt": "2026-12-24T22:05:00.000Z",
   "updatedLabel": "Dec 24, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "robotaxi-18m-miles-2026-12-24",
+      "date": "2026-12-24",
+      "city": "National",
+      "category": "Zones",
+      "title": "Tesla Robotaxi fleet passes 18M autonomous miles",
+      "summary": "Tesla's Robotaxi counter reached 18,066,071 autonomous miles on Dec 24, adding another million miles in roughly 2.8 days at about 373k miles per day (~1.6x early December's ~230k/day pace). Sustained high daily mileage signals strong fleet utilization across active cities, though privately owned Cybercabs remain excluded from commercial rides for now.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2136215661294526550"
+    },
     {
       "id": "cybercab-epa-176-mpge-window-sticker-2026-12-24",
       "date": "2026-12-24",

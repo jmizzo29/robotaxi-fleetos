@@ -89,7 +89,7 @@ describe('Today fleet snapshot rendering', () => {
     const brief = screen.getByTestId('latest-owner-brief');
     expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(brief).toHaveTextContent('Latest Owner Brief');
-    expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla robotaxi fleet passes 18m autonomous miles/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /see all in network/i })).toBeInTheDocument();
   });
 
@@ -102,8 +102,8 @@ describe('Today fleet snapshot rendering', () => {
     const brief = screen.getByTestId('latest-owner-brief');
     expect(fleetFirst.compareDocumentPosition(city) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByTestId('latest-owner-brief-item-cybercab-epa-176-mpge-window-sticker-2026-12-24')).toHaveTextContent(/dec 24, 2026 · national/i);
-    expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
+    expect(screen.getByTestId('latest-owner-brief-item-robotaxi-18m-miles-2026-12-24')).toHaveTextContent(/dec 24, 2026 · national/i);
+    expect(screen.getByText(/tesla expands tampa private robotaxi charging plans to 5 sites/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /see all in network/i }));
     expect(onSeeAllOwnerBrief).toHaveBeenCalledTimes(1);
