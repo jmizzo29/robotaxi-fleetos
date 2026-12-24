@@ -4,7 +4,10 @@ import {
   parseGeoRegion,
   parseMapboxTown,
   parseNominatimTown,
+  resolveLocalTown,
   resolveLocalTownSync,
+  reverseGeocodeFromApi,
+  townMatchesOrigin,
 } from './localTown';
 
 const LAKE_ALFRED = { latitude: 28.0947, longitude: -81.7234 };
@@ -37,5 +40,39 @@ describe('local town resolution', () => {
     }).label).toBe('Lake Alfred, FL');
 
     expect(parseGeoRegion('Lake Alfred, FL').label).toBe('Lake Alfred, FL');
+  });
+
+  it('rejects IP geolocation payloads when reverse-geocoding car coordinates', async () => {
+    const town = await reverseGeocodeFromApi(28.0947, -81.7234, async () => ({
+      ok: true,
+      json: async () => ({
+        source: 'vercel-ip',
+        region: 'Miami Beach, FL',
+        town: { label: 'Miami Beach, FL', name: 'Miami Beach', state: 'FL', source: 'vercel-ip' },
+      }),
+    }));
+    expect(town).toBeNull();
+  });
+
+  it('discards a reverse-geocoded town that is nowhere near the car', async () => {
+    expect(townMatchesOrigin(
+      { label: 'Miami Beach, FL', latitude: 25.79065, longitude: -80.13005 },
+      28.0947,
+      -81.7234,
+    )).toBe(false);
+
+    const town = await resolveLocalTown({
+      latitude: 28.0947,
+      longitude: -81.7234,
+      mapboxToken: null,
+      fetchImpl: async () => ({
+        ok: true,
+        json: async () => ({
+          source: 'vercel-ip',
+          town: { label: 'Miami Beach, FL', latitude: 25.79065, longitude: -80.13005 },
+        }),
+      }),
+    });
+    expect(town.label).toBe('Lake Alfred, FL');
   });
 });

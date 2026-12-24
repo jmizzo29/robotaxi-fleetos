@@ -234,6 +234,14 @@ body,
   filter: contrast(1.12) saturate(1.08) brightness(1.06);
 }
 
+.command-map-contrast,
+.command-map-contrast .mapboxgl-map,
+.command-map-contrast .mapboxgl-canvas-container,
+.command-map-contrast .mapboxgl-canvas {
+  width: 100%;
+  height: 100%;
+}
+
 .command-map-contrast {
   box-shadow: inset 0 0 0 1px rgba(94, 212, 200, 0.18);
   touch-action: none;

@@ -1,5 +1,6 @@
 import { vehicleDisplayName, vehicleStateLabel } from './vehicleDisplayUtils';
 import { fitPointsView, localFitPoints } from './mapViewport';
+import { readVehicleGps } from './vehicleGps';
 
 const DEMO_ID = /^CAR-\d+/i;
 const US_FALLBACK_VIEW = {
@@ -9,9 +10,7 @@ const US_FALLBACK_VIEW = {
 };
 
 export function hasGpsFix(vehicle) {
-  const lat = Number(vehicle?.latitude);
-  const lng = Number(vehicle?.longitude);
-  return Number.isFinite(lat) && Number.isFinite(lng);
+  return Boolean(readVehicleGps(vehicle));
 }
 
 export function isDemoMapVehicle(vehicle) {
