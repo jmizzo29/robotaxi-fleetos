@@ -25,10 +25,14 @@ const TABS = [
   { id: 'crew', label: 'Crew' },
 ];
 
+const SCROLL_STRIP = 'flex min-w-0 flex-nowrap overflow-x-auto overscroll-x-contain scrollbar-none';
+const SCROLL_STRIP_STYLE = { WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' };
+
 export default function PreDeliveryMode({ onNavigate }) {
   const { ops, chooseHomeCity } = useOwnerOps();
   const cityId = ops.homeCity === 'all' ? 'austin' : ops.homeCity;
   const [tab, setTab] = useState('brief');
+  const [contractOpen, setContractOpen] = useState(false);
   const openTab = (next) => {
     setTab(next);
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -55,30 +59,52 @@ export default function PreDeliveryMode({ onNavigate }) {
   };
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }} data-testid="pre-delivery-mode">
+    <div className="min-h-[100dvh] overflow-x-hidden" style={{ backgroundColor: monument.canvas, backgroundImage: monument.canvasWash }} data-testid="pre-delivery-mode">
       <LandingHeader onNavigate={onNavigate} variant="monument" />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-5 pb-40 pt-20 sm:px-8 sm:pb-32">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-3 overflow-x-hidden px-5 pb-28 pt-[4.5rem] sm:gap-6 sm:px-8 sm:pb-32 sm:pt-20">
         <div>
           <p className={monumentType.label} style={{ color: monument.projected }}>Preview · sample data</p>
-          <h1 className="mt-3 text-[clamp(2rem,6vw,3.4rem)] font-medium tracking-[-0.04em]" style={{ color: monument.ink }}>
+          <h1 className="mt-2 text-[clamp(1.65rem,5.5vw,3.4rem)] font-medium tracking-[-0.04em] sm:mt-3" style={{ color: monument.ink }}>
             Pre-delivery mode
           </h1>
-          <p className="mt-3 max-w-2xl text-[16px] leading-relaxed" style={{ color: monument.inkMuted }}>
-            Waiting on a Cybercab? Pick a city, read the local Robotaxi notes, and try the owner desk with sample cars. Nothing here is live Tesla telemetry.
+          <p className="mt-2 max-w-2xl text-[12px] leading-snug sm:text-[15px]" style={{ color: monument.inkMuted }} data-testid="pre-delivery-intro">
+            Sample data preview — connect your Tesla for live status.
           </p>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed" style={{ color: monument.inkMuted }} data-testid="pre-delivery-commercial-note">
-            {CYBERCAB_COMMERCIAL_USE_NOTE}
-          </p>
+          <button
+            type="button"
+            className={`mt-2 ${monumentType.revealHint}`}
+            style={{ color: monument.inkGhost }}
+            aria-expanded={contractOpen}
+            aria-controls="pre-delivery-commercial-note"
+            data-testid="pre-delivery-contract-toggle"
+            onClick={() => setContractOpen((open) => !open)}
+          >
+            Cybercab contract note
+          </button>
+          {contractOpen ? (
+            <p
+              id="pre-delivery-commercial-note"
+              className="mt-2 max-w-2xl text-[13px] leading-relaxed"
+              style={{ color: monument.inkMuted }}
+              data-testid="pre-delivery-commercial-note"
+            >
+              {CYBERCAB_COMMERCIAL_USE_NOTE}
+            </p>
+          ) : null}
         </div>
 
         {tab !== 'brief' && (
-          <div className="flex flex-wrap gap-2">
+          <div
+            className={`${SCROLL_STRIP} gap-2`}
+            style={SCROLL_STRIP_STYLE}
+            data-testid="pre-delivery-city-strip"
+          >
             {MARKET_CITIES.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => changeCity(item.id)}
-                className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
+                className={`shrink-0 rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
                 style={{
                   borderColor: cityId === item.id ? monument.action : monument.hairline,
                   color: cityId === item.id ? monument.action : monument.inkMuted,
@@ -90,13 +116,19 @@ export default function PreDeliveryMode({ onNavigate }) {
           </div>
         )}
 
-        <div className="flex flex-wrap gap-x-5 gap-y-2 border-b pb-3" style={{ borderColor: monument.hairline }}>
+        <div
+          className={`${SCROLL_STRIP} gap-x-3.5 border-b pb-2.5 sm:gap-x-5`}
+          style={{ ...SCROLL_STRIP_STYLE, borderColor: monument.hairline }}
+          data-testid="pre-delivery-tabs"
+          aria-label="Pre-delivery sections"
+        >
           {TABS.map((item) => (
             <button
               key={item.id}
               type="button"
+              aria-pressed={tab === item.id}
               onClick={() => openTab(item.id)}
-              className={monumentType.actionLink}
+              className="shrink-0 text-[12px] font-medium uppercase tracking-[0.12em] sm:text-[13px] sm:tracking-[0.16em]"
               style={{ color: tab === item.id ? monument.ink : monument.inkMuted }}
             >
               {item.label}

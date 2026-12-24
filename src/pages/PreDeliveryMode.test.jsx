@@ -24,9 +24,19 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByText(/preview · sample data/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Connect Tesla' })).toBeInTheDocument();
 
+    expect(screen.getByTestId('pre-delivery-intro')).toHaveTextContent(/sample data preview — connect your tesla for live status/i);
+    expect(screen.queryByTestId('pre-delivery-commercial-note')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('pre-delivery-contract-toggle'));
+    expect(screen.getByTestId('pre-delivery-contract-toggle')).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('pre-delivery-commercial-note')).toHaveTextContent(/personal, non-commercial use/i);
+    fireEvent.click(screen.getByTestId('pre-delivery-contract-toggle'));
+    expect(screen.getByTestId('pre-delivery-contract-toggle')).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByTestId('pre-delivery-commercial-note')).not.toBeInTheDocument();
+    expect(screen.getByTestId('pre-delivery-tabs')).toHaveClass('overflow-x-auto');
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
     expect(screen.getByText(/market news — not live tesla telemetry/i)).toBeInTheDocument();
+    expect(screen.getByTestId('owner-brief-city-filters')).toHaveClass('overflow-x-auto');
+    expect(screen.getByTestId('owner-brief-topic-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
     expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
