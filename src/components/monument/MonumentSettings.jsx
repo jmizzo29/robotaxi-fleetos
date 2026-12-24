@@ -75,7 +75,14 @@ export default function MonumentSettings({
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col" style={{ backgroundColor: monument.canvas }}>
+    <div className="flex h-full min-h-0 flex-col overflow-x-hidden" style={{ backgroundColor: monument.canvas }} data-testid="monument-settings">
+      <div
+        className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto"
+        data-testid="settings-scroll"
+        style={{
+          paddingBottom: 'max(2.75rem, calc(env(safe-area-inset-bottom, 0px) + 1.75rem))',
+        }}
+      >
       <MonumentHero
         label={hero.label}
         amount={hero.amount}
@@ -130,13 +137,21 @@ export default function MonumentSettings({
         </div>
       )}
 
-      <div className="shrink-0 px-5 pb-3 pt-2">
+      <div
+        className="sticky bottom-0 px-5 pt-2"
+        style={{
+          backgroundColor: monument.canvas,
+          paddingBottom: 'max(1.25rem, calc(env(safe-area-inset-bottom, 0px) + 0.85rem))',
+        }}
+        data-testid="settings-log-out"
+      >
         <SignOutButton
-          label="Sign out"
+          label="Log out"
           compact
           onSignedOut={() => onNavigate('landing')}
           className="w-full min-h-12 rounded-full border border-[rgba(94,212,200,0.18)] bg-[#121316] px-5 py-3.5 text-center text-[13px] font-semibold uppercase tracking-[0.16em] text-[#F7F7F5] transition hover:bg-[#1A1B20] disabled:cursor-wait disabled:opacity-60"
         />
+      </div>
       </div>
 
       {!embedded && (

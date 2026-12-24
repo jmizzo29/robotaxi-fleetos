@@ -1,5 +1,5 @@
 import { nearestMarketCity } from '../utils/nearestCity';
-import { applyDetectedHomeCity, patchOwnerOps, readOwnerOps } from './ownerOpsStore';
+import { applyDetectedHomeCity, OWNER_OPS_KEY, patchOwnerOps, readOwnerOps } from './ownerOpsStore';
 
 let autoDetectPromise = null;
 
@@ -52,16 +52,22 @@ export async function nearestCityFromGps({ requestIfNeeded = false } = {}) {
   return nearestMarketCity(coords.latitude, coords.longitude);
 }
 
-export async function runHomeCityAutoDetect({ fetchImpl = fetch } = {}) {
-  if (readOwnerOps().homeCityManual) return readOwnerOps();
-
+function hasPersistedHomeCityChoice() {
+  const current = readOwnerOps();
+  if (current.homeCityManual) return true;
   try {
-    const geo = await fetchGeoHomeCity(fetchImpl);
-    if (geo?.cityId) applyDetectedHomeCity(geo.cityId);
+    if (typeof window === 'undefined' || !window.localStorage.getItem(OWNER_OPS_KEY)) {
+      return false;
+    }
   } catch {
-    // Keep the city already on screen. Detection must never block render.
+    return false;
   }
+  // A previously saved non-default city is treated as the owner's Home City.
+  // Noisy 5G carrier IP must not overwrite Orlando with Miami.
+  return Boolean(current.homeCity && current.homeCity !== 'austin');
+}
 
+export async function runHomeCityAutoDetect({ fetchImpl = fetch } = {}) {
   if (readOwnerOps().homeCityManual) return readOwnerOps();
 
   try {
@@ -69,6 +75,15 @@ export async function runHomeCityAutoDetect({ fetchImpl = fetch } = {}) {
     if (gpsCity?.id) applyDetectedHomeCity(gpsCity.id);
   } catch {
     // GPS refinement is optional.
+  }
+
+  if (readOwnerOps().homeCityManual || hasPersistedHomeCityChoice()) return readOwnerOps();
+
+  try {
+    const geo = await fetchGeoHomeCity(fetchImpl);
+    if (geo?.cityId) applyDetectedHomeCity(geo.cityId);
+  } catch {
+    // Keep the city already on screen. Detection must never block render.
   }
 
   return readOwnerOps();

@@ -39,6 +39,8 @@ describe('/api/geo', () => {
     });
     expect(payload.distanceMiles).toBeGreaterThan(0);
     expect(payload.town?.label).toBe('Lake Alfred, FL');
+    expect(payload.latitude).toBe(28.0947);
+    expect(payload.longitude).toBe(-81.7234);
   });
 
   it('resolves Tampa, Austin, and Miami coordinates to those cities', () => {
@@ -65,6 +67,8 @@ describe('/api/geo', () => {
       source: 'fallback',
       region: null,
       town: null,
+      latitude: null,
+      longitude: null,
     });
   });
 

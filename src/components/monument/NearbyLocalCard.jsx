@@ -115,7 +115,7 @@ export default function NearbyLocalCard({
                 ? 'Looking up nearby Superchargers…'
                 : chargersStatus === 'error'
                   ? 'Could not load nearby Superchargers. Try again in a moment.'
-                  : vehicles.length || locationSource === 'ip'
+                  : vehicles.length || ['ip', 'cached', 'home', 'phone', 'vehicle'].includes(locationSource)
                     ? 'No nearby Superchargers found.'
                     : 'Connect a car with GPS to list nearby Superchargers.'}
             </li>
