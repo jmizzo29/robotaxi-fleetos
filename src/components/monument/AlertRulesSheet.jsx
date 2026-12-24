@@ -1,12 +1,16 @@
 import MonumentSheet, { MonumentSheetCloseButton } from './MonumentSheet';
 import { monument, monumentType } from './monumentTokens';
 import { BATTERY_THRESHOLD_OPTIONS } from '../../services/ownerExceptionRulesStore';
+import AlertDeliverySettings from './AlertDeliverySettings';
 
 export default function AlertRulesSheet({
   open,
   rules,
+  deliveryPrefs,
+  signedInEmail = '',
   onClose,
   onChangeThreshold,
+  onChangeDelivery,
 }) {
   if (!rules) return null;
 
@@ -63,6 +67,16 @@ export default function AlertRulesSheet({
             </p>
           </li>
         </ul>
+
+        {deliveryPrefs && (
+          <AlertDeliverySettings
+            prefs={{
+              ...deliveryPrefs,
+              deliveryEmail: deliveryPrefs.deliveryEmail || signedInEmail || '',
+            }}
+            onChange={onChangeDelivery}
+          />
+        )}
       </div>
     </MonumentSheet>
   );

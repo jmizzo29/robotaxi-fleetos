@@ -1,4 +1,5 @@
 import { notifyAllEnabledOwnerAlerts } from '../_lib/ownerAlertNotify.js';
+import { notifyAllEnabledEmailAlerts } from '../_lib/emailAlertPrefs.js';
 import { hasPostgres } from '../_lib/db.js';
 
 function isCronAuthorized(req) {
@@ -28,7 +29,8 @@ export default async function handler(req, res) {
 
   try {
     const result = await notifyAllEnabledOwnerAlerts();
-    res.status(200).json({ ok: true, ...result });
+    const email = await notifyAllEnabledEmailAlerts();
+    res.status(200).json({ ok: true, ...result, email });
   } catch (error) {
     res.status(500).json({ error: 'OWNER_ALERT_CRON_FAILED', message: error.message });
   }

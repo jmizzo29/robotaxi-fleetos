@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import useOwnerOps from '../../hooks/useOwnerOps';
 import useOwnerExceptionRules from '../../hooks/useOwnerExceptionRules';
+import useAlertDelivery from '../../hooks/useAlertDelivery';
+import useOwnerBrief from '../../hooks/useOwnerBrief';
+import { evaluateEmailAlerts } from '../../services/alertDeliveryService';
+import { recordAlertDeliverySent } from '../../services/alertDeliveryStore';
 import { hasTrustedFleetRevenue } from '../../utils/vehicleDisplayUtils';
 import { COST_FIELDS, buildFleetEconomics, economicsToCsv, formatOwnerDollars } from '../../utils/ownerEconomics';
 import { buildExceptionQueue } from '../../utils/exceptionQueue';
@@ -57,6 +61,8 @@ export default function CommandDesk({
 }) {
   const { ops, update, chooseHomeCity } = useOwnerOps();
   const exceptionRules = useOwnerExceptionRules();
+  const alertDelivery = useAlertDelivery({ homeCity: ops.homeCity, rules: exceptionRules.rules });
+  const ownerBrief = useOwnerBrief();
   const [editing, setEditing] = useState(false);
   const [crewOpen, setCrewOpen] = useState(false);
   const [rescueFocusKey, setRescueFocusKey] = useState(null);
@@ -102,6 +108,40 @@ export default function CommandDesk({
       realSyncStatus,
     });
   }, [preview, snapshotMode, realFleet, exceptionRules.rules, exceptionRules.cleaning, exceptionRules.dismissed, realSyncStatus]);
+
+  useEffect(() => {
+    if (preview || !alertDelivery.prefs.emailEnabled) return undefined;
+    let cancelled = false;
+    evaluateEmailAlerts({
+      vehicles: realFleet,
+      briefItems: ownerBrief.items,
+      prefs: alertDelivery.prefs,
+      rules: exceptionRules.rules,
+      homeCity: ops.homeCity,
+      timeZone: alertDelivery.timeZone,
+      sentKeys: alertDelivery.prefs.sentKeys,
+      cleaning: exceptionRules.cleaning,
+      dispatch: true,
+    }).then((payload) => {
+      if (cancelled) return;
+      if (Array.isArray(payload?.sentKeys) && payload.sentKeys.length) {
+        recordAlertDeliverySent(alertDelivery.userId, payload.sentKeys);
+      }
+    }).catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    preview,
+    alertDelivery.prefs,
+    alertDelivery.timeZone,
+    alertDelivery.userId,
+    realFleet,
+    ownerBrief.items,
+    exceptionRules.rules,
+    exceptionRules.cleaning,
+    ops.homeCity,
+  ]);
 
   const modeled = !economics.anyLiveGross;
   const amountColor = economics.headline == null
@@ -351,8 +391,11 @@ export default function CommandDesk({
       <AlertRulesSheet
         open={rulesOpen}
         rules={exceptionRules.rules}
+        deliveryPrefs={alertDelivery.prefs}
+        signedInEmail={alertDelivery.signedInEmail}
         onClose={() => setRulesOpen(false)}
         onChangeThreshold={(batteryLowPercent) => exceptionRules.updateRules({ batteryLowPercent })}
+        onChangeDelivery={alertDelivery.updatePrefs}
       />
     </div>
   );

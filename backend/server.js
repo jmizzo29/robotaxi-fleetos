@@ -137,6 +137,10 @@ app.get('/api/owner-alerts/active', (req, res) => handleServerlessRoute('api/own
 app.post('/api/owner-alerts/dismiss', (req, res) => handleServerlessRoute('api/owner-alerts/dismiss.js', req, res));
 app.get('/api/cron/owner-alerts', (req, res) => handleServerlessRoute('api/cron/owner-alerts.js', req, res));
 app.post('/api/cron/owner-alerts', (req, res) => handleServerlessRoute('api/cron/owner-alerts.js', req, res));
+app.post('/api/alerts/test', (req, res) => handleServerlessRoute('api/alerts/test.js', req, res));
+app.post('/api/alerts/evaluate', (req, res) => handleServerlessRoute('api/alerts/evaluate.js', req, res));
+app.get('/api/alerts/prefs', (req, res) => handleServerlessRoute('api/alerts/prefs.js', req, res));
+app.patch('/api/alerts/prefs', (req, res) => handleServerlessRoute('api/alerts/prefs.js', req, res));
 app.get('/api/cron/network-events', (req, res) => handleServerlessRoute('api/cron/network-events.js', req, res));
 app.post('/api/cron/network-events', (req, res) => handleServerlessRoute('api/cron/network-events.js', req, res));
 
