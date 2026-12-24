@@ -82,6 +82,28 @@ describe('Today fleet snapshot rendering', () => {
     expect(screen.getByRole('button', { name: 'Sync now' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'View telemetry' })).toBeInTheDocument();
     expect(screen.getByTestId('today-all-clear')).toHaveTextContent('All clear — 0 exceptions');
+
+    const brief = screen.getByTestId('latest-owner-brief');
+    expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(brief).toHaveTextContent('Latest Owner Brief');
+    expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /see all in network/i })).toBeInTheDocument();
+  });
+
+  it('keeps Latest Owner Brief below the car and City Status, and opens Network from See all', () => {
+    const onSeeAllOwnerBrief = vi.fn();
+    renderToday({ onSeeAllOwnerBrief });
+
+    const fleetFirst = screen.getByTestId('today-car-first');
+    const city = screen.getByTestId('city-alert-strip');
+    const brief = screen.getByTestId('latest-owner-brief');
+    expect(fleetFirst.compareDocumentPosition(city) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByTestId('latest-owner-brief-item-cybercab-epa-176-mpge-window-sticker-2026-12-24')).toHaveTextContent(/dec 24, 2026 · national/i);
+    expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /see all in network/i }));
+    expect(onSeeAllOwnerBrief).toHaveBeenCalledTimes(1);
   });
 
   it('labels a sleeping car as cached and never invents missing location', () => {
@@ -112,6 +134,7 @@ describe('Today fleet snapshot rendering', () => {
     expect(screen.queryByTestId('today-battery')).toBeNull();
     expect(screen.getByTestId('today-alerts-need-tesla')).toBeInTheDocument();
     expect(screen.getByTestId('city-alert-strip')).toBeInTheDocument();
+    expect(screen.getByTestId('latest-owner-brief')).toBeInTheDocument();
   });
 
   it('opens alert rules and persists a new low-battery threshold', () => {

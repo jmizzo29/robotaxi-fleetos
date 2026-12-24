@@ -15,6 +15,7 @@ vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new Error('offline'))));
 describe('PreDeliveryMode', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.scrollTo = vi.fn();
   });
 
   it('lets a future buyer pick a city and open the profit calculator without Tesla sign-in', () => {
@@ -26,6 +27,9 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByTestId('pre-delivery-commercial-note')).toHaveTextContent(/personal, non-commercial use/i);
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
     expect(screen.getByText(/market news — not live tesla telemetry/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
+    expect(screen.getByText(/first personally owned cybercab completes autonomous delivery in austin/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'City' }));
     expect(screen.getByRole('button', { name: 'Dallas' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tampa' })).toBeInTheDocument();
@@ -43,6 +47,13 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByText(/planned · private/i)).toBeInTheDocument();
     expect(screen.getByText(/pre-application · private/i)).toBeInTheDocument();
     expect(screen.getAllByText(/not open to the public or private owners/i).length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Command' }));
+    expect(screen.getByTestId('latest-owner-brief')).toBeInTheDocument();
+    expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /see all in brief/i }));
+    expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(screen.getByRole('button', { name: 'Profit' }));
     expect(screen.getByTestId('unit-economics')).toBeInTheDocument();
