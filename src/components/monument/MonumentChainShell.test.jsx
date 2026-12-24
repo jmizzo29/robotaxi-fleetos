@@ -47,8 +47,8 @@ vi.mock('../../hooks/useOwnerOps', () => ({
 }));
 
 vi.mock('./MonumentMap', () => ({
-  default: () => (
-    <div data-testid="monument-map-stub">
+  default: ({ mapActive = true }) => (
+    <div data-testid="monument-map-stub" data-map-active={mapActive ? 'true' : 'false'}>
       <p>MAP</p>
       <div data-testid="command-map-frame" data-map-canvas="true">
         <canvas className="mapboxgl-canvas" data-testid="map-canvas" />
@@ -246,5 +246,56 @@ describe('MonumentChainShell tab swipe order', () => {
     const pager = screen.getByTestId('monument-swipe-pager');
     fireEvent.touchStart(pager.querySelector('[data-testid="monument-map-stub"] p'));
     expect(pager).not.toHaveAttribute('data-map-gesture');
+  });
+
+  it('activates the Map page when switching from Today by tap or swipe', async () => {
+    const onNavigate = vi.fn();
+    const { rerender } = render(
+      <MonumentChainShell
+        route="overview"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId('monument-map-stub').some((node) => node.getAttribute('data-map-active') === 'false')).toBe(true);
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Map' }));
+    expect(onNavigate).toHaveBeenCalledWith('map');
+
+    rerender(
+      <MonumentChainShell
+        route="map"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+    expect(screen.getAllByTestId('monument-map-stub').every((node) => node.getAttribute('data-map-active') === 'true')).toBe(true);
+
+    const pager = screen.getByTestId('monument-swipe-pager');
+    Object.defineProperty(pager, 'clientWidth', { configurable: true, value: 390 });
+    pager.scrollLeft = 0;
+    fireEvent.scroll(pager);
+    rerender(
+      <MonumentChainShell
+        route="overview"
+        fleet={[]}
+        realFleet={[]}
+        realSyncStatus={{ state: 'idle' }}
+        onNavigate={onNavigate}
+      />,
+    );
+
+    pager.scrollLeft = 390;
+    fireEvent.scroll(pager);
+    await waitFor(() => {
+      expect(onNavigate).toHaveBeenCalledWith('map');
+    });
   });
 });

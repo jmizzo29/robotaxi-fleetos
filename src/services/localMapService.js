@@ -1,7 +1,25 @@
 import { VERIFIED_SUPERCHARGERS } from '../data/verifiedSuperchargers';
 import { closestSuperchargers, verifiedFallbackSuperchargers } from '../utils/superchargers';
-import { resolveLocalTown, resolveLocalTownSync } from '../utils/localTown';
+import { parseGeoRegion, resolveLocalTown, resolveLocalTownSync } from '../utils/localTown';
 import { isValidLatLng, parseCoordinate } from '../utils/nearestCity';
+
+export const LOCAL_MAP_FETCH_TIMEOUT_MS = 8000;
+
+export async function fetchWithTimeout(url, options = {}, {
+  timeoutMs = LOCAL_MAP_FETCH_TIMEOUT_MS,
+  fetchImpl = fetch,
+} = {}) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => controller?.abort(), timeoutMs);
+  try {
+    return await fetchImpl(url, {
+      ...options,
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export async function fetchNearbySuperchargers({
   latitude,
@@ -9,6 +27,7 @@ export async function fetchNearbySuperchargers({
   limit = 8,
   radiusMiles = 40,
   fetchImpl = fetch,
+  timeoutMs = LOCAL_MAP_FETCH_TIMEOUT_MS,
 } = {}) {
   const lat = parseCoordinate(latitude);
   const lng = parseCoordinate(longitude);
@@ -17,9 +36,10 @@ export async function fetchNearbySuperchargers({
   }
 
   try {
-    const response = await fetchImpl(
+    const response = await fetchWithTimeout(
       `/api/superchargers?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&limit=${limit}&radiusMiles=${radiusMiles}`,
       { cache: 'no-store' },
+      { timeoutMs, fetchImpl },
     );
     if (response.ok) {
       const payload = await response.json();
@@ -32,7 +52,7 @@ export async function fetchNearbySuperchargers({
       }
     }
   } catch {
-    // Use the verified snapshot when the live feed is unreachable.
+    // Use the verified snapshot when the live feed is unreachable or times out.
   }
 
   return {
@@ -64,4 +84,30 @@ export async function fetchLocalTown({
     fetchImpl,
   });
   return resolved || immediate;
+}
+
+export async function fetchIpGeoOrigin({
+  fetchImpl = fetch,
+  timeoutMs = LOCAL_MAP_FETCH_TIMEOUT_MS,
+} = {}) {
+  try {
+    const response = await fetchWithTimeout('/api/geo', { cache: 'no-store' }, { timeoutMs, fetchImpl });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    const latitude = parseCoordinate(payload?.latitude);
+    const longitude = parseCoordinate(payload?.longitude);
+    const town = payload?.town?.label
+      ? payload.town
+      : parseGeoRegion(payload?.region);
+    return {
+      latitude: isValidLatLng(latitude, longitude) ? latitude : null,
+      longitude: isValidLatLng(latitude, longitude) ? longitude : null,
+      cityId: payload?.cityId || null,
+      cityName: payload?.cityName || null,
+      town: town || null,
+      source: payload?.source || 'vercel-ip',
+    };
+  } catch {
+    return null;
+  }
 }

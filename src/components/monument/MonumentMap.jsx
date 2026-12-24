@@ -31,6 +31,7 @@ export default function MonumentMap({
   mock = isMockPreviewEnabled(),
   preview = false,
   teslaAccountConnected = null,
+  mapActive = true,
 }) {
   const { user } = useFleetAuthStatus();
   const { ops, chooseHomeCity } = useOwnerOps();
@@ -60,7 +61,7 @@ export default function MonumentMap({
     vehicles: locatedVehicles,
     enabled: !mock,
   });
-  const viewingLocal = mapFocus === 'local' && locatedVehicles.length > 0;
+  const viewingLocal = mapFocus === 'local' && (locatedVehicles.length > 0 || Boolean(localMap.origin) || Boolean(localMap.townLabel));
   const marketCityId = viewingLocal
     ? (localMap.nearestMarket?.id || (ops.homeCity === 'all' ? 'austin' : ops.homeCity))
     : (mapFocus === 'local' ? (ops.homeCity === 'all' ? 'austin' : ops.homeCity) : mapFocus);
@@ -170,6 +171,7 @@ export default function MonumentMap({
             bare
             flush
             showChromeFooter={false}
+            mapActive={mapActive}
           />
         </Suspense>
       </div>
@@ -186,6 +188,8 @@ export default function MonumentMap({
           onFocusCharger={(site) => setFocusPoint(site)}
           selectedMarketId={viewingLocal ? 'local' : marketCityId}
           vehicles={locatedVehicles}
+          chargersStatus={localMap.chargersStatus}
+          locationSource={localMap.originSource}
         />
         {teslaConnectNeeded ? (
           <div className="px-5 pb-3 text-center">

@@ -26,6 +26,7 @@ import {
   isMapCanvasGestureTarget,
   MONUMENT_SWIPE_CHAIN,
 } from '../../utils/monumentSwipeChain';
+import { requestMapboxRefresh } from '../../utils/mapCanvasLifecycle';
 import { COMMAND_SWIPE_PAGES } from '../../utils/monumentDockUtils';
 
 export default function MonumentChainShell({
@@ -68,6 +69,8 @@ export default function MonumentChainShell({
     () => chainIndexFromRoute(route, commandTab),
     [route, commandTab],
   );
+  const mapChainIndex = MONUMENT_SWIPE_CHAIN.findIndex((entry) => entry.id === 'map');
+  const mapActive = chainIndex === mapChainIndex;
 
   useEffect(() => {
     const el = pagerRef.current;
@@ -78,8 +81,9 @@ export default function MonumentChainShell({
     el.scrollTo({ left: targetLeft, behavior: 'auto' });
     window.requestAnimationFrame(() => {
       syncingRef.current = false;
+      if (chainIndex === mapChainIndex) requestMapboxRefresh();
     });
-  }, [chainIndex]);
+  }, [chainIndex, mapChainIndex]);
 
   const applyChainIndex = useCallback((index) => {
     const entry = chainEntryFromIndex(index);
@@ -99,8 +103,9 @@ export default function MonumentChainShell({
       if (!el || el.clientWidth === 0) return;
       const index = Math.round(el.scrollLeft / el.clientWidth);
       applyChainIndex(index);
+      if (index === mapChainIndex) requestMapboxRefresh();
     });
-  }, [applyChainIndex]);
+  }, [applyChainIndex, mapChainIndex]);
 
   const scrollToChainIndex = useCallback((index) => {
     const el = pagerRef.current;
@@ -113,8 +118,9 @@ export default function MonumentChainShell({
     applyChainIndex(index);
     window.requestAnimationFrame(() => {
       syncingRef.current = false;
+      if (index === mapChainIndex) requestMapboxRefresh();
     });
-  }, [applyChainIndex]);
+  }, [applyChainIndex, mapChainIndex]);
 
   const handleUtilitySelect = useCallback((utilityId) => {
     if (utilityId === 'integrations') {
@@ -296,7 +302,7 @@ export default function MonumentChainShell({
             </div>
           </>
         ) : route === 'map' ? (
-          <MonumentMap {...sharedUtilityProps} />
+          <MonumentMap {...sharedUtilityProps} mapActive />
         ) : route === 'network' ? (
           <MonumentNetwork {...sharedUtilityProps} />
         ) : route === 'integrations' ? (
@@ -325,14 +331,14 @@ export default function MonumentChainShell({
           onPointerUp={unlockPagerForMapGesture}
           onPointerCancel={unlockPagerForMapGesture}
           className="flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory overflow-x-auto overscroll-x-contain pb-3 touch-pan-x lg:hidden [&::-webkit-scrollbar]:hidden"
-          style={{ WebkitOverflowScrolling: 'touch', scrollbarWidth: 'none' }}
+          style={{ WebkitOverflowScrolling: 'auto', scrollbarWidth: 'none' }}
           data-testid="monument-swipe-pager"
         >
           <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="today">
             <MonumentCommandSlide page={todayPage} {...commandSlideProps} />
           </section>
           <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="map">
-            <MonumentMap {...sharedUtilityProps} />
+            <MonumentMap {...sharedUtilityProps} mapActive={mapActive} />
           </section>
           <section className="flex min-h-0 w-full min-w-0 shrink-0 snap-center snap-always flex-col" aria-label="fleet">
             <MonumentCommandSlide page={fleetPage} {...commandSlideProps} />

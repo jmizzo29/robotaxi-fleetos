@@ -72,4 +72,43 @@ describe('MonumentMap', () => {
     expect(screen.getAllByTestId('map-supercharger-directions').length).toBeGreaterThan(0);
     expect(screen.getByTestId('map-service-zone')).toHaveTextContent(/Live/);
   });
+
+  it('uses asleep car GPS for town and market even when IP geolocation says Miami Beach', async () => {
+    vi.stubGlobal('fetch', vi.fn((url) => {
+      const href = String(url);
+      if (href === '/api/geo') {
+        return Promise.resolve({
+          ok: true,
+          json: async () => ({
+            source: 'vercel-ip',
+            cityId: 'miami',
+            cityName: 'Miami',
+            region: 'Miami Beach, FL',
+            town: { label: 'Miami Beach, FL' },
+            latitude: 25.7907,
+            longitude: -80.13,
+          }),
+        });
+      }
+      return Promise.reject(new Error('offline'));
+    }));
+
+    render(
+      <MonumentMap
+        fleet={[]}
+        realFleet={[{ ...lakeAlfredCar, status: 'ASLEEP', display_name: 'OCE', name: 'OCE', battery: 62 }]}
+        realSyncStatus={{ state: 'success' }}
+        teslaAccountConnected
+        embedded
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('map-actual-town')).toHaveTextContent('Lake Alfred, FL');
+    });
+    expect(screen.getByTestId('map-nearest-market')).toHaveTextContent(/Nearest market · Orlando/i);
+    expect(screen.getByTestId('map-location-select')).toHaveDisplayValue(/My Location · Lake Alfred, FL/);
+    expect(screen.getByTestId('map-gps-subline')).toHaveTextContent(/asleep/i);
+    expect(screen.queryByText(/Miami Beach/)).toBeNull();
+  });
 });
