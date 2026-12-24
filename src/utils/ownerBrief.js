@@ -68,3 +68,8 @@ export function filterOwnerBrief(items = [], { city = 'all', category = 'all' } 
     return cityOk && categoryOk;
   });
 }
+
+export function latestOwnerBriefItems(items = [], limit = 3) {
+  const count = Number.isFinite(limit) ? Math.max(0, Math.floor(limit)) : 3;
+  return items.slice(0, count);
+}

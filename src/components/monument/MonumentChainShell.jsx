@@ -230,6 +230,7 @@ export default function MonumentChainShell({
                     onSync={command.syncOrConnectTesla}
                     onConnectTesla={command.startTeslaConnect}
                     onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
+                    onSeeAllOwnerBrief={() => onNavigate('network')}
                   />
                 ) : null
               ))}
@@ -277,6 +278,7 @@ export default function MonumentChainShell({
               onSync={command.syncOrConnectTesla}
               onConnectTesla={command.startTeslaConnect}
               onViewTelemetry={(vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name)}
+              onSeeAllOwnerBrief={() => onNavigate('network')}
             />
           </section>
         ))}

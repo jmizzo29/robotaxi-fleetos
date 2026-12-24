@@ -24,6 +24,7 @@ export default function MonumentCommandSlide({
   onSync,
   onConnectTesla,
   onViewTelemetry,
+  onSeeAllOwnerBrief,
 }) {
   if (!page) return null;
 
@@ -45,6 +46,7 @@ export default function MonumentCommandSlide({
           onSync={onSync}
           onConnectTesla={onConnectTesla}
           onViewTelemetry={onViewTelemetry}
+          onSeeAllOwnerBrief={onSeeAllOwnerBrief}
           mock={mock}
           preview={preview}
         />

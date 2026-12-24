@@ -24,8 +24,12 @@ export default function LandingEntryScreen({
           <h1 className="max-w-[16ch] text-[clamp(3.2rem,13vw,8.4rem)] font-medium leading-[0.86] tracking-[-0.055em] text-white">
             OwnerFleet
           </h1>
-          <p className="mt-6 text-[17px] font-normal tracking-[-0.01em] text-white/70 sm:text-[19px]">
-            Command your fleet.
+          <p className="mt-5 max-w-[22rem] text-[18px] font-medium tracking-[-0.02em] text-white sm:text-[20px]" data-testid="landing-hero-headline">
+            Track your Tesla today.
+          </p>
+          <p className="mt-3 w-full max-w-[22rem] text-[15px] font-normal leading-relaxed tracking-[-0.01em] text-white/85 sm:text-[17px]" data-testid="landing-hero-subcopy">
+            Follow where Robotaxi is opening.
+            <span className="mt-1 block">Run your fleet like a business the day private earnings go live.</span>
           </p>
         </div>
 

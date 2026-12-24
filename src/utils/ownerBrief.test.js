@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import bundledFeed from '../data/ownerBriefFeed.json';
 import {
   filterOwnerBrief,
+  latestOwnerBriefItems,
   normalizeOwnerBrief,
   ownerBriefCities,
   ownerBriefDateLabel,
@@ -43,5 +44,14 @@ describe('owner brief feed', () => {
     expect(filterOwnerBrief(feed.items, { city: 'Austin' }).every((item) => item.city === 'Austin')).toBe(true);
     expect(filterOwnerBrief(feed.items, { category: 'Contract' })).toHaveLength(1);
     expect(ownerBriefDateLabel('2026-12-20')).toBe('Dec 20, 2026');
+  });
+
+  it('returns the newest brief items without inventing headlines', () => {
+    const feed = normalizeOwnerBrief(bundledFeed);
+    const latest = latestOwnerBriefItems(feed.items, 3);
+    expect(latest).toHaveLength(3);
+    expect(latest.map((item) => item.id)).toEqual(feed.items.slice(0, 3).map((item) => item.id));
+    expect(latest[0].id).toBe('cybercab-epa-176-mpge-window-sticker-2026-12-24');
+    expect(latest.every((item) => feed.items.some((source) => source.id === item.id && source.title === item.title && source.sourceUrl === item.sourceUrl))).toBe(true);
   });
 });
