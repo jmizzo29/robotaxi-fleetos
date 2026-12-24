@@ -73,5 +73,14 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByLabelText('Autonomy subscription')).toHaveValue(299);
     fireEvent.click(screen.getByTestId('fare-mode-promo'));
     expect(screen.getByTestId('unit-breakeven-rides')).toBeInTheDocument();
+    expect(screen.getByTestId('pre-delivery-ledger-label')).toHaveTextContent(/sample \/ planning ledger/i);
+    expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
+    expect(screen.getByTestId('cost-ledger-mode')).toHaveTextContent(/sample \/ planning mode/i);
+    fireEvent.click(screen.getByTestId('cybercab-baseline-preset'));
+    expect(screen.getByLabelText('FSD / Cybercab subscription')).toHaveValue(299);
+    fireEvent.click(screen.getByTestId('cost-ledger-log'));
+    fireEvent.change(screen.getByTestId('expense-amount'), { target: { value: '24' } });
+    fireEvent.click(screen.getByTestId('expense-save'));
+    expect(screen.getByTestId('cost-ledger-logged')).toHaveTextContent('$24.00');
   });
 });
