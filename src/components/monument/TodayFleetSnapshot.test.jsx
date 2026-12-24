@@ -68,8 +68,11 @@ describe('Today fleet snapshot rendering', () => {
       syncState: 'success',
     });
 
+    const framing = screen.getByTestId('today-framing');
     const snapshot = screen.getByTestId('your-fleet-today');
     const city = screen.getByTestId('city-alert-strip');
+    expect(framing).toHaveTextContent('Your car, city status, and Owner Brief.');
+    expect(framing.compareDocumentPosition(snapshot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(snapshot.compareDocumentPosition(city) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByText('Your Fleet Today')).toBeInTheDocument();
     expect(screen.getByTestId('today-vehicle-name')).toHaveTextContent('Night Shift');

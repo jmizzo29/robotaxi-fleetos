@@ -165,6 +165,13 @@ export default function CommandDesk({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
+      <p
+        className="-mb-4 text-[12px] leading-snug"
+        style={{ color: monument.inkMuted }}
+        data-testid="today-framing"
+      >
+        Your car, city status, and Owner Brief.
+      </p>
       <div data-testid="today-car-first">
         <YourFleetTodayCard
           mode={snapshotMode}

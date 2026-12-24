@@ -49,6 +49,7 @@ describe('PreDeliveryMode', () => {
     expect(screen.getAllByText(/not open to the public or private owners/i).length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Command' }));
+    expect(screen.getByTestId('today-framing')).toHaveTextContent('Your car, city status, and Owner Brief.');
     expect(screen.getByTestId('latest-owner-brief')).toBeInTheDocument();
     expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /see all in brief/i }));
