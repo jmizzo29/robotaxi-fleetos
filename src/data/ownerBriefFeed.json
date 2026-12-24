@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-23T22:00:00.000Z",
-  "updatedLabel": "Dec 23, 2026",
+  "updatedAt": "2026-12-24T14:00:00.000Z",
+  "updatedLabel": "Dec 24, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "cybercab-epa-176-mpge-window-sticker-2026-12-24",
+      "date": "2026-12-24",
+      "city": "National",
+      "category": "Delivery",
+      "title": "Cybercab window sticker confirms 176 MPGe EPA rating and $31,380 total price",
+      "summary": "The official Cybercab window sticker lists an EPA-record 176 MPGe combined (185 city / 166 highway), 279 miles of range at 19 kWh per 100 miles, and a $31,380 total price including the $1,390 destination fee. Lower energy use per mile directly improves fleet net profit per mile, though owners still need real-world charging times to model daily downtime.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2135913658223919156"
+    },
     {
       "id": "tampa-five-private-hubs-2026-12-23",
       "date": "2026-12-23",
