@@ -35,6 +35,8 @@ function undetected(region = null) {
     source: 'fallback',
     region,
     town: null,
+    latitude: null,
+    longitude: null,
   };
 }
 
@@ -56,6 +58,8 @@ export function detectCityFromHeaders(headers = {}) {
     source: 'vercel-ip',
     region,
     town: region ? { label: region, name: vercelCity, state: countryRegion, source: 'vercel-ip' } : null,
+    latitude,
+    longitude,
   };
 }
 

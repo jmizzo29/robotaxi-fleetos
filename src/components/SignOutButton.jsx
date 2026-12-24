@@ -19,7 +19,7 @@ export default function SignOutButton({
       // Clear local session + compliance state (audit: fix sign-out races and stale consent).
       // Uses the canonical keys from betaCompliance instead of legacy key names.
       clearLocalComplianceState();
-      try { sessionStorage.clear(); } catch {}
+      try { sessionStorage.clear(); } catch { /* ignore quota / private-mode failures */ }
 
       await logoutFleetOsAccount().catch(() => {});
       if (window.Clerk?.loaded && typeof window.Clerk.signOut === 'function') {
@@ -46,7 +46,7 @@ export default function SignOutButton({
         role="group"
         aria-label="Confirm sign out"
       >
-        <p className="text-[15px] font-medium text-[#F7F7F5]">Sign out?</p>
+        <p className="text-[15px] font-medium text-[#F7F7F5]">{label === 'Log out' ? 'Log out?' : 'Sign out?'}</p>
         {!compact && (
           <p className="mt-1 text-[13px] font-normal leading-5 text-[#C6C8CE]">
             You will need to sign in again to manage your fleet.
@@ -68,7 +68,7 @@ export default function SignOutButton({
             disabled={isSigningOut}
             className="rounded-full bg-white px-3 py-2.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[#0E0F12] transition hover:bg-white/90 disabled:cursor-wait disabled:opacity-60"
           >
-            {isSigningOut ? 'Signing out…' : 'Sign out'}
+            {isSigningOut ? (label === 'Log out' ? 'Logging out…' : 'Signing out…') : label}
           </button>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function SignOutButton({
       disabled={isSigningOut}
       className={className}
     >
-      {isSigningOut ? 'Signing out…' : label}
+      {isSigningOut ? (label === 'Log out' ? 'Logging out…' : 'Signing out…') : label}
     </button>
   );
 }

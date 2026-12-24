@@ -1,3 +1,4 @@
+import { cityById } from '../data/robotaxiMarkets';
 import { VERIFIED_SUPERCHARGERS } from '../data/verifiedSuperchargers';
 import { closestSuperchargers, verifiedFallbackSuperchargers } from '../utils/superchargers';
 import { parseGeoRegion, resolveLocalTown, resolveLocalTownSync } from '../utils/localTown';
@@ -94,15 +95,21 @@ export async function fetchIpGeoOrigin({
     const response = await fetchWithTimeout('/api/geo', { cache: 'no-store' }, { timeoutMs, fetchImpl });
     if (!response.ok) return null;
     const payload = await response.json();
-    const latitude = parseCoordinate(payload?.latitude);
-    const longitude = parseCoordinate(payload?.longitude);
+    let latitude = parseCoordinate(payload?.latitude);
+    let longitude = parseCoordinate(payload?.longitude);
+    const cityId = payload?.cityId || null;
+    if (!isValidLatLng(latitude, longitude) && cityId) {
+      const city = cityById(cityId);
+      latitude = city?.latitude ?? null;
+      longitude = city?.longitude ?? null;
+    }
     const town = payload?.town?.label
       ? payload.town
       : parseGeoRegion(payload?.region);
     return {
       latitude: isValidLatLng(latitude, longitude) ? latitude : null,
       longitude: isValidLatLng(latitude, longitude) ? longitude : null,
-      cityId: payload?.cityId || null,
+      cityId,
       cityName: payload?.cityName || null,
       town: town || null,
       source: payload?.source || 'vercel-ip',

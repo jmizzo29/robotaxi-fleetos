@@ -6,6 +6,8 @@ import { cityById, hubsForCity } from '../../data/robotaxiMarkets';
 import MapLocationSelect from './MapLocationSelect';
 import NearbyLocalCard from './NearbyLocalCard';
 import { getMapTruthSource, getMapLocatedVehicles } from '../../utils/mapTruthUtils';
+import { hydrateFleetWithCachedGps } from '../../services/vehicleGpsCache';
+import { readSavedHomeCity } from '../../utils/mapLocationPriority';
 import AccountSheet from './AccountSheet';
 import MapDetailSheet from './MapDetailSheet';
 
@@ -52,14 +54,21 @@ export default function MonumentMap({
     realSyncStatus,
     teslaAccountConnected,
   });
-  const totalEarnings = realFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
-  const locatedVehicles = useMemo(
-    () => getMapLocatedVehicles(getMapTruthSource(fleet, realFleet, { mock, preview })),
-    [fleet, realFleet, mock, preview],
+  const hydratedRealFleet = useMemo(
+    () => hydrateFleetWithCachedGps(realFleet),
+    [realFleet],
   );
+  const totalEarnings = hydratedRealFleet.reduce((sum, vehicle) => sum + (Number(vehicle.revenue) || 0), 0);
+  const locatedVehicles = useMemo(
+    () => getMapLocatedVehicles(getMapTruthSource(fleet, hydratedRealFleet, { mock, preview })),
+    [fleet, hydratedRealFleet, mock, preview],
+  );
+  const savedHomeCity = readSavedHomeCity();
   const localMap = useLocalMapContext({
-    vehicles: locatedVehicles,
+    vehicles: locatedVehicles.length ? locatedVehicles : hydratedRealFleet,
     enabled: !mock,
+    homeCity: ops.homeCity,
+    homeCitySaved: Boolean(savedHomeCity) || Boolean(ops.homeCity && ops.homeCity !== 'all'),
   });
   const viewingLocal = mapFocus === 'local' && (locatedVehicles.length > 0 || Boolean(localMap.origin) || Boolean(localMap.townLabel));
   const marketCityId = viewingLocal
@@ -82,18 +91,18 @@ export default function MonumentMap({
     || null;
 
   const hero = useMemo(
-    () => getMapMonumentHero(fleet, realFleet, totalEarnings, syncState, { mock, townLabel }),
-    [fleet, realFleet, totalEarnings, syncState, mock, townLabel],
+    () => getMapMonumentHero(fleet, hydratedRealFleet, totalEarnings, syncState, { mock, townLabel }),
+    [fleet, hydratedRealFleet, totalEarnings, syncState, mock, townLabel],
   );
 
   const accountPayload = useMemo(
     () => getAccountSheetPayload({
       userName: user?.fullName || user?.firstName || 'OwnerFleet Owner',
       fleet,
-      realFleet,
+      realFleet: hydratedRealFleet,
       realSyncStatus,
     }),
-    [user, fleet, realFleet, realSyncStatus],
+    [user, fleet, hydratedRealFleet, realSyncStatus],
   );
 
   const handleFocusChange = (next) => {
@@ -149,13 +158,34 @@ export default function MonumentMap({
             onChange={handleFocusChange}
           />
         </div>
+        {localMap.originSource === 'cached' ? (
+          <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="map-location-source">
+            Last-known parked location · car asleep
+          </p>
+        ) : null}
+        {localMap.originSource === 'home' ? (
+          <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="map-location-source">
+            Using saved Home City until the car reports GPS
+          </p>
+        ) : null}
+        {localMap.canUsePhoneGps ? (
+          <button
+            type="button"
+            onClick={() => localMap.requestPhoneGps()}
+            className={`mt-1 ${monumentType.actionLink}`}
+            style={{ color: monument.action }}
+            data-testid="map-use-phone-gps"
+          >
+            {localMap.phoneGpsStatus === 'loading' ? 'Locating phone…' : 'Use phone GPS'}
+          </button>
+        ) : null}
       </div>
 
       <div className="relative min-h-[240px] min-w-0 flex-1 px-3 pb-2">
         <Suspense fallback={<div className="flex h-full items-center justify-center text-sm text-white/50">Loading map…</div>}>
           <CommandMapPreview
             fleet={fleet}
-            realFleet={realFleet}
+            realFleet={hydratedRealFleet}
             totalEarnings={totalEarnings}
             syncState={syncState}
             teslaConnected={teslaConnected}
@@ -220,7 +250,7 @@ export default function MonumentMap({
         open={mapOpen}
         onClose={() => setMapOpen(false)}
         fleet={fleet}
-        realFleet={realFleet}
+        realFleet={hydratedRealFleet}
         totalEarnings={totalEarnings}
         syncState={syncState}
         teslaConnected={teslaConnected}
