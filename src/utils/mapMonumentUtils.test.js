@@ -56,6 +56,22 @@ describe('mapMonumentUtils', () => {
     expect(`${hero.amount} ${hero.subline} ${line}`).not.toMatch(/0\/1/);
   });
 
+  it('labels restored asleep GPS as last-known instead of no GPS yet', () => {
+    const asleep = {
+      ...realTesla,
+      status: 'ASLEEP',
+      city: 'Lake Alfred, FL',
+      gpsLastKnown: true,
+      latitude: 28.0947,
+      longitude: -81.7234,
+    };
+    const hero = getMapMonumentHero([], [asleep], 0, 'success', { townLabel: 'Lake Alfred, FL' });
+    expect(hero.amount).toBe('1/1');
+    expect(hero.subline).toMatch(/last-known/i);
+    expect(hero.subline).toMatch(/Lake Alfred, FL/);
+    expect(hero.subline).not.toMatch(/no GPS yet/i);
+  });
+
   it('labels mock preview honestly', () => {
     const hero = getMapMonumentHero(demoFleet, [], 0, 'idle', { mock: true });
     expect(hero.subline).toMatch(/demo preview/i);

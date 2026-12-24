@@ -114,7 +114,7 @@ export function getMapEmptyCopy({
   if (sourceCount > 0 && locatedCount === 0) {
     return {
       title: 'No GPS yet',
-      body: 'Tesla is linked, but no vehicle has reported a usable location.',
+      body: 'Tesla is linked, but no vehicle has reported a usable location. Last-known parked GPS will appear here after the car reports it once.',
     };
   }
   return null;

@@ -1,5 +1,6 @@
 // src/services/teslaService.js
 import { getVehicleOwnership } from '../data/vehicleOwnership';
+import { hydrateVehicleWithCachedGps } from './vehicleGpsCache';
 import { getApiBase, readJsonResponse } from './apiClient';
 import { getAuthToken } from './authTokenStore';
 
@@ -120,6 +121,10 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
         vehicle.longitude ??
         previousReal?.longitude ??
         null,
+      gpsLastKnown: Boolean(
+        !(vehicle.drive_state?.latitude ?? vehicle.latitude)
+        && (previousReal?.latitude || previousReal?.gpsLastKnown),
+      ),
       targetLat: vehicle.targetLat ?? previousReal?.targetLat ?? null,
       targetLng: vehicle.targetLng ?? previousReal?.targetLng ?? null,
       assignment:
@@ -152,9 +157,14 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       color: '#00ff9f',
     };
 
-    return {
+    const hydrated = hydrateVehicleWithCachedGps({
       ...normalized,
-      ownership: getVehicleOwnership(normalized),
+      city: vehicle.city || previousReal?.city || normalized.city,
+    });
+
+    return {
+      ...hydrated,
+      ownership: getVehicleOwnership(hydrated),
     };
   });
 }

@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { persistVehicleGps } from './vehicleGpsCache';
 import { mergeWithSimulation, wakeTeslaVehicle } from './teslaService';
 
 vi.mock('./authTokenStore', () => ({
@@ -11,6 +12,10 @@ const demoFleet = [
 ];
 
 describe('mergeWithSimulation', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
   it('returns only real Teslas and never appends CAR-001–004', () => {
     const real = [{ id: 'abc', vin: '5YJ3', display_name: 'Model Y', state: 'online', battery: 81 }];
     const merged = mergeWithSimulation(real, demoFleet);
@@ -49,6 +54,26 @@ describe('mergeWithSimulation', () => {
     expect(vehicle.assignment).toMatch(/last known/i);
     expect(vehicle.telemetryCached).toBe(true);
     expect(vehicle.battery).toBe(61);
+  });
+
+  it('restores last-known GPS from local cache when an asleep sync has no coordinates', () => {
+    persistVehicleGps({
+      vin: '5YJ3',
+      latitude: 28.0947,
+      longitude: -81.7234,
+      city: 'Lake Alfred, FL',
+    });
+    const [vehicle] = mergeWithSimulation([{
+      id: 'abc',
+      vin: '5YJ3',
+      display_name: 'Model Y',
+      state: 'asleep',
+      battery: 61,
+    }], demoFleet);
+    expect(vehicle.latitude).toBe(28.0947);
+    expect(vehicle.longitude).toBe(-81.7234);
+    expect(vehicle.gpsLastKnown).toBe(true);
+    expect(vehicle.city).toMatch(/Lake Alfred/);
   });
 });
 

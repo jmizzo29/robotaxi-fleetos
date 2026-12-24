@@ -40,6 +40,18 @@ describe('runHomeCityAutoDetect', () => {
     expect(readOwnerOps()).toMatchObject({ homeCity: 'austin', homeCityManual: true });
   });
 
+  it('does not let Miami IP geo overwrite a saved Orlando Home City', async () => {
+    window.localStorage.setItem(OWNER_OPS_KEY, JSON.stringify({ homeCity: 'orlando' }));
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ detected: true, cityId: 'miami', cityName: 'Miami' }),
+    }));
+
+    await runHomeCityAutoDetect({ fetchImpl });
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(readOwnerOps()).toMatchObject({ homeCity: 'orlando', homeCityManual: false });
+  });
+
   it('leaves the current city alone when /api/geo cannot detect', async () => {
     const fetchImpl = vi.fn(async () => ({
       ok: true,

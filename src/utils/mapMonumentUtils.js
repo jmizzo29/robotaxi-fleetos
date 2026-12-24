@@ -32,7 +32,17 @@ export function getMapMonumentHero(fleet, realFleet, totalEarnings, syncState, {
   } else if (syncState === 'loading' && total === 0) {
     subline = 'syncing Tesla';
   } else if (total > 0 && fixes === 0) {
-    subline = 'Tesla linked · no GPS yet';
+    subline = cityLabel
+      ? `Tesla linked · no live GPS · ${cityLabel}`
+      : 'Tesla linked · no GPS yet';
+  } else if (located.some((vehicle) => vehicle.gpsLastKnown) && asleep === fixes) {
+    subline = cityLabel
+      ? `last-known · ${cityLabel} · asleep`
+      : `${fixes} of ${total} last-known · asleep`;
+  } else if (located.some((vehicle) => vehicle.gpsLastKnown)) {
+    subline = cityLabel
+      ? `last-known · ${cityLabel}`
+      : `${fixes} of ${total} last-known GPS`;
   } else if (fixes > 0 && asleep === fixes) {
     subline = `${fixes} of ${total} with GPS · asleep`;
   } else if (fixes > 0) {
