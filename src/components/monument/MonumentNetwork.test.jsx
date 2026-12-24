@@ -34,6 +34,8 @@ describe('MonumentNetwork', () => {
     expect(screen.getByRole('heading', { name: /owner brief/i })).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/not live tesla telemetry/i);
     expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('owner-brief-city-filters')).toHaveClass('overflow-x-auto');
+    expect(screen.getByTestId('owner-brief-topic-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByText(/cybercab window sticker confirms 176 mpge epa rating/i)).toBeInTheDocument();
     expect(screen.getAllByText(/round rock service partially resumed/i).length).toBeGreaterThan(0);
   });
