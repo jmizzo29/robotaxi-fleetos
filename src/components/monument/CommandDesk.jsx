@@ -14,6 +14,7 @@ import { appendOwnerActivity } from '../../services/ownerOpsStore';
 import ExceptionQueue from './ExceptionQueue';
 import CrewHandoff from './CrewHandoff';
 import CityAlertStrip from './CityAlertStrip';
+import LatestOwnerBriefCard from './LatestOwnerBriefCard';
 import UnitEconomicsCalculator from './UnitEconomicsCalculator';
 import MonumentActionFooter from './MonumentActionFooter';
 import YourFleetTodayCard from './YourFleetTodayCard';
@@ -47,6 +48,8 @@ export default function CommandDesk({
   onSync,
   onConnectTesla,
   onViewTelemetry,
+  onSeeAllOwnerBrief,
+  seeAllOwnerBriefLabel = 'See all in Network →',
   mock = false,
   preview = false,
 }) {
@@ -162,6 +165,13 @@ export default function CommandDesk({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-5 py-6 pb-12 sm:px-8 lg:px-10 lg:py-8 lg:pb-14" data-testid="command-workspace">
+      <p
+        className="-mb-4 text-[12px] leading-snug"
+        style={{ color: monument.inkMuted }}
+        data-testid="today-framing"
+      >
+        Your car, city status, and Owner Brief.
+      </p>
       <div data-testid="today-car-first">
         <YourFleetTodayCard
           mode={snapshotMode}
@@ -186,6 +196,11 @@ export default function CommandDesk({
       <CityAlertStrip
         homeCity={ops.homeCity}
         onChangeCity={chooseHomeCity}
+      />
+
+      <LatestOwnerBriefCard
+        onSeeAll={onSeeAllOwnerBrief}
+        seeAllLabel={seeAllOwnerBriefLabel}
       />
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(18rem,0.85fr)]">

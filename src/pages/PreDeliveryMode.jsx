@@ -29,6 +29,10 @@ export default function PreDeliveryMode({ onNavigate }) {
   const { ops, chooseHomeCity } = useOwnerOps();
   const cityId = ops.homeCity === 'all' ? 'austin' : ops.homeCity;
   const [tab, setTab] = useState('brief');
+  const openTab = (next) => {
+    setTab(next);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  };
   const [model, setModel] = useState({
     ...DEFAULT_UNIT_ECONOMICS,
     fareMode: 'normal',
@@ -91,7 +95,7 @@ export default function PreDeliveryMode({ onNavigate }) {
             <button
               key={item.id}
               type="button"
-              onClick={() => setTab(item.id)}
+              onClick={() => openTab(item.id)}
               className={monumentType.actionLink}
               style={{ color: tab === item.id ? monument.ink : monument.inkMuted }}
             >
@@ -125,6 +129,8 @@ export default function PreDeliveryMode({ onNavigate }) {
               totalEarnings={0}
               syncState="success"
               preview
+              onSeeAllOwnerBrief={() => openTab('brief')}
+              seeAllOwnerBriefLabel="See all in Brief →"
               footer={{ line: 'This is a preview. Connect Tesla when your car arrives.' }}
             />
           </div>
