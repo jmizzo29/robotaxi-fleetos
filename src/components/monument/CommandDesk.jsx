@@ -18,6 +18,7 @@ import LatestOwnerBriefCard from './LatestOwnerBriefCard';
 import UnitEconomicsCalculator from './UnitEconomicsCalculator';
 import MonumentActionFooter from './MonumentActionFooter';
 import YourFleetTodayCard from './YourFleetTodayCard';
+import TodayBreakEvenLine from './TodayBreakEvenLine';
 import TodayExceptionAlerts from './TodayExceptionAlerts';
 import AlertRulesSheet from './AlertRulesSheet';
 import { monument, monumentType } from './monumentTokens';
@@ -50,6 +51,7 @@ export default function CommandDesk({
   onViewTelemetry,
   onSeeAllOwnerBrief,
   seeAllOwnerBriefLabel = 'See all in Network →',
+  onOpenCostLedger,
   mock = false,
   preview = false,
 }) {
@@ -191,6 +193,11 @@ export default function CommandDesk({
           onDismiss={(alert) => exceptionRules.dismissToday(alert.id)}
           onOpenRules={() => setRulesOpen(true)}
         />
+        {!preview && (
+          <div className="mt-3">
+            <TodayBreakEvenLine onOpenLedger={onOpenCostLedger} />
+          </div>
+        )}
       </div>
 
       <CityAlertStrip
