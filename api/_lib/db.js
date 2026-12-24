@@ -313,6 +313,16 @@ export async function ensureFleetSchema() {
       primary key (user_id, vin, trigger)
     );
 
+    create table if not exists fleetos_email_alert_prefs (
+      user_id text primary key references fleetos_users(id) on delete cascade,
+      prefs jsonb not null default '{}'::jsonb,
+      home_city text,
+      timezone text,
+      rules jsonb not null default '{}'::jsonb,
+      sent_keys jsonb not null default '[]'::jsonb,
+      updated_at timestamptz not null default now()
+    );
+
     create index if not exists idx_fleetos_push_subscriptions_user on fleetos_push_subscriptions(user_id);
     create index if not exists idx_fleetos_owner_alert_sends_user on fleetos_owner_alert_sends(user_id, last_sent_at desc);
 
