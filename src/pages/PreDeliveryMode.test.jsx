@@ -34,6 +34,9 @@ describe('PreDeliveryMode', () => {
     expect(screen.queryByTestId('pre-delivery-commercial-note')).not.toBeInTheDocument();
     expect(screen.getByTestId('pre-delivery-tabs')).toHaveClass('overflow-x-auto');
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
+    expect(screen.getByTestId('day-one-ready-checklist')).toBeInTheDocument();
+    expect(screen.getByTestId('day-one-planning-label')).toHaveTextContent(/sample \/ planning/i);
+    expect(screen.getByTestId('day-one-city-badge')).toHaveTextContent(/Austin, TX/);
     expect(screen.getByText(/market news — not live tesla telemetry/i)).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-city-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByTestId('owner-brief-topic-filters')).toHaveClass('overflow-x-auto');
@@ -76,6 +79,7 @@ describe('PreDeliveryMode', () => {
     expect(screen.getByTestId('pre-delivery-ledger-label')).toHaveTextContent(/sample \/ planning ledger/i);
     expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
     expect(screen.getByTestId('cost-ledger-mode')).toHaveTextContent(/sample \/ planning mode/i);
+    expect(screen.getByTestId('day-one-ready-checklist')).toBeInTheDocument();
     fireEvent.click(screen.getByTestId('cybercab-baseline-preset'));
     expect(screen.getByLabelText('FSD / Cybercab subscription')).toHaveValue(299);
     fireEvent.click(screen.getByTestId('cost-ledger-log'));

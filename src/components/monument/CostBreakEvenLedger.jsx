@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import useCostLedger from '../../hooks/useCostLedger';
+import { COST_LEDGER_OPEN_EVENT } from '../../utils/costLedgerOpen';
 import {
   COST_LEDGER_FIELDS,
   COST_LEDGER_HONESTY,
@@ -74,6 +75,12 @@ export default function CostBreakEvenLedger({
     const timer = window.setTimeout(() => setUndo(null), 6000);
     return () => window.clearTimeout(timer);
   }, [undo]);
+
+  useEffect(() => {
+    const openEditor = () => setEditing(true);
+    window.addEventListener(COST_LEDGER_OPEN_EVENT, openEditor);
+    return () => window.removeEventListener(COST_LEDGER_OPEN_EVENT, openEditor);
+  }, []);
 
   const summary = buildBreakEvenSummary({
     baseline: ledger.baseline,

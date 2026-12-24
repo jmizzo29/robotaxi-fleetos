@@ -107,6 +107,7 @@ describe('Cost & Break-Even Ledger UI', () => {
 
     expect(screen.getByTestId('command-fleet')).toBeInTheDocument();
     expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
+    expect(screen.getByTestId('day-one-ready-checklist')).toBeInTheDocument();
   });
 
   it('keeps the Today break-even line off Pre-delivery Command preview', () => {

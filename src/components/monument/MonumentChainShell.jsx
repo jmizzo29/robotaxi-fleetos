@@ -262,6 +262,7 @@ export default function MonumentChainShell({
     onViewTelemetry: (vehicle) => command.openTelemetrySheet(vehicle?.name || vehicle?.display_name),
     onSeeAllOwnerBrief: () => onNavigate('network'),
     onOpenCostLedger: openCostLedger,
+    onOpenCrew: () => onNavigate('dispatch'),
   };
 
   return (
