@@ -21,6 +21,7 @@ export function appendLocationSnapshot(vehicle, syncedAt = new Date().toISOStrin
   const longitude = Number(vehicle?.longitude);
 
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
+  if (Math.abs(latitude) < 0.001 && Math.abs(longitude) < 0.001) return null;
 
   const key = vehicleHistoryKey(vehicle);
   const history = readAllHistory();

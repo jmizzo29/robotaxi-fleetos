@@ -258,3 +258,92 @@ describe('useMonumentCommand one-tap wake and sync', () => {
     expect(fleetPage(result).footer.line).toMatch(/did not come online in time/i);
   });
 });
+
+describe('useMonumentCommand Today Sync now wake and sync', () => {
+  const asleepFleet = [{
+    vin: '5YJ3E1EA7NF000001',
+    id: 'tesla-11',
+    isReal: true,
+    display_name: 'OCE',
+    name: 'OCE',
+    state: 'asleep',
+    status: 'ASLEEP',
+    battery: 60,
+    telemetryCached: true,
+    telemetrySource: 'cached',
+  }];
+
+  beforeEach(() => {
+    getFleetOsSession.mockReset();
+    startTeslaOAuth.mockClear();
+    wakeAndSyncTeslaVehicle.mockReset();
+    getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: true });
+  });
+
+  it('wakes a sleeping cached car from Today Sync now and reports progress', async () => {
+    let finishWake;
+    wakeAndSyncTeslaVehicle.mockImplementation((_vehicle, options) => new Promise((resolve) => {
+      options.onProgress?.('Waking Tesla…');
+      finishWake = () => {
+        options.onProgress?.('Syncing telemetry…');
+        resolve({ ok: true, vehicle: { ...asleepFleet[0], state: 'online', telemetryCached: false } });
+      };
+    }));
+
+    const onSync = vi.fn(async () => asleepFleet);
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: asleepFleet,
+      realFleet: asleepFleet,
+      realSyncStatus: { state: 'success' },
+      onSync,
+    }));
+
+    await waitFor(() => {
+      expect(result.current.teslaAccountConnected).toBe(true);
+    });
+
+    let syncPromise;
+    act(() => {
+      syncPromise = result.current.syncTodayVehicle(asleepFleet[0]);
+    });
+
+    await waitFor(() => {
+      expect(result.current.todaySyncing).toBe(true);
+      expect(result.current.todaySyncProgress).toBe('Waking Tesla…');
+    });
+    expect(wakeAndSyncTeslaVehicle).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      finishWake();
+      await syncPromise;
+    });
+
+    expect(result.current.todaySyncing).toBe(false);
+    expect(result.current.todaySyncProgress).toBe('Synced just now');
+    expect(result.current.todaySyncError).toBe('');
+  });
+
+  it('shows a plain-English error when Today Sync now cannot wake the car', async () => {
+    const timeout = new Error('Tesla did not come online in time.');
+    timeout.code = 'TESLA_WAKE_TIMEOUT';
+    wakeAndSyncTeslaVehicle.mockRejectedValue(timeout);
+
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: asleepFleet,
+      realFleet: asleepFleet,
+      realSyncStatus: { state: 'success' },
+      onSync: vi.fn(),
+    }));
+
+    await waitFor(() => {
+      expect(result.current.teslaAccountConnected).toBe(true);
+    });
+
+    await act(async () => {
+      await result.current.syncTodayVehicle(asleepFleet[0]);
+    });
+
+    expect(result.current.todaySyncing).toBe(false);
+    expect(result.current.todaySyncError).toMatch(/tap Sync now again/i);
+  });
+});

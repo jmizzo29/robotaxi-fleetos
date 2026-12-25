@@ -13,7 +13,6 @@ export function readVehicleGps(vehicle) {
       ?? vehicle.location_data?.longitude,
   );
   if (!isValidLatLng(latitude, longitude)) return null;
-  if (latitude === 0 && longitude === 0) return null;
   return { latitude, longitude, vehicle };
 }
 

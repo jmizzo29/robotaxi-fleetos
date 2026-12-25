@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { MARKET_CITIES } from '../data/robotaxiMarkets';
-import { haversineMiles, nearestMarketCity } from './nearestCity';
+import { haversineMiles, isValidLatLng, nearestMarketCity, readLatLngPair } from './nearestCity';
 
 const LAKE_ALFRED = { latitude: 28.0947, longitude: -81.7234 };
 
@@ -36,5 +36,13 @@ describe('nearestMarketCity', () => {
     expect(nearestMarketCity(undefined, undefined)).toBeNull();
     expect(nearestMarketCity('', '')).toBeNull();
     expect(nearestMarketCity('nope', -81.3)).toBeNull();
+  });
+
+  it('rejects Null Island as invalid GPS', () => {
+    expect(isValidLatLng(0, 0)).toBe(false);
+    expect(isValidLatLng(0.0004, 0.0002)).toBe(false);
+    expect(readLatLngPair(0, 0)).toBeNull();
+    expect(readLatLngPair(null, null)).toBeNull();
+    expect(isValidLatLng(28.0947, -81.7234)).toBe(true);
   });
 });

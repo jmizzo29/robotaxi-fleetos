@@ -6,6 +6,7 @@ import { applyVehiclePrivacy, auditEvent, privacyMode } from './_lib/security.js
 import { notifyOwnerAlertsForUser } from './_lib/ownerAlertNotify.js';
 import { teslaSyncFailurePayload } from './_lib/teslaSyncErrors.js';
 import { enrichVehicleTelemetry } from './_lib/teslaVehicleTelemetry.js';
+import { readLatLngPair } from '../src/utils/nearestCity.js';
 import { isTransitionalTeslaStatus } from './_lib/teslaWake.js';
 
 const DEFAULT_FLEET_API_BASE = process.env.TESLA_API_BASE || 'https://fleet-api.prd.na.vn.cloud.tesla.com';
@@ -52,8 +53,8 @@ async function saveVehicleTelemetry(fleetId, vehicles) {
         vehicle.status || null,
         vehicle.battery ?? null,
         fleetId,
-        vehicle.latitude ?? null,
-        vehicle.longitude ?? null,
+        readLatLngPair(vehicle.latitude, vehicle.longitude)?.latitude ?? null,
+        readLatLngPair(vehicle.latitude, vehicle.longitude)?.longitude ?? null,
         vehicle.heading ?? null,
         vehicle.speed ?? null,
         vehicle.odometer ?? null,
@@ -78,8 +79,8 @@ async function saveVehicleTelemetry(fleetId, vehicles) {
         vehicle.state || null,
         vehicle.status || null,
         vehicle.battery ?? null,
-        vehicle.latitude ?? null,
-        vehicle.longitude ?? null,
+        readLatLngPair(vehicle.latitude, vehicle.longitude)?.latitude ?? null,
+        readLatLngPair(vehicle.latitude, vehicle.longitude)?.longitude ?? null,
         vehicle.heading ?? null,
         vehicle.speed ?? null,
         vehicle.odometer ?? null,

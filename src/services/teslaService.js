@@ -1,8 +1,9 @@
 // src/services/teslaService.js
 import { getVehicleOwnership } from '../data/vehicleOwnership';
-import { hydrateVehicleWithCachedGps } from './vehicleGpsCache';
+import { hydrateVehicleWithCachedGps, readVehicleOdometer } from './vehicleGpsCache';
 import { getApiBase, readJsonResponse } from './apiClient';
 import { getAuthToken } from './authTokenStore';
+import { readLatLngPair } from '../utils/nearestCity';
 
 const API_BASE = getApiBase();
 
@@ -103,6 +104,13 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
     const previousReal = previousFleet.find((existing) => existing.isReal && existing.vin === vehicle.vin);
     const utilization = finiteOrPrevious(vehicle.utilization, previousReal?.utilization);
 
+    const liveGps = readLatLngPair(vehicle.drive_state?.latitude, vehicle.drive_state?.longitude)
+      || readLatLngPair(vehicle.latitude, vehicle.longitude)
+      || readLatLngPair(vehicle.location_data?.latitude, vehicle.location_data?.longitude);
+    const previousGps = readLatLngPair(previousReal?.latitude, previousReal?.longitude);
+    const gps = liveGps || previousGps;
+    const odometer = readVehicleOdometer(vehicle) ?? readVehicleOdometer(previousReal);
+
     const normalized = {
       ...vehicle,
       id: `tesla-${vehicle.id || vehicle.vin || vehicle.display_name}`,
@@ -111,20 +119,9 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       name: vehicle.display_name || 'My Real Tesla',
       status: vehicle.status || vehicle.state || 'ONLINE',
       battery: vehicle.charge_state?.battery_level ?? vehicle.battery,
-      latitude:
-        vehicle.drive_state?.latitude ??
-        vehicle.latitude ??
-        previousReal?.latitude ??
-        null,
-      longitude:
-        vehicle.drive_state?.longitude ??
-        vehicle.longitude ??
-        previousReal?.longitude ??
-        null,
-      gpsLastKnown: Boolean(
-        !(vehicle.drive_state?.latitude ?? vehicle.latitude)
-        && (previousReal?.latitude || previousReal?.gpsLastKnown),
-      ),
+      latitude: gps?.latitude ?? null,
+      longitude: gps?.longitude ?? null,
+      gpsLastKnown: Boolean(!liveGps && (previousGps || previousReal?.gpsLastKnown)),
       targetLat: vehicle.targetLat ?? previousReal?.targetLat ?? null,
       targetLng: vehicle.targetLng ?? previousReal?.targetLng ?? null,
       assignment:
@@ -140,7 +137,7 @@ export function mergeWithSimulation(realVehicles, currentFleet = []) {
       maintenanceScore: finiteOrPrevious(vehicle.maintenanceScore, previousReal?.maintenanceScore),
       efficiency: finiteOrPrevious(vehicle.efficiency, previousReal?.efficiency),
       passengers: vehicle.passengers ?? previousReal?.passengers ?? 0,
-      odometer: vehicle.odometer ?? vehicle.vehicle_state?.odometer ?? previousReal?.odometer,
+      odometer,
       tpms: vehicle.tpms ?? previousReal?.tpms ?? null,
       softwareUpdate: vehicle.softwareUpdate ?? vehicle.software_update ?? vehicle.vehicle_state?.software_update ?? previousReal?.softwareUpdate ?? null,
       speed: vehicle.speed,
