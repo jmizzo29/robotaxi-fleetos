@@ -4,7 +4,8 @@ import DayOneReadyChecklist from './DayOneReadyChecklist';
 import FleetMonumentPanel from './FleetMonumentPanel';
 import MonumentActionFooter from './MonumentActionFooter';
 import MonumentHero from './MonumentHero';
-import { monument } from './monumentTokens';
+import { extractOdometerMiles } from '../../utils/teslaVehicleHealth';
+import { monument, monumentType } from './monumentTokens';
 
 export default function MonumentCommandSlide({
   page,
@@ -73,7 +74,25 @@ export default function MonumentCommandSlide({
       )}
       {page.id === 'fleet' && (
         <div className="flex min-w-0 flex-col gap-4 px-5 pb-4">
-          <CostBreakEvenLedger vehicles={realFleet} compact />
+          {realFleet.some((vehicle) => extractOdometerMiles(vehicle) != null) && (
+            <ul className="min-w-0" data-testid="fleet-odometer-summary">
+              {realFleet.map((vehicle) => {
+                const miles = extractOdometerMiles(vehicle);
+                if (miles == null) return null;
+                return (
+                  <li key={vehicle.vin || vehicle.id} className={`truncate ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>
+                    {(vehicle.name || vehicle.display_name || 'Tesla')} · {miles.toLocaleString()} mi
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <CostBreakEvenLedger
+            vehicles={realFleet}
+            compact
+            preview={preview}
+            teslaConnected={teslaAccountConnected === true || realFleet.length > 0}
+          />
           <DayOneReadyChecklist onOpenCrew={onOpenCrew} />
         </div>
       )}

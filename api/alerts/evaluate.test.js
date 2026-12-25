@@ -67,6 +67,42 @@ describe('/api/alerts/evaluate', () => {
     expect(res.body.alerts.some((alert) => alert.briefId === 'austin-zone')).toBe(false);
   });
 
+  it('includes low tire pressure and software update alerts from vehicle telemetry', async () => {
+    const res = mockRes();
+    await handler({
+      method: 'POST',
+      headers: {},
+      body: {
+        vehicles: [{
+          vin: '5YJ3E1EA7NF000001',
+          name: 'Night Shift',
+          battery: 64,
+          chargingState: 'Charging',
+          state: 'online',
+          syncedAt: '2026-12-24T15:10:00.000Z',
+          vehicle_state: {
+            tpms_pressure_rl: 2.3,
+            software_update: { status: 'available', version: '2026.44.1' },
+          },
+        }],
+        briefItems: [],
+        prefs: {
+          emailEnabled: true,
+          deliveryEmail: 'owner@example.com',
+          carExceptions: true,
+          homeCityUpdates: false,
+          quietHours: { enabled: false, start: '22:00', end: '07:00' },
+        },
+        now: '2026-12-24T16:00:00.000Z',
+        timeZone: 'America/New_York',
+      },
+    }, res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.alerts.some((alert) => alert.kind === 'tires')).toBe(true);
+    expect(res.body.alerts.some((alert) => alert.kind === 'software')).toBe(true);
+  });
+
   it('requires sign-in before dispatching email alerts', async () => {
     const res = mockRes();
     await handler({

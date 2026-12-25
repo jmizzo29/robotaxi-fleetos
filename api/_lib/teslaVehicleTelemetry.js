@@ -1,5 +1,7 @@
 /** Tesla Fleet API vehicle telemetry helpers, including Nov 2026 cached reads. */
 
+import { extractVehicleHealth } from '../../src/utils/teslaVehicleHealth.js';
+
 export const VEHICLE_DATA_ENDPOINTS = 'charge_state;drive_state;location_data;vehicle_state';
 
 export function teslaVehicleTags(vehicle = {}) {
@@ -55,6 +57,12 @@ export function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
   const vehicleState = safeTelemetry.vehicle_state || vehicle.vehicle_state || {};
   const locationData = cached ? {} : (safeTelemetry.location_data || vehicle.location_data || {});
   const cachedAt = cached ? cachedTelemetryTimestamp(safeTelemetry) : null;
+  const health = extractVehicleHealth({
+    ...vehicle,
+    ...safeTelemetry,
+    vehicle_state: vehicleState,
+    odometer: vehicleState.odometer,
+  }, options.previous);
 
   return {
     ...vehicle,
@@ -73,7 +81,9 @@ export function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     softwareVersion: vehicleState.car_version ?? options.previous?.softwareVersion,
     locked: vehicleState.locked ?? options.previous?.locked,
     serviceMode: vehicleState.service_mode ?? options.previous?.serviceMode,
-    odometer: vehicleState.odometer ?? options.previous?.odometer,
+    odometer: health.odometer ?? options.previous?.odometer,
+    tpms: health.tpms ?? options.previous?.tpms ?? null,
+    softwareUpdate: health.softwareUpdate ?? options.previous?.softwareUpdate ?? null,
     speed: cached ? options.previous?.speed : driveState.speed,
     heading: cached
       ? options.previous?.heading

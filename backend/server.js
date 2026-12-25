@@ -733,6 +733,8 @@ function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     locked: vehicleState.locked ?? previous.locked,
     serviceMode: vehicleState.service_mode ?? previous.serviceMode,
     odometer: vehicleState.odometer ?? previous.odometer,
+    tpms: vehicle.tpms ?? previous.tpms ?? null,
+    softwareUpdate: vehicleState.software_update ?? previous.softwareUpdate ?? null,
     speed: cached ? previous.speed : driveState.speed,
     heading: cached ? previous.heading : (driveState.heading ?? locationData.heading),
     gpsAsOf: cached ? previous.gpsAsOf : (driveState.gps_as_of ?? locationData.gps_as_of),

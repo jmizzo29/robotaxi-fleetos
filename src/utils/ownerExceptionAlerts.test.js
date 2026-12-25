@@ -9,6 +9,8 @@ import {
   evaluateCleaningOverdue,
   evaluateFleetExceptions,
   evaluateLowBatteryUnplugged,
+  evaluateLowTirePressure,
+  evaluateSoftwareUpdateReady,
   evaluateStaleSync,
 } from './ownerExceptionAlerts';
 
@@ -114,5 +116,44 @@ describe('owner exception alerts', () => {
       { rules: readExceptionRulesState('owner-b').rules, now: NOW },
     );
     expect(quiet.some((alert) => alert.kind === 'battery')).toBe(false);
+  });
+
+  it('raises a named low-tire alert from Tesla TPMS and stays quiet when tires are healthy', () => {
+    expect(evaluateLowTirePressure(vehicle({
+      vehicle_state: {
+        tpms_pressure_rl: 2.3,
+        tpms_pressure_fl: 2.9,
+        tpms_pressure_fr: 2.9,
+        tpms_pressure_rr: 2.9,
+      },
+    }))).toMatchObject({
+      kind: 'tires',
+      title: expect.stringMatching(/Rear left tire low \(33 PSI\)/),
+    });
+    expect(evaluateLowTirePressure(vehicle({
+      tpms: {
+        fl: { psi: 42 },
+        fr: { psi: 42 },
+        rl: { psi: 41 },
+        rr: { psi: 41 },
+      },
+    }))).toBeNull();
+    expect(evaluateLowTirePressure(vehicle({}))).toBeNull();
+  });
+
+  it('raises a subtle software-update notice only when Tesla reports available or scheduled', () => {
+    expect(evaluateSoftwareUpdateReady(vehicle({
+      softwareUpdate: { status: 'available', version: '2026.44.1' },
+    }))).toMatchObject({
+      kind: 'software',
+      tone: 'notice',
+      title: expect.stringMatching(/2026\.44\.1/),
+    });
+    expect(evaluateSoftwareUpdateReady(vehicle({
+      vehicle_state: { software_update: { status: 'scheduled', version: '2026.44.2' } },
+    }))).toMatchObject({ kind: 'software' });
+    expect(evaluateSoftwareUpdateReady(vehicle({
+      softwareUpdate: { status: '', version: '' },
+    }))).toBeNull();
   });
 });

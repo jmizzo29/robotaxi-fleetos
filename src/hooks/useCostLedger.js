@@ -3,6 +3,7 @@ import {
   COST_LEDGER_EVENT,
   addCostExpense,
   deleteCostExpense,
+  importCostExpenses,
   isCostLedgerConfigured,
   ledgerForScope,
   readCostLedgerState,
@@ -46,6 +47,12 @@ export default function useCostLedger() {
     setState(addCostExpense(scope, expense));
   }, []);
 
+  const importExpenses = useCallback((scope, expenses) => {
+    const result = importCostExpenses(scope, expenses);
+    setState(result.state);
+    return result.imported;
+  }, []);
+
   const removeExpense = useCallback((scope, expenseId) => {
     const result = deleteCostExpense(scope, expenseId);
     setState(result.state);
@@ -69,6 +76,7 @@ export default function useCostLedger() {
     applySubscription,
     applyCybercabPreset,
     addExpense,
+    importExpenses,
     removeExpense,
     undoExpense,
   };

@@ -25,6 +25,7 @@ export function extractVehicleTelemetry(vehicle = {}) {
   const chargingState = vehicle.chargingState ?? chargeState.charging_state;
   const odometer = vehicle.odometer ?? vehicleState.odometer ?? vehicle.odometerMiles;
   const software = vehicle.softwareVersion ?? vehicle.software ?? vehicleState.car_version;
+  const softwareUpdate = vehicle.softwareUpdate ?? vehicle.software_update ?? vehicleState.software_update ?? null;
   const latitude = vehicle.latitude ?? driveState.latitude ?? locationData.latitude;
   const longitude = vehicle.longitude ?? driveState.longitude ?? locationData.longitude;
   const speed = vehicle.speed ?? driveState.speed;
@@ -32,8 +33,10 @@ export function extractVehicleTelemetry(vehicle = {}) {
   return {
     battery: Number.isFinite(Number(battery)) ? Math.round(Number(battery)) : null,
     chargingState: chargingState || null,
-    odometer: Number.isFinite(Number(odometer)) ? Number(odometer) : null,
+    odometer: Number.isFinite(Number(odometer)) ? Math.round(Number(odometer)) : null,
     software: software || null,
+    softwareUpdate: softwareUpdate && typeof softwareUpdate === 'object' ? softwareUpdate : null,
+    tpms: vehicle.tpms || null,
     latitude: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
     longitude: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
     speed: Number.isFinite(Number(speed)) ? Number(speed) : null,

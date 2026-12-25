@@ -12,6 +12,17 @@ import {
   todayIsoDate,
   vehicleLedgerScopes,
 } from '../../utils/costLedger';
+import {
+  dedupeImportedBills,
+  formatImportedBillsStatus,
+} from '../../utils/teslaSuperchargerBilling';
+import { extractOdometerMiles } from '../../utils/teslaVehicleHealth';
+import {
+  fleetMonthlyMilesFromHistory,
+  monthlyMilesFromHistory,
+  recordFleetOdometers,
+} from '../../services/odometerHistoryStore';
+import { importTeslaSuperchargerBills, previewImportResult } from '../../services/teslaSuperchargerService';
 import { monument, monumentType } from './monumentTokens';
 
 function Field({ label, suffix, value, onChange, testId }) {
@@ -41,6 +52,8 @@ function Field({ label, suffix, value, onChange, testId }) {
 export default function CostBreakEvenLedger({
   vehicles = [],
   planning = false,
+  preview = false,
+  teslaConnected = false,
   compact = false,
   startOpen = false,
 }) {
@@ -52,6 +65,7 @@ export default function CostBreakEvenLedger({
     applySubscription,
     applyCybercabPreset,
     addExpense,
+    importExpenses,
     removeExpense,
     undoExpense,
   } = useCostLedger();
@@ -63,6 +77,10 @@ export default function CostBreakEvenLedger({
   const [date, setDate] = useState(todayIsoDate());
   const [note, setNote] = useState('');
   const [undo, setUndo] = useState(null);
+  const [importing, setImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState('');
+  const liveTesla = Boolean(teslaConnected) && !preview && !planning;
+  const showImport = liveTesla || preview || planning;
 
   useEffect(() => {
     if (!scopes.some((item) => item.key === scope)) {
@@ -82,10 +100,26 @@ export default function CostBreakEvenLedger({
     return () => window.removeEventListener(COST_LEDGER_OPEN_EVENT, openEditor);
   }, []);
 
+  useEffect(() => {
+    if (!liveTesla) return;
+    recordFleetOdometers(vehicles);
+  }, [liveTesla, vehicles]);
+
+  const derivedMonthlyMiles = useMemo(() => {
+    if (!liveTesla) return null;
+    const monthKey = todayIsoDate().slice(0, 7);
+    if (scope && scope !== 'fleet') return monthlyMilesFromHistory(scope, { monthKey });
+    return fleetMonthlyMilesFromHistory(vehicles, { monthKey });
+  }, [liveTesla, scope, vehicles]);
+
   const summary = buildBreakEvenSummary({
     baseline: ledger.baseline,
     expenses: ledger.expenses,
+    derivedMonthlyMiles,
   });
+
+  const scopedVehicle = vehicles.find((vehicle) => String(vehicle.vin || vehicle.id) === scope) || vehicles[0] || null;
+  const scopedOdometer = extractOdometerMiles(scopedVehicle || {});
 
   const updateField = (key, value) => {
     saveBaseline(scope, { ...ledger.baseline, [key]: value });
@@ -108,6 +142,33 @@ export default function CostBreakEvenLedger({
   const handleDelete = (expenseId) => {
     const removed = removeExpense(scope, expenseId);
     if (removed) setUndo(removed);
+  };
+
+  const handleImportBills = async () => {
+    if (preview || planning || !liveTesla) {
+      setImportStatus(previewImportResult().reason);
+      return;
+    }
+    setImporting(true);
+    setImportStatus('');
+    try {
+      const result = await importTeslaSuperchargerBills({ vin: scope !== 'fleet' ? scope : undefined });
+      if (!result.ok) {
+        setImportStatus(result.reason);
+        return;
+      }
+      const fresh = dedupeImportedBills(ledger.expenses, result.expenses);
+      const imported = importExpenses(scope, fresh);
+      const importedTotal = imported.reduce((sum, entry) => sum + Number(entry.amount || 0), 0);
+      setImportStatus(formatImportedBillsStatus({
+        importedCount: imported.length,
+        importedTotal,
+      }));
+    } catch (error) {
+      setImportStatus(error?.message || 'Tesla charging history is unavailable right now. No bills were imported.');
+    } finally {
+      setImporting(false);
+    }
   };
 
   return (
@@ -164,6 +225,17 @@ export default function CostBreakEvenLedger({
           </p>
         </div>
       </div>
+      {summary.costPerMileLabel && (
+        <p className={`mt-2 ${monumentType.mono}`} style={{ color: monument.ink }} data-testid="cost-ledger-per-mile">
+          Cost per mile {summary.costPerMileLabel}
+        </p>
+      )}
+      {scopedOdometer != null && (
+        <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="cost-ledger-odometer">
+          Odometer {scopedOdometer.toLocaleString()} mi
+          {summary.monthlyMilesSource === 'odometer' ? ` · ${summary.monthlyMiles.toLocaleString()} mi this month from Tesla` : ''}
+        </p>
+      )}
       <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="cost-ledger-daily-copy">
         {summary.dailyCopy}
       </p>
@@ -190,7 +262,28 @@ export default function CostBreakEvenLedger({
         >
           {logging ? 'Cancel expense' : 'Log expense'}
         </button>
+        {showImport && (
+          <button
+            type="button"
+            onClick={handleImportBills}
+            disabled={importing}
+            className={monumentType.actionLink}
+            style={{ color: liveTesla ? monument.action : monument.inkMuted }}
+            data-testid="cost-ledger-import-supercharger"
+          >
+            {importing
+              ? 'Importing…'
+              : liveTesla
+                ? 'Import Supercharger bills'
+                : 'Import Supercharger bills · needs live Tesla'}
+          </button>
+        )}
       </div>
+      {importStatus && (
+        <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }} data-testid="cost-ledger-import-status">
+          {importStatus}
+        </p>
+      )}
 
       {editing && (
         <div className="mt-4" data-testid="cost-ledger-fields">
@@ -248,6 +341,13 @@ export default function CostBreakEvenLedger({
                 testId={`cost-field-${field.key}`}
               />
             ))}
+            <Field
+              label="Monthly miles"
+              suffix="mi / mo"
+              value={ledger.baseline.monthlyMiles}
+              onChange={(value) => updateField('monthlyMiles', value)}
+              testId="cost-field-monthlyMiles"
+            />
           </form>
         </div>
       )}

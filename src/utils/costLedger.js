@@ -7,7 +7,7 @@ export const FSD_SUBSCRIPTION_MONTHLY = 99;
 export const CYBERCAB_SUBSCRIPTION_MONTHLY = CYBERCAB_AUTONOMY_MONTHLY;
 export const COST_LEDGER_DAYS_PER_MONTH = 30;
 export const COST_LEDGER_HONESTY =
-  'Entered monthly costs for this car — not live Tesla billing or Robotaxi fares.';
+  'Entered monthly costs for this car, plus logged or imported Supercharger bills. Not Robotaxi fares.';
 export const COST_LEDGER_PLANNING_LABEL =
   'Sample / planning mode — example numbers stay on this device until you save your own.';
 
@@ -39,6 +39,7 @@ export const EMPTY_COST_BASELINE = {
   subscriptionMonthly: 0,
   chargingMonthly: 0,
   maintenanceMonthly: 0,
+  monthlyMiles: 0,
 };
 
 /** Example 60-month payment on the published $29,990 Cybercab price at 6% APR. */
@@ -61,6 +62,7 @@ export const CYBERCAB_BASELINE_PRESET = {
   subscriptionMonthly: CYBERCAB_SUBSCRIPTION_MONTHLY,
   chargingMonthly: 168,
   maintenanceMonthly: 380,
+  monthlyMiles: 0,
 };
 
 export const CYBERCAB_BASELINE_LABEL =
@@ -79,7 +81,14 @@ export function sanitizeCostBaseline(input = {}) {
     subscriptionMonthly: clampMoney(input.subscriptionMonthly, EMPTY_COST_BASELINE.subscriptionMonthly),
     chargingMonthly: clampMoney(input.chargingMonthly, EMPTY_COST_BASELINE.chargingMonthly),
     maintenanceMonthly: clampMoney(input.maintenanceMonthly, EMPTY_COST_BASELINE.maintenanceMonthly),
+    monthlyMiles: clampMiles(input.monthlyMiles, EMPTY_COST_BASELINE.monthlyMiles),
   };
+}
+
+function clampMiles(value, fallback = 0) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) return fallback;
+  return Math.round(Math.min(100000, number));
 }
 
 export function todayIsoDate(now = new Date()) {
@@ -104,13 +113,19 @@ export function sanitizeExpense(input = {}, { now = new Date() } = {}) {
     ? String(input.date)
     : todayIsoDate(now);
   const note = String(input.note || '').trim().slice(0, 80);
+  const externalId = String(input.externalId || '').trim().slice(0, 80) || null;
+  const kwh = Number(input.kwh);
   return {
-    id: String(input.id || `exp-${date}-${Math.random().toString(16).slice(2, 8)}`),
+    id: String(input.id || (externalId ? `sc-${externalId}` : `exp-${date}-${Math.random().toString(16).slice(2, 8)}`)),
     amount,
     category: sanitizeExpenseCategory(input.category),
     date,
     note,
     createdAt: String(input.createdAt || now.toISOString()),
+    ...(externalId ? { externalId } : {}),
+    ...(input.location ? { location: String(input.location).trim().slice(0, 80) } : {}),
+    ...(Number.isFinite(kwh) && kwh > 0 ? { kwh } : {}),
+    ...(input.vin ? { vin: String(input.vin).trim().slice(0, 32) } : {}),
   };
 }
 
@@ -135,10 +150,33 @@ export function loggedSpendForMonth(expenses, monthKey) {
   return expensesInMonth(expenses, monthKey).reduce((sum, entry) => sum + entry.amount, 0);
 }
 
+export function costPerMile(monthlyCost, monthlyMiles) {
+  const cost = Number(monthlyCost);
+  const miles = Number(monthlyMiles);
+  if (!Number.isFinite(cost) || !Number.isFinite(miles) || miles <= 0) return null;
+  return Math.round((cost / miles) * 100) / 100;
+}
+
+export function formatCostPerMile(value) {
+  if (value == null || value === '') return null;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return null;
+  return `$${amount.toFixed(2)}/mi`;
+}
+
+export function resolveMonthlyMiles({ enteredMiles = 0, derivedMiles = null } = {}) {
+  const entered = Number(enteredMiles);
+  if (Number.isFinite(entered) && entered > 0) return Math.round(entered);
+  const derived = Number(derivedMiles);
+  if (Number.isFinite(derived) && derived > 0) return Math.round(derived);
+  return 0;
+}
+
 export function buildBreakEvenSummary({
   baseline,
   expenses = [],
   now = new Date(),
+  derivedMonthlyMiles = null,
 } = {}) {
   const cleanBaseline = sanitizeCostBaseline(baseline);
   const monthKey = monthKeyFromDate(todayIsoDate(now));
@@ -150,6 +188,11 @@ export function buildBreakEvenSummary({
   const monthlyCost = Math.round((fixedMonthly + loggedMonthly) * 100) / 100;
   const dailyBreakEven = Math.round((monthlyCost / COST_LEDGER_DAYS_PER_MONTH) * 100) / 100;
   const annualizedCost = Math.round(monthlyCost * 12 * 100) / 100;
+  const monthlyMiles = resolveMonthlyMiles({
+    enteredMiles: cleanBaseline.monthlyMiles,
+    derivedMiles: derivedMonthlyMiles,
+  });
+  const perMile = costPerMile(monthlyCost, monthlyMiles);
 
   return {
     baseline: cleanBaseline,
@@ -164,6 +207,10 @@ export function buildBreakEvenSummary({
     monthlyCost,
     dailyBreakEven,
     annualizedCost,
+    monthlyMiles,
+    monthlyMilesSource: cleanBaseline.monthlyMiles > 0 ? 'entered' : (monthlyMiles > 0 ? 'odometer' : null),
+    costPerMile: perMile,
+    costPerMileLabel: formatCostPerMile(perMile),
     monthlyLabel: formatOwnerDollars(monthlyCost),
     dailyLabel: formatOwnerDollars(dailyBreakEven),
     annualizedLabel: formatOwnerDollars(annualizedCost),
