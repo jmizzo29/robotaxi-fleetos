@@ -27,7 +27,9 @@ export default function AssetPositionMap({
   const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
   const lat = Number(vehicle?.latitude);
   const lng = Number(vehicle?.longitude);
-  const hasCoords = Number.isFinite(lat) && Number.isFinite(lng);
+  const hasCoords = Number.isFinite(lat)
+    && Number.isFinite(lng)
+    && !(Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001);
 
   const viewState = useMemo(() => (
     hasCoords

@@ -18,7 +18,11 @@ export default function YourFleetTodayCard({
   onViewTelemetry,
   onConnect,
   syncing = false,
+  syncProgress = '',
+  syncError = '',
 }) {
+  const syncLabel = syncProgress || (syncing ? 'Syncing telemetry…' : 'Sync now');
+  const syncBusy = Boolean(syncing || (syncProgress && syncProgress !== 'Synced just now'));
   const selected = snapshots.find((item) => item.key === selectedKey) || snapshots[0] || null;
 
   if (mode === 'disconnected' || mode === 'linked-empty') {
@@ -41,10 +45,11 @@ export default function YourFleetTodayCard({
         <button
           type="button"
           onClick={linkedEmpty ? onSync : onConnect}
+          disabled={linkedEmpty && syncBusy}
           className={`mt-4 ${monumentType.actionLink}`}
           style={{ color: monument.action }}
         >
-          {linkedEmpty ? (syncing ? 'Syncing…' : 'Sync now') : 'Connect Tesla'}
+          {linkedEmpty ? syncLabel : 'Connect Tesla'}
         </button>
       </section>
     );
@@ -123,14 +128,22 @@ export default function YourFleetTodayCard({
         {selected.honestyNote}
       </p>
 
+      {syncError ? (
+        <p className={`mt-2 ${monumentType.monoSm}`} style={{ color: monument.projected }} data-testid="today-sync-error">
+          {syncError}
+        </p>
+      ) : null}
+
       <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
         <button
           type="button"
           onClick={onSync}
+          disabled={syncBusy}
           className={monumentType.actionLink}
           style={{ color: monument.action }}
+          data-testid="today-sync-now"
         >
-          {syncing ? 'Syncing…' : 'Sync now'}
+          {syncLabel}
         </button>
         <button
           type="button"

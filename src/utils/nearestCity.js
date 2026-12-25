@@ -12,13 +12,27 @@ export function parseCoordinate(value) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
+export function isNullIsland(latitude, longitude) {
+  return Number.isFinite(latitude)
+    && Number.isFinite(longitude)
+    && Math.abs(latitude) < 0.001
+    && Math.abs(longitude) < 0.001;
+}
+
 export function isValidLatLng(latitude, longitude) {
   return Number.isFinite(latitude)
     && Number.isFinite(longitude)
     && latitude >= -90
     && latitude <= 90
     && longitude >= -180
-    && longitude <= 180;
+    && longitude <= 180
+    && !isNullIsland(latitude, longitude);
+}
+
+export function readLatLngPair(latitude, longitude) {
+  const lat = parseCoordinate(latitude);
+  const lng = parseCoordinate(longitude);
+  return isValidLatLng(lat, lng) ? { latitude: lat, longitude: lng } : null;
 }
 
 function toRadians(degrees) {

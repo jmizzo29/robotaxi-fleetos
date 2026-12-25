@@ -6,7 +6,20 @@ export const WAKE_REISSUE_AFTER_MS = 9000;
 export const WAKE_PROGRESS_WAKING = 'Waking Tesla…';
 export const WAKE_PROGRESS_SYNCING = 'Syncing telemetry…';
 export const WAKE_TIMEOUT_MESSAGE = 'Tesla did not come online in time. Keep the car in coverage, wait a few seconds, then tap Wake & sync again.';
+export const TODAY_WAKE_TIMEOUT_MESSAGE = 'Tesla did not come online in time. Keep the car in coverage, wait a few seconds, then tap Sync now again.';
 export const WAKE_SUCCESS_MESSAGE = 'Tesla is online — telemetry synced.';
+export const TODAY_SYNC_SUCCESS_MESSAGE = 'Synced just now';
+
+export function vehicleNeedsWake(vehicle = {}) {
+  if (!vehicle) return false;
+  if (vehicle.telemetryCached || vehicle.telemetrySource === 'cached') return true;
+  const state = String(vehicle.state || '').trim().toLowerCase();
+  const status = String(vehicle.status || '').trim().toLowerCase();
+  if (state === 'asleep' || state === 'offline' || status.includes('asleep') || status.includes('offline')) {
+    return true;
+  }
+  return !isVehicleOnline(vehicle);
+}
 
 export function vehicleIdentity(vehicle = {}) {
   return [vehicle.vin, vehicle.id, vehicle.id_s]

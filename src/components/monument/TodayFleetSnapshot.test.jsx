@@ -124,8 +124,68 @@ describe('Today fleet snapshot rendering', () => {
 
     expect(screen.getByTestId('today-vehicle-state')).toHaveTextContent('Asleep · cached');
     expect(screen.getByTestId('today-honesty-note')).toHaveTextContent(/not woken/i);
-    expect(screen.getByText('Location').parentElement).toHaveTextContent('—');
+    expect(screen.getByText('Location').parentElement).toHaveTextContent('Waiting for GPS');
+    expect(screen.getByTestId('your-fleet-today')).not.toHaveTextContent(/0\.000,\s*0\.000/);
     expect(screen.getByTestId('your-fleet-today')).not.toHaveTextContent(/live tesla/i);
+  });
+
+  it('shows cached town and odometer for an asleep car instead of Null Island or a dash', () => {
+    window.localStorage.setItem('ownerfleet_vehicle_gps_v1', JSON.stringify({
+      [sleepingCar.vin]: {
+        latitude: 28.0947,
+        longitude: -81.7234,
+        town: 'Lake Alfred',
+        state: 'FL',
+        odometer: 18420,
+      },
+    }));
+
+    renderToday({
+      realFleet: [{ ...sleepingCar, latitude: 0, longitude: 0, odometer: undefined }],
+      teslaConnectNeeded: false,
+      teslaAccountConnected: true,
+      syncState: 'success',
+    });
+
+    expect(screen.getByText('Location').parentElement).toHaveTextContent('Lake Alfred, FL');
+    expect(screen.getByText('Odometer').parentElement).toHaveTextContent('18,420 mi');
+    expect(screen.getByTestId('your-fleet-today')).not.toHaveTextContent(/0\.000,\s*0\.000/);
+  });
+
+  it('shows wake progress on Today Sync now and exception alert buttons', () => {
+    const onSync = vi.fn();
+    renderToday({
+      realFleet: [{
+        ...sleepingCar,
+        tpms: {
+          fl: { psi: 37, softWarning: true },
+          fr: { psi: 37, softWarning: true },
+          rl: { psi: 37, softWarning: true },
+        },
+      }],
+      teslaConnectNeeded: false,
+      teslaAccountConnected: true,
+      syncState: 'success',
+      onSync,
+      syncProgress: 'Waking Tesla…',
+    });
+
+    expect(screen.getByTestId('today-sync-now')).toHaveTextContent('Waking Tesla…');
+    expect(screen.getByTestId('today-alert-sync-now')).toHaveTextContent('Waking Tesla…');
+    fireEvent.click(screen.getByTestId('today-sync-now'));
+    expect(onSync).not.toHaveBeenCalled();
+  });
+
+  it('shows a plain-English wake error on the Today card', () => {
+    renderToday({
+      realFleet: [sleepingCar],
+      teslaConnectNeeded: false,
+      teslaAccountConnected: true,
+      syncState: 'success',
+      syncError: 'Tesla did not come online in time. Keep the car in coverage, wait a few seconds, then tap Sync now again.',
+    });
+
+    expect(screen.getByTestId('today-sync-error')).toHaveTextContent(/did not come online in time/i);
   });
 
   it('shows an honest Connect Tesla prompt when Tesla is not linked', () => {

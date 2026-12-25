@@ -75,6 +75,31 @@ describe('mergeWithSimulation', () => {
     expect(vehicle.gpsLastKnown).toBe(true);
     expect(vehicle.city).toMatch(/Lake Alfred/);
   });
+
+  it('rejects Null Island GPS from Tesla and restores cached town plus odometer', () => {
+    persistVehicleGps({
+      vin: '5YJ3',
+      latitude: 28.0947,
+      longitude: -81.7234,
+      city: 'Lake Alfred, FL',
+      odometer: 18420,
+    });
+    const [vehicle] = mergeWithSimulation([{
+      id: 'abc',
+      vin: '5YJ3',
+      display_name: 'Model Y',
+      state: 'asleep',
+      battery: 61,
+      latitude: 0,
+      longitude: 0,
+      telemetrySource: 'cached',
+      telemetryCached: true,
+    }], demoFleet);
+    expect(vehicle.latitude).toBe(28.0947);
+    expect(vehicle.longitude).toBe(-81.7234);
+    expect(vehicle.city).toMatch(/Lake Alfred/);
+    expect(vehicle.odometer).toBe(18420);
+  });
 });
 
 describe('wakeTeslaVehicle', () => {

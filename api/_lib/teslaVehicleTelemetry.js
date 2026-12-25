@@ -1,6 +1,15 @@
 /** Tesla Fleet API vehicle telemetry helpers, including Nov 2026 cached reads. */
 
 import { extractVehicleHealth } from '../../src/utils/teslaVehicleHealth.js';
+import { readLatLngPair } from '../../src/utils/nearestCity.js';
+
+function pickVehicleGps(...pairs) {
+  for (const pair of pairs) {
+    const gps = readLatLngPair(pair?.latitude, pair?.longitude);
+    if (gps) return gps;
+  }
+  return { latitude: null, longitude: null };
+}
 
 export const VEHICLE_DATA_ENDPOINTS = 'charge_state;drive_state;location_data;vehicle_state';
 
@@ -63,6 +72,7 @@ export function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     vehicle_state: vehicleState,
     odometer: vehicleState.odometer,
   }, options.previous);
+  const gps = pickVehicleGps(driveState, locationData, options.previous);
 
   return {
     ...vehicle,
@@ -73,8 +83,8 @@ export function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     state: vehicle.state,
     status: driveState.shift_state ? 'DRIVING' : vehicle.state === 'online' ? 'PARKED' : vehicle.state?.toUpperCase(),
     battery: chargeState.battery_level ?? options.previous?.battery,
-    latitude: driveState.latitude ?? locationData.latitude ?? options.previous?.latitude,
-    longitude: driveState.longitude ?? locationData.longitude ?? options.previous?.longitude,
+    latitude: gps.latitude,
+    longitude: gps.longitude,
     chargingState: chargeState.charging_state ?? options.previous?.chargingState,
     batteryRange: chargeState.battery_range ?? options.previous?.batteryRange,
     chargeLimit: chargeState.charge_limit_soc ?? options.previous?.chargeLimit,

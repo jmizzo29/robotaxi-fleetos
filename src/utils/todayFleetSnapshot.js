@@ -1,4 +1,7 @@
 import { isCachedTeslaTelemetry } from './teslaTelemetrySource';
+import { nearestKnownTown } from './localTown';
+import { readVehicleGps } from './vehicleGps';
+import { readCachedVehicleLastKnown, readVehicleOdometer } from '../services/vehicleGpsCache';
 import {
   getFleetPreviewMeta,
   lastSyncedLabel,
@@ -75,7 +78,9 @@ export function isVehicleSleeping(vehicle) {
 }
 
 export function vehicleOdometerMiles(vehicle) {
-  return finiteNumber(vehicle?.odometer ?? vehicle?.odometerMiles ?? vehicle?.vehicle_state?.odometer);
+  const live = readVehicleOdometer(vehicle);
+  if (live != null) return live;
+  return readCachedVehicleLastKnown(vehicle)?.odometer ?? null;
 }
 
 export function vehicleRangeMiles(vehicle) {
@@ -96,16 +101,22 @@ export function vehicleSyncedAt(vehicle, realSyncStatus = null) {
 }
 
 export function vehicleLocationLabel(vehicle) {
-  const city = vehicle?.city ? String(vehicle.city).split(',')[0].trim() : '';
-  const lat = finiteNumber(vehicle?.latitude);
-  const lng = finiteNumber(vehicle?.longitude);
+  const city = vehicle?.city ? String(vehicle.city).trim() : '';
   if (city) return city;
-  if (lat != null && lng != null) return `${lat.toFixed(3)}, ${lng.toFixed(3)}`;
-  return '—';
-}
 
-function dash(value) {
-  return value == null || value === '' ? '—' : value;
+  const cached = readCachedVehicleLastKnown(vehicle);
+  const cachedTown = [cached?.town, cached?.state].filter(Boolean).join(', ');
+  if (cachedTown) return cachedTown;
+
+  const gps = readVehicleGps(vehicle);
+  if (gps) {
+    const town = nearestKnownTown(gps.latitude, gps.longitude);
+    if (town?.label) return town.label;
+    return `${gps.latitude.toFixed(3)}, ${gps.longitude.toFixed(3)}`;
+  }
+
+  if (isVehicleSleeping(vehicle)) return 'Waiting for GPS';
+  return '—';
 }
 
 export function buildTodayVehicleSnapshot(vehicle, {
