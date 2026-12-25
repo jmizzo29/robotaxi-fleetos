@@ -49,6 +49,24 @@ describe('cached Tesla vehicle telemetry', () => {
     expect(vehicle.odometer).toBe(8800);
   });
 
+  it('rejects Null Island GPS and keeps previous last-known coordinates and odometer', () => {
+    const vehicle = normalizeVehicle({
+      ...asleep,
+      state: 'online',
+    }, {
+      drive_state: { latitude: 0, longitude: 0 },
+      location_data: { latitude: 0, longitude: 0 },
+      vehicle_state: { locked: true },
+    }, {
+      source: 'live',
+      previous: { latitude: 28.09, longitude: -81.72, odometer: 18420 },
+    });
+
+    expect(vehicle.latitude).toBe(28.09);
+    expect(vehicle.longitude).toBe(-81.72);
+    expect(vehicle.odometer).toBe(18420);
+  });
+
   it('extracts live odometer, TPMS PSI, and software update from vehicle_data', () => {
     const vehicle = normalizeVehicle({
       id: 11,

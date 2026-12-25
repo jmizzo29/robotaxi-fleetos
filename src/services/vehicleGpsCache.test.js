@@ -53,4 +53,29 @@ describe('vehicleGpsCache', () => {
     });
     expect(readCachedVehicleGps(restored).town).toBe('Lake Alfred');
   });
+
+  it('caches last-known odometer with parked GPS and restores it while asleep', () => {
+    persistVehicleGps({ ...lakeAlfredCar, odometer: 18420.4 });
+    const restored = hydrateVehicleWithCachedGps({
+      vin: lakeAlfredCar.vin,
+      id: 'tesla-1',
+      isReal: true,
+      status: 'ASLEEP',
+      latitude: 0,
+      longitude: 0,
+    });
+
+    expect(restored.odometer).toBe(18420);
+    expect(restored.latitude).toBe(28.0947);
+    expect(restored.city).toMatch(/Lake Alfred/);
+  });
+
+  it('does not persist Null Island as last-known GPS', () => {
+    expect(persistVehicleGps({
+      vin: lakeAlfredCar.vin,
+      latitude: 0,
+      longitude: 0,
+    })).toBeNull();
+    expect(readCachedVehicleGps(lakeAlfredCar)).toBeNull();
+  });
 });

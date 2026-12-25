@@ -22,4 +22,11 @@ describe('vehicle GPS origin', () => {
     expect(hasGpsFix({})).toBe(false);
     expect(pickVehicleGpsOrigin([{ latitude: null, longitude: null }])).toBeNull();
   });
+
+  it('rejects Null Island coordinates as missing GPS', () => {
+    expect(readVehicleGps({ latitude: 0, longitude: 0 })).toBeNull();
+    expect(readVehicleGps({ latitude: 0.0004, longitude: -0.0002 })).toBeNull();
+    expect(hasGpsFix({ latitude: 0, longitude: 0 })).toBe(false);
+    expect(pickVehicleGpsOrigin([{ latitude: 0, longitude: 0 }])).toBeNull();
+  });
 });

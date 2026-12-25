@@ -51,6 +51,8 @@ export default function CommandDesk({
   onQueueCharge,
   onOpenVehicle,
   onSync,
+  syncProgress = '',
+  syncError = '',
   onConnectTesla,
   onViewTelemetry,
   onSeeAllOwnerBrief,
@@ -196,7 +198,7 @@ export default function CommandDesk({
       return;
     }
     if (alert?.action === 'sync') {
-      onSync?.({ force: true });
+      onSync?.(alert.vehicle || selectedSnapshot?.vehicle);
     }
   };
 
@@ -220,10 +222,12 @@ export default function CommandDesk({
           snapshots={snapshots}
           selectedKey={selectedSnapshot?.key}
           onSelectVehicle={setSelectedVehicleKey}
-          onSync={() => onSync?.({ force: true })}
+          onSync={() => onSync?.(selectedSnapshot?.vehicle)}
           onViewTelemetry={(vehicle) => onViewTelemetry?.(vehicle)}
           onConnect={onConnectTesla}
-          syncing={syncState === 'loading'}
+          syncing={syncState === 'loading' || Boolean(syncProgress && syncProgress !== 'Synced just now')}
+          syncProgress={syncProgress}
+          syncError={syncError}
         />
         <TodayExceptionAlerts
           alerts={todayAlerts}
@@ -232,6 +236,8 @@ export default function CommandDesk({
           onAction={handleTodayAlert}
           onDismiss={(alert) => exceptionRules.dismissToday(alert.id)}
           onOpenRules={() => setRulesOpen(true)}
+          syncing={syncState === 'loading' || Boolean(syncProgress && syncProgress !== 'Synced just now')}
+          syncProgress={syncProgress}
         />
         {!preview && (
           <div className="mt-3">

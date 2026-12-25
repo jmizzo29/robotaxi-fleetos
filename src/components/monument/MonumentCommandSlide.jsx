@@ -25,6 +25,8 @@ export default function MonumentCommandSlide({
   teslaConnectNeeded = false,
   teslaAccountConnected = null,
   onSync,
+  syncProgress = '',
+  syncError = '',
   onConnectTesla,
   onViewTelemetry,
   onSeeAllOwnerBrief,
@@ -49,6 +51,8 @@ export default function MonumentCommandSlide({
           onQueueCharge={onQueueCharge}
           onOpenVehicle={onOpenVehicle}
           onSync={onSync}
+          syncProgress={syncProgress}
+          syncError={syncError}
           onConnectTesla={onConnectTesla}
           onViewTelemetry={onViewTelemetry}
           onSeeAllOwnerBrief={onSeeAllOwnerBrief}

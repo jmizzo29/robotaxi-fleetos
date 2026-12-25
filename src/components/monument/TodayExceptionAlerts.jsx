@@ -7,7 +7,11 @@ export default function TodayExceptionAlerts({
   onAction,
   onDismiss,
   onOpenRules,
+  syncing = false,
+  syncProgress = '',
 }) {
+  const syncBusy = Boolean(syncing || (syncProgress && syncProgress !== 'Synced just now'));
+  const syncLabel = syncProgress || (syncing ? 'Syncing telemetry…' : null);
   const count = alerts.length;
 
   return (
@@ -63,10 +67,12 @@ export default function TodayExceptionAlerts({
                 <button
                   type="button"
                   onClick={() => onAction?.(alert)}
+                  disabled={alert.action === 'sync' && syncBusy}
                   className={monumentType.actionLink}
                   style={{ color: monument.action }}
+                  data-testid={alert.action === 'sync' ? 'today-alert-sync-now' : undefined}
                 >
-                  {alert.actionLabel}
+                  {alert.action === 'sync' && syncLabel ? syncLabel : alert.actionLabel}
                 </button>
                 <button
                   type="button"

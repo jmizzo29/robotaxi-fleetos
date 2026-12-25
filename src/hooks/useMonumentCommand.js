@@ -6,9 +6,13 @@ import { getFleetOsSession, logoutFleetOsAccount } from '../services/sessionServ
 import { startTeslaOAuth } from '../services/teslaHealthService';
 import { getTeslaVehicles } from '../services/teslaService';
 import {
+  TODAY_SYNC_SUCCESS_MESSAGE,
+  TODAY_WAKE_TIMEOUT_MESSAGE,
+  WAKE_PROGRESS_SYNCING,
   WAKE_PROGRESS_WAKING,
   WAKE_SUCCESS_MESSAGE,
   WAKE_TIMEOUT_MESSAGE,
+  vehicleNeedsWake,
   wakeAndSyncTeslaVehicle,
 } from '../services/teslaWakeSync';
 import { getFleetMonumentStatusCopy, needsTeslaConnect } from '../utils/teslaConnectState';
@@ -65,6 +69,10 @@ export default function useMonumentCommand({
   const [wakingFleet, setWakingFleet] = useState(false);
   const [wakeProgress, setWakeProgress] = useState('');
   const wakeInFlightRef = useRef(false);
+  const [todaySyncing, setTodaySyncing] = useState(false);
+  const [todaySyncProgress, setTodaySyncProgress] = useState('');
+  const [todaySyncError, setTodaySyncError] = useState('');
+  const todaySyncInFlightRef = useRef(false);
 
   const syncState = isLoadingReal ? 'loading' : (realSyncStatus?.state ?? 'idle');
   const [teslaAccountConnected, setTeslaAccountConnected] = useState(null);
@@ -167,6 +175,58 @@ export default function useMonumentCommand({
     }
     return onSync(options);
   }, [onSync, startTeslaConnect, teslaConnectNeeded]);
+
+  const syncTodayVehicle = useCallback(async (vehicle = null) => {
+    if (todaySyncInFlightRef.current || wakingFleet) return null;
+    if (teslaConnectNeeded) {
+      startTeslaConnect();
+      return null;
+    }
+
+    const target = vehicle
+      || realFleet.find((item) => vehicleNeedsWake(item))
+      || realFleet[0]
+      || null;
+    const needsWake = Boolean(target && vehicleNeedsWake(target));
+
+    todaySyncInFlightRef.current = true;
+    setTodaySyncing(true);
+    setTodaySyncError('');
+    setTodaySyncProgress(needsWake ? WAKE_PROGRESS_WAKING : WAKE_PROGRESS_SYNCING);
+
+    try {
+      if (needsWake) {
+        await wakeAndSyncTeslaVehicle(target, {
+          onProgress: (message) => {
+            setTodaySyncProgress(message);
+          },
+          fetchVehicles: async () => {
+            const synced = await syncOrConnectTesla({ force: true });
+            if (Array.isArray(synced)) return synced;
+            return getTeslaVehicles({ force: true });
+          },
+        });
+      } else {
+        await syncOrConnectTesla({ force: true });
+      }
+      setTodaySyncProgress(TODAY_SYNC_SUCCESS_MESSAGE);
+      window.setTimeout(() => {
+        setTodaySyncProgress((current) => (current === TODAY_SYNC_SUCCESS_MESSAGE ? '' : current));
+      }, 4000);
+      return true;
+    } catch (error) {
+      const message = error?.code === 'TESLA_WAKE_TIMEOUT'
+        ? TODAY_WAKE_TIMEOUT_MESSAGE
+        : (error?.message || TODAY_WAKE_TIMEOUT_MESSAGE);
+      setTodaySyncProgress('');
+      setTodaySyncError(message);
+      window.setTimeout(() => setTodaySyncError(''), 7000);
+      return null;
+    } finally {
+      todaySyncInFlightRef.current = false;
+      setTodaySyncing(false);
+    }
+  }, [realFleet, startTeslaConnect, syncOrConnectTesla, teslaConnectNeeded, wakingFleet]);
 
   const openAssetSheet = (target = null) => {
     setAssetTarget(target || getTopEarner(fleet, realFleet, totalEarnings, syncState));
@@ -419,6 +479,10 @@ export default function useMonumentCommand({
     teslaConnectNeeded,
     startTeslaConnect,
     syncOrConnectTesla,
+    syncTodayVehicle,
+    todaySyncing,
+    todaySyncProgress,
+    todaySyncError,
     accountPayload,
     assetPayload,
     growPayload,

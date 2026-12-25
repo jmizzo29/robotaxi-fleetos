@@ -38,6 +38,23 @@ describe('telemetryUtils', () => {
     expect(payload.rows.find((row) => row.label === 'battery')?.value).toBe('61%');
   });
 
+  it('does not treat Null Island as a live GPS position', () => {
+    const telemetry = extractVehicleTelemetry({
+      state: 'asleep',
+      latitude: 0,
+      longitude: 0,
+    });
+    expect(telemetry.latitude).toBeNull();
+    expect(telemetry.longitude).toBeNull();
+    const payload = getTelemetrySheetPayload({
+      state: 'asleep',
+      status: 'ASLEEP',
+      latitude: 0,
+      longitude: 0,
+    }, 'CAB-01');
+    expect(payload.rows.find((row) => row.label === 'position')?.value).not.toMatch(/0\.0000,\s*0\.0000/);
+  });
+
   it('reads nested Tesla telemetry fields when top-level values are missing', () => {
     const telemetry = extractVehicleTelemetry({
       state: 'online',

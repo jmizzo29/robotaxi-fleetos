@@ -708,6 +708,14 @@ function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
       ? 'PARKED'
       : state;
   const previous = options.previous || {};
+  const gps = [driveState, locationData, previous].map((item) => {
+    const lat = Number(item?.latitude);
+    const lng = Number(item?.longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+    if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+    if (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001) return null;
+    return { latitude: lat, longitude: lng };
+  }).find(Boolean) || { latitude: null, longitude: null };
 
   return {
     id: vehicle.id_s || vehicle.id || vin,
@@ -717,8 +725,8 @@ function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     charge_state: chargeState,
     drive_state: {
       ...driveState,
-      latitude: driveState.latitude ?? locationData.latitude ?? previous.latitude,
-      longitude: driveState.longitude ?? locationData.longitude ?? previous.longitude,
+      latitude: gps.latitude,
+      longitude: gps.longitude,
       heading: driveState.heading ?? locationData.heading ?? previous.heading,
       gps_as_of: driveState.gps_as_of ?? locationData.gps_as_of ?? previous.gpsAsOf,
     },
@@ -726,8 +734,8 @@ function normalizeVehicle(vehicle, telemetry = {}, options = {}) {
     vehicle_state: vehicleState,
     status,
     battery: chargeState.battery_level ?? previous.battery,
-    latitude: driveState.latitude ?? locationData.latitude ?? previous.latitude,
-    longitude: driveState.longitude ?? locationData.longitude ?? previous.longitude,
+    latitude: gps.latitude,
+    longitude: gps.longitude,
     chargingState: chargeState.charging_state ?? previous.chargingState,
     softwareVersion: vehicleState.car_version ?? previous.softwareVersion,
     locked: vehicleState.locked ?? previous.locked,

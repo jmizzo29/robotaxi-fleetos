@@ -1,5 +1,7 @@
-import { lastSyncedLabel, vehicleBatteryPercent, vehicleStateLabel, getCommandOperationalSource } from './vehicleDisplayUtils';
+import { lastSyncedLabel, vehicleStateLabel, getCommandOperationalSource } from './vehicleDisplayUtils';
 import { findVehicleByCab, getTopEarner } from './monumentUtils';
+import { readLatLngPair } from './nearestCity';
+import { readVehicleGps } from './vehicleGps';
 
 function cabLabel(vehicle, index) {
   if (vehicle?.isReal) {
@@ -26,8 +28,9 @@ export function extractVehicleTelemetry(vehicle = {}) {
   const odometer = vehicle.odometer ?? vehicleState.odometer ?? vehicle.odometerMiles;
   const software = vehicle.softwareVersion ?? vehicle.software ?? vehicleState.car_version;
   const softwareUpdate = vehicle.softwareUpdate ?? vehicle.software_update ?? vehicleState.software_update ?? null;
-  const latitude = vehicle.latitude ?? driveState.latitude ?? locationData.latitude;
-  const longitude = vehicle.longitude ?? driveState.longitude ?? locationData.longitude;
+  const gps = readLatLngPair(vehicle.latitude, vehicle.longitude)
+    || readLatLngPair(driveState.latitude, driveState.longitude)
+    || readLatLngPair(locationData.latitude, locationData.longitude);
   const speed = vehicle.speed ?? driveState.speed;
 
   return {
@@ -37,8 +40,8 @@ export function extractVehicleTelemetry(vehicle = {}) {
     software: software || null,
     softwareUpdate: softwareUpdate && typeof softwareUpdate === 'object' ? softwareUpdate : null,
     tpms: vehicle.tpms || null,
-    latitude: Number.isFinite(Number(latitude)) ? Number(latitude) : null,
-    longitude: Number.isFinite(Number(longitude)) ? Number(longitude) : null,
+    latitude: gps?.latitude ?? null,
+    longitude: gps?.longitude ?? null,
     speed: Number.isFinite(Number(speed)) ? Number(speed) : null,
     state: vehicleStateLabel(vehicle),
     syncedAt: vehicle.syncedAt || vehicle.lastSyncedAt || null,
@@ -51,15 +54,19 @@ function formatOdometer(miles) {
 }
 
 function formatPosition(vehicle, telemetry) {
-  if (Number.isFinite(telemetry.latitude) && Number.isFinite(telemetry.longitude)) {
-    return `${telemetry.latitude.toFixed(4)}, ${telemetry.longitude.toFixed(4)}`;
+  const gps = readVehicleGps({
+    latitude: telemetry.latitude,
+    longitude: telemetry.longitude,
+  });
+  if (gps) {
+    return `${gps.latitude.toFixed(4)}, ${gps.longitude.toFixed(4)}`;
   }
 
-  const city = vehicle?.city ? String(vehicle.city).split(',')[0].trim() : null;
+  const city = vehicle?.city ? String(vehicle.city).trim() : null;
   const status = String(vehicle?.status || '').toUpperCase();
   if (status.includes('MCO') || status.includes('AIRPORT')) return `${city || 'Orlando'} · MCO`;
   if (city) return `${city} · last known`;
-  return '—';
+  return 'Waiting for GPS';
 }
 
 function syncLabel(realSyncStatus, vehicle) {

@@ -41,9 +41,20 @@ export function redactFeedback(row = {}) {
 }
 
 export function roundCoordinate(value, precision = 2) {
+  if (value === null || value === undefined || value === '') return null;
   const number = Number(value);
-  if (!Number.isFinite(number)) return value;
+  if (!Number.isFinite(number)) return null;
   return Number(number.toFixed(precision));
+}
+
+function sanitizedPrivacyCoordinate(latitude, longitude, { round = true } = {}) {
+  const lat = round ? roundCoordinate(latitude) : (latitude === null || latitude === undefined || latitude === '' ? null : Number(latitude));
+  const lng = round ? roundCoordinate(longitude) : (longitude === null || longitude === undefined || longitude === '' ? null : Number(longitude));
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return { latitude: null, longitude: null };
+  if (Math.abs(lat) < 0.001 && Math.abs(lng) < 0.001) {
+    return { latitude: null, longitude: null };
+  }
+  return { latitude: lat, longitude: lng };
 }
 
 export function privacyMode(req) {
@@ -54,20 +65,29 @@ export function privacyMode(req) {
 }
 
 export function applyVehiclePrivacy(vehicle, mode = 'rounded') {
-  if (mode === 'precise') return vehicle;
+  const precise = mode === 'precise';
+  const options = { round: !precise };
+  const topLevel = sanitizedPrivacyCoordinate(vehicle?.latitude, vehicle?.longitude, options);
+  const drive = vehicle?.drive_state
+    ? sanitizedPrivacyCoordinate(vehicle.drive_state.latitude, vehicle.drive_state.longitude, options)
+    : null;
+  const location = vehicle?.location_data
+    ? sanitizedPrivacyCoordinate(vehicle.location_data.latitude, vehicle.location_data.longitude, options)
+    : null;
+
   return {
     ...vehicle,
-    latitude: roundCoordinate(vehicle.latitude),
-    longitude: roundCoordinate(vehicle.longitude),
+    latitude: topLevel.latitude,
+    longitude: topLevel.longitude,
     drive_state: vehicle.drive_state ? {
       ...vehicle.drive_state,
-      latitude: roundCoordinate(vehicle.drive_state.latitude),
-      longitude: roundCoordinate(vehicle.drive_state.longitude),
+      latitude: drive.latitude,
+      longitude: drive.longitude,
     } : vehicle.drive_state,
     location_data: vehicle.location_data ? {
       ...vehicle.location_data,
-      latitude: roundCoordinate(vehicle.location_data.latitude),
-      longitude: roundCoordinate(vehicle.location_data.longitude),
+      latitude: location.latitude,
+      longitude: location.longitude,
     } : vehicle.location_data,
   };
 }
