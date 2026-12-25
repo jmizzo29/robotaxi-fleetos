@@ -7,8 +7,10 @@ import { monument, monumentType } from './monumentTokens';
 import { getAssetSheetPayload, getFleetMembersByTile } from '../../utils/monumentUtils';
 
 const TILE_LABELS = {
-  active: 'Active',
-  charging: 'Charge',
+  active: 'Online',
+  charging: 'Charging',
+  asleep: 'Asleep',
+  parked: 'Parked',
   down: 'Down',
 };
 

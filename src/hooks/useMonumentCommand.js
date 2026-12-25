@@ -158,6 +158,7 @@ export default function useMonumentCommand({
     teslaAccountConnected,
     fleetCity,
     offline,
+    strip,
   });
 
   const startTeslaConnect = useCallback(() => {

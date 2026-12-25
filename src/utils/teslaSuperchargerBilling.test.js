@@ -7,6 +7,7 @@ import {
   missingChargingHistoryPayload,
   normalizeSuperchargerBill,
   normalizeSuperchargerBills,
+  sortSuperchargerBillsNewestFirst,
 } from './teslaSuperchargerBilling';
 
 const teslaPayload = {
@@ -91,5 +92,13 @@ describe('Tesla Supercharger billing import', () => {
       needsReconnect: true,
     });
     expect(missingChargingHistoryPayload().reason).toMatch(/vehicle_charging_cmds/);
+  });
+
+  it('sorts normalized Supercharger bills newest-first', () => {
+    const bills = sortSuperchargerBillsNewestFirst([
+      { externalId: 'older', date: '2026-12-01', startedAt: '2026-12-01T18:00:00Z', amount: 9.5 },
+      { externalId: 'newer', date: '2026-12-20', startedAt: '2026-12-20T18:00:00Z', amount: 14.1 },
+    ]);
+    expect(bills.map((bill) => bill.externalId)).toEqual(['newer', 'older']);
   });
 });

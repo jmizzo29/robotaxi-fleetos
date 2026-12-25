@@ -159,6 +159,42 @@ describe('useMonumentCommand Grow preview close', () => {
   });
 });
 
+describe('useMonumentCommand asleep fleet status copy', () => {
+  beforeEach(() => {
+    getFleetOsSession.mockReset();
+    getFleetOsSession.mockResolvedValue({ authenticated: true, teslaConnected: true });
+  });
+
+  it('does not call a sleeping Tesla active now or down', async () => {
+    const asleepFleet = [{
+      vin: '5YJ3E1EA7NF000001',
+      id: 'tesla-11',
+      isReal: true,
+      display_name: 'OCE',
+      name: 'OCE',
+      state: 'asleep',
+      status: 'ASLEEP',
+      city: 'Lake Alfred',
+      battery: 61,
+    }];
+
+    const { result } = renderHook(() => useMonumentCommand({
+      fleet: asleepFleet,
+      realFleet: asleepFleet,
+      realSyncStatus: { state: 'success' },
+    }));
+
+    await waitFor(() => {
+      expect(fleetPage(result).hero.subline).toBe('1 asleep · Lake Alfred');
+    });
+
+    expect(fleetPage(result).hero.amount).toBe('0/1');
+    expect(fleetPage(result).hero.subline).not.toMatch(/active now/i);
+    expect(result.current.strip.down.value).toBe('0');
+    expect(result.current.strip.asleep.value).toBe('1');
+  });
+});
+
 describe('useMonumentCommand one-tap wake and sync', () => {
   const asleepFleet = [{
     vin: '5YJ3E1EA7NF000001',

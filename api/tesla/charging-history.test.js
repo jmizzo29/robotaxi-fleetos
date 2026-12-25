@@ -74,9 +74,55 @@ describe('/api/tesla/charging-history', () => {
         params: expect.objectContaining({
           vin: '5YJ3E1EA7KF000001',
           pageNo: 1,
+          pageSize: 50,
         }),
       }),
     );
+    const teslaParams = teslaRequestForSession.mock.calls[0][3].params;
+    expect(teslaParams.sortBy).toBeUndefined();
+    expect(teslaParams.sortOrder).toBeUndefined();
+    expect(teslaParams).not.toHaveProperty('sortBy');
+    expect(Object.keys(teslaParams).sort()).toEqual(['endTime', 'pageNo', 'pageSize', 'startTime', 'vin']);
+  });
+
+  it('does not send sortBy=charge_start_datetime and returns sessions newest-first', async () => {
+    getSession.mockResolvedValue({ id: 'sess', userId: 'user-1' });
+    getTeslaScopeStatusForSession.mockResolvedValue({
+      connected: true,
+      hasChargingCmds: true,
+      scopes: ['vehicle_charging_cmds'],
+    });
+    teslaRequestForSession.mockResolvedValue({
+      response: {
+        data: [
+          {
+            sessionId: 'older',
+            vin: '5YJ3E1EA7KF000001',
+            chargeStartDateTime: '2026-12-01T18:00:00Z',
+            siteLocationName: 'Supercharger Tampa',
+            fees: [{ totalDue: 9.5, currencyCode: 'USD' }],
+          },
+          {
+            sessionId: 'newer',
+            vin: '5YJ3E1EA7KF000001',
+            chargeStartDateTime: '2026-12-20T18:00:00Z',
+            siteLocationName: 'Supercharger Orlando',
+            fees: [{ totalDue: 14.1, currencyCode: 'USD' }],
+          },
+        ],
+        hasMoreData: false,
+      },
+    });
+
+    const res = mockRes();
+    await handler({ method: 'GET', query: { vin: '5YJ3E1EA7KF000001' } }, res);
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.expenses.map((bill) => bill.externalId)).toEqual(['newer', 'older']);
+    const teslaParams = teslaRequestForSession.mock.calls[0][3].params;
+    expect(JSON.stringify(teslaParams)).not.toMatch(/charge_start_datetime/);
+    expect(teslaParams.sortBy).toBeUndefined();
+    expect(teslaParams.sortOrder).toBeUndefined();
   });
 
   it('returns an honest reconnect payload when charging scope is missing', async () => {
