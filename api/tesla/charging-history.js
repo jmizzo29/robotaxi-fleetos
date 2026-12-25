@@ -5,6 +5,7 @@ import {
   chargingHistoryHasMore,
   missingChargingHistoryPayload,
   normalizeSuperchargerBills,
+  sortSuperchargerBillsNewestFirst,
 } from '../../src/utils/teslaSuperchargerBilling.js';
 import { isMissingChargingScopeError } from '../_lib/teslaScopes.js';
 
@@ -28,8 +29,6 @@ async function fetchHistoryPages(req, res, { vin, startTime, endTime }) {
         endTime,
         pageNo,
         pageSize: PAGE_SIZE,
-        sortBy: 'charge_start_datetime',
-        sortOrder: 'DESC',
       },
     });
     const bills = normalizeSuperchargerBills(payload, vin || null);
@@ -89,7 +88,7 @@ export default async function handler(req, res) {
 
     const seen = new Set();
     const expenses = [];
-    for (const bill of collected) {
+    for (const bill of sortSuperchargerBillsNewestFirst(collected)) {
       if (!bill?.externalId || seen.has(bill.externalId)) continue;
       seen.add(bill.externalId);
       expenses.push(bill);

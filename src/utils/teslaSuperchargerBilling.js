@@ -147,7 +147,19 @@ export function normalizeSuperchargerBill(session, fallbackVin = null) {
     vin: vin || null,
     note: note || 'Supercharger session',
     currency: billed.currency || 'USD',
+    startedAt,
   };
+}
+
+function billSortTime(bill) {
+  const started = Date.parse(bill?.startedAt || '');
+  if (Number.isFinite(started)) return started;
+  const day = Date.parse(bill?.date || '');
+  return Number.isFinite(day) ? day : 0;
+}
+
+export function sortSuperchargerBillsNewestFirst(bills = []) {
+  return [...(Array.isArray(bills) ? bills : [])].sort((a, b) => billSortTime(b) - billSortTime(a));
 }
 
 export function normalizeSuperchargerBills(payload, fallbackVin = null) {

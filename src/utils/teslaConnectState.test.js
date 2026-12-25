@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   TESLA_CONNECT_COPY,
   TESLA_NOT_CONNECTED_API_MESSAGE,
+  getFleetMonumentHeroSubline,
   getFleetMonumentStatusCopy,
   isTeslaNotConnectedSync,
   needsTeslaConnect,
 } from './teslaConnectState';
+import { getCommandFleetStatusStrip } from './vehicleDisplayUtils';
 
 describe('needsTeslaConnect', () => {
   it('treats a signed-in account without Tesla as disconnected', () => {
@@ -84,5 +86,49 @@ describe('getFleetMonumentStatusCopy', () => {
     expect(copy.doItLabel).toBe('Sync Tesla');
     expect(copy.doItLabel).not.toBe('Do it');
     expect(copy.action).toBe('sync');
+    expect(copy.heroSubline).toBe('1 online · Orlando');
+    expect(copy.heroSubline).not.toMatch(/active now/i);
+  });
+
+  it('never calls a sleeping Tesla active or down', () => {
+    const realFleet = [{
+      vin: '5YJ3E1EA7NF000001',
+      name: 'OCE',
+      status: 'ASLEEP',
+      state: 'asleep',
+      city: 'Lake Alfred',
+      telemetryCached: true,
+    }];
+    const strip = getCommandFleetStatusStrip(realFleet, realFleet, 0, 'success');
+    const copy = getFleetMonumentStatusCopy({
+      realFleet,
+      realSyncStatus: { state: 'success' },
+      teslaAccountConnected: true,
+      fleetCity: 'Lake Alfred',
+      offline: Number(strip.offline.value) || 0,
+      strip,
+    });
+
+    expect(strip.active.value).toBe('0');
+    expect(strip.asleep.value).toBe('1');
+    expect(strip.down.value).toBe('0');
+    expect(copy.heroSubline).toBe('1 asleep · Lake Alfred');
+    expect(copy.heroSubline).not.toMatch(/active now/i);
+    expect(copy.footerLine).not.toMatch(/offline/i);
+    expect(getFleetMonumentHeroSubline({ strip, fleetCity: 'Lake Alfred' })).toBe('1 asleep · Lake Alfred');
+  });
+
+  it('describes a parked Tesla as parked, not active now', () => {
+    const realFleet = [{ name: 'OCE', status: 'PARKED', city: 'Lake Alfred' }];
+    const strip = getCommandFleetStatusStrip(realFleet, realFleet, 0, 'success');
+    const copy = getFleetMonumentStatusCopy({
+      realFleet,
+      realSyncStatus: { state: 'success' },
+      teslaAccountConnected: true,
+      fleetCity: 'Lake Alfred',
+      strip,
+    });
+    expect(copy.heroSubline).toBe('1 parked · Lake Alfred');
+    expect(strip.down.value).toBe('0');
   });
 });
