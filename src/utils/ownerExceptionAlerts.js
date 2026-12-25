@@ -9,11 +9,20 @@ import {
   vehicleVinKey,
 } from './todayFleetSnapshot';
 import { vehicleBatteryPercent, vehicleDisplayName } from './vehicleDisplayUtils';
+import {
+  DEFAULT_TIRE_PSI_MIN,
+  extractSoftwareUpdate,
+  formatLowTireTitle,
+  lowTireReadings,
+  softwareUpdateIsReady,
+} from './teslaVehicleHealth';
 
 export const EXCEPTION_KINDS = {
   BATTERY: 'battery',
   CLEANING: 'cleaning',
   STALE: 'stale',
+  TIRES: 'tires',
+  SOFTWARE: 'software',
 };
 
 function hoursBetween(later, earlier) {
@@ -123,6 +132,46 @@ export function evaluateStaleSync(vehicle, rules = DEFAULT_EXCEPTION_RULES, now 
   };
 }
 
+export function evaluateLowTirePressure(vehicle, rules = DEFAULT_EXCEPTION_RULES) {
+  const threshold = Number(rules.tirePsiMin) || DEFAULT_EXCEPTION_RULES.tirePsiMin || DEFAULT_TIRE_PSI_MIN;
+  const tires = lowTireReadings(vehicle, threshold);
+  if (!tires.length) return null;
+  const name = vehicleDisplayName(vehicle);
+  const title = formatLowTireTitle(name, tires);
+  const detail = tires.map((tire) => {
+    const psi = tire.psi != null ? `${tire.psi} PSI` : 'warning reported';
+    const flag = tire.hardWarning ? 'hard warning' : tire.softWarning ? 'soft warning' : `under ${threshold} PSI`;
+    return `${tire.label} ${psi} (${flag})`;
+  }).join('. ');
+  return {
+    kind: EXCEPTION_KINDS.TIRES,
+    title: tires.length === 1 ? `${name}: ${title}` : title,
+    detail: `${detail}. Check tire pressure from the last Tesla reading.`,
+    action: 'sync',
+    actionLabel: 'Sync now',
+  };
+}
+
+export function evaluateSoftwareUpdateReady(vehicle) {
+  const update = extractSoftwareUpdate(vehicle);
+  if (!softwareUpdateIsReady(update)) return null;
+  const name = vehicleDisplayName(vehicle);
+  const version = update.version ? ` ${update.version}` : '';
+  const scheduled = update.status === 'scheduled';
+  return {
+    kind: EXCEPTION_KINDS.SOFTWARE,
+    title: scheduled
+      ? `${name} software update${version} is scheduled`
+      : `${name} software update${version} is ready`,
+    detail: scheduled
+      ? 'Tesla reports a scheduled software update. This is a notice, not an urgent fault.'
+      : 'Tesla reports a software update available. This is a notice, not an urgent fault.',
+    action: 'sync',
+    actionLabel: 'Sync now',
+    tone: 'notice',
+  };
+}
+
 export function evaluateVehicleExceptions(vehicle, {
   rules = DEFAULT_EXCEPTION_RULES,
   cleaning = {},
@@ -136,8 +185,10 @@ export function evaluateVehicleExceptions(vehicle, {
   const day = now.toISOString().slice(0, 10);
   const hits = [
     evaluateLowBatteryUnplugged(vehicle, rules),
+    evaluateLowTirePressure(vehicle, rules),
     evaluateCleaningOverdue(vehicle, cleaning[key] || cleaning[vehicle.vin] || {}, rules, now),
     evaluateStaleSync(vehicle, rules, now, realSyncStatus),
+    evaluateSoftwareUpdateReady(vehicle),
   ].filter(Boolean);
 
   return hits

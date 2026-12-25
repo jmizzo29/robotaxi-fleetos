@@ -18,10 +18,10 @@ describe('Cost & Break-Even Ledger UI', () => {
 
     expect(screen.getByTestId('cost-breakeven-ledger')).toBeInTheDocument();
     expect(screen.getByText('Cost & Break-Even')).toBeInTheDocument();
-    expect(screen.getByTestId('cost-ledger-honesty')).toHaveTextContent(/not live Tesla billing or Robotaxi fares/i);
+    expect(screen.getByTestId('cost-ledger-honesty')).toHaveTextContent(/imported Supercharger bills/i);
     expect(screen.queryByText(/Separate from hypothetical Robotaxi fares/i)).toBeNull();
     expect(screen.queryByText(/Calculated from your entered costs/i)).toBeNull();
-    expect(screen.getAllByText(/not live Tesla billing or Robotaxi fares/i)).toHaveLength(1);
+    expect(screen.getAllByText(/imported Supercharger bills/i)).toHaveLength(1);
     expect(screen.getByLabelText('Loan / lease payment')).toHaveValue(0);
     expect(screen.getByTestId('cybercab-baseline-label')).toHaveTextContent(/\$29,990 financed/i);
     expect(screen.getByTestId('cybercab-baseline-label')).toHaveTextContent(/\$299\/mo subscription/i);
@@ -68,6 +68,21 @@ describe('Cost & Break-Even Ledger UI', () => {
     fireEvent.click(screen.getByTestId('expense-undo'));
     expect(screen.getByTestId('cost-ledger-logged')).toHaveTextContent('$30.00');
     expect(screen.getByTestId('cost-expense-list')).toHaveTextContent('Interior wipe');
+  });
+
+  it('shows cost per mile after monthly miles are entered', () => {
+    render(<CostBreakEvenLedger startOpen />);
+    fireEvent.change(screen.getByLabelText('Loan / lease payment'), { target: { value: '960' } });
+    fireEvent.change(screen.getByLabelText('Monthly miles'), { target: { value: '1000' } });
+    expect(screen.getByTestId('cost-ledger-per-mile')).toHaveTextContent('$0.96/mi');
+  });
+
+  it('labels Supercharger import as needing a live Tesla connection in preview', () => {
+    render(<CostBreakEvenLedger preview planning startOpen />);
+    expect(screen.getByTestId('cost-ledger-import-supercharger')).toHaveTextContent(/needs live Tesla/i);
+    fireEvent.click(screen.getByTestId('cost-ledger-import-supercharger'));
+    expect(screen.getByTestId('cost-ledger-import-status')).toHaveTextContent(/live Tesla connection/i);
+    expect(screen.queryByTestId('cost-expense-list')).toBeNull();
   });
 
   it('shows a one-line Today setup link until costs are saved, then the break-even summary', () => {

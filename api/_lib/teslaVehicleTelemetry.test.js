@@ -46,6 +46,34 @@ describe('cached Tesla vehicle telemetry', () => {
       charge_state: { timestamp: 1_767_000_000_000 },
     }));
     expect(vehicle.status).toBe('ASLEEP');
+    expect(vehicle.odometer).toBe(8800);
+  });
+
+  it('extracts live odometer, TPMS PSI, and software update from vehicle_data', () => {
+    const vehicle = normalizeVehicle({
+      id: 11,
+      id_s: '11',
+      vin: '5YJ3E1EA7NF000001',
+      display_name: 'Cybercab',
+      state: 'online',
+    }, {
+      vehicle_state: {
+        odometer: 12050.4,
+        car_version: '2026.32.1',
+        tpms_pressure_rl: 2.3,
+        tpms_soft_warning_rl: true,
+        software_update: { status: 'available', version: '2026.44.1', download_perc: 10, install_perc: 0 },
+      },
+    }, { source: 'live' });
+
+    expect(vehicle.odometer).toBe(12050);
+    expect(vehicle.tpms.rl.psi).toBe(33);
+    expect(vehicle.tpms.rl.softWarning).toBe(true);
+    expect(vehicle.softwareUpdate).toMatchObject({
+      status: 'available',
+      version: '2026.44.1',
+      downloadPerc: 10,
+    });
   });
 
   it('treats 404/408/412 as cached-data fallbacks', () => {

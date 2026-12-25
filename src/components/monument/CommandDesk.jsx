@@ -395,6 +395,7 @@ export default function CommandDesk({
         signedInEmail={alertDelivery.signedInEmail}
         onClose={() => setRulesOpen(false)}
         onChangeThreshold={(batteryLowPercent) => exceptionRules.updateRules({ batteryLowPercent })}
+        onChangeTirePsi={(tirePsiMin) => exceptionRules.updateRules({ tirePsiMin })}
         onChangeDelivery={alertDelivery.updatePrefs}
       />
     </div>

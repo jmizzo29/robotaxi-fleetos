@@ -129,10 +129,40 @@ export function addCostExpense(scope, expense, options) {
   const clean = sanitizeExpense(expense, options);
   if (!clean) return readCostLedgerState();
   const current = ledgerForScope(readCostLedgerState(), scope);
+  if (clean.externalId && current.expenses.some((entry) => (
+    entry.externalId === clean.externalId || entry.id === clean.id
+  ))) {
+    return readCostLedgerState();
+  }
   return patchScope(scope, {
     configured: true,
     expenses: [clean, ...current.expenses],
   });
+}
+
+export function importCostExpenses(scope, expenses = [], options) {
+  const current = ledgerForScope(readCostLedgerState(), scope);
+  const incoming = [];
+  const seen = new Set(
+    current.expenses.flatMap((entry) => [entry.externalId, entry.id].filter(Boolean).map(String)),
+  );
+  for (const expense of Array.isArray(expenses) ? expenses : []) {
+    const clean = sanitizeExpense(expense, options);
+    if (!clean) continue;
+    if (clean.externalId && (seen.has(clean.externalId) || seen.has(clean.id))) continue;
+    if (seen.has(clean.id)) continue;
+    seen.add(clean.id);
+    if (clean.externalId) seen.add(clean.externalId);
+    incoming.push(clean);
+  }
+  if (!incoming.length) {
+    return { state: readCostLedgerState(), imported: [] };
+  }
+  const state = patchScope(scope, {
+    configured: true,
+    expenses: [...incoming, ...current.expenses],
+  });
+  return { state, imported: incoming };
 }
 
 export function deleteCostExpense(scope, expenseId) {

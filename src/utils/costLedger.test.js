@@ -35,7 +35,8 @@ describe('cost ledger calculations', () => {
     expect(summary.dailyBreakEven).toBe(45.98);
     expect(summary.annualizedCost).toBe(16554);
     expect(summary.dailyCopy).toMatch(/\$45\.98\/day net needed to break even/);
-    expect(summary.honesty).toMatch(/not live Tesla billing or Robotaxi fares/i);
+    expect(summary.honesty).toMatch(/imported Supercharger bills/i);
+    expect(summary.costPerMile).toBeNull();
     expect(summary.monthExpenses).toHaveLength(1);
   });
 
@@ -95,6 +96,28 @@ describe('cost ledger calculations', () => {
       { vin: 'VIN1', name: 'Night Shift', isReal: true },
       { vin: 'VIN2', name: 'Day Shift', isReal: true },
     ]).map((item) => item.key)).toEqual(['fleet', 'VIN1', 'VIN2']);
+  });
+
+  it('shows cost per mile only when monthly miles are greater than zero', () => {
+    const quiet = buildBreakEvenSummary({
+      baseline: { loanLeaseMonthly: 960, monthlyMiles: 0 },
+    });
+    expect(quiet.costPerMile).toBeNull();
+    expect(quiet.costPerMileLabel).toBeNull();
+
+    const entered = buildBreakEvenSummary({
+      baseline: { loanLeaseMonthly: 960, monthlyMiles: 1000 },
+    });
+    expect(entered.monthlyCost).toBe(960);
+    expect(entered.costPerMile).toBe(0.96);
+    expect(entered.costPerMileLabel).toBe('$0.96/mi');
+
+    const derived = buildBreakEvenSummary({
+      baseline: { loanLeaseMonthly: 960, monthlyMiles: 0 },
+      derivedMonthlyMiles: 1000,
+    });
+    expect(derived.costPerMileLabel).toBe('$0.96/mi');
+    expect(derived.monthlyMilesSource).toBe('odometer');
   });
 
   it('keeps the Today line to one setup prompt or one monthly and daily summary', () => {

@@ -9,7 +9,16 @@ export const DEFAULT_EXCEPTION_RULES = {
   cleanEveryMiles: 200,
   cleanEveryDays: 7,
   staleSyncHours: 12,
+  tirePsiMin: 36,
 };
+
+const BAR_TO_PSI = 14.5038;
+const TIRE_CORNERS = [
+  { key: 'fl', label: 'Front left', pressure: 'tpms_pressure_fl', soft: 'tpms_soft_warning_fl', hard: 'tpms_hard_warning_fl' },
+  { key: 'fr', label: 'Front right', pressure: 'tpms_pressure_fr', soft: 'tpms_soft_warning_fr', hard: 'tpms_hard_warning_fr' },
+  { key: 'rl', label: 'Rear left', pressure: 'tpms_pressure_rl', soft: 'tpms_soft_warning_rl', hard: 'tpms_hard_warning_rl' },
+  { key: 'rr', label: 'Rear right', pressure: 'tpms_pressure_rr', soft: 'tpms_soft_warning_rr', hard: 'tpms_hard_warning_rr' },
+];
 
 export const DEFAULT_QUIET_HOURS = {
   enabled: false,
@@ -225,6 +234,76 @@ export function evaluateOfflineOrStale(vehicle, rules = DEFAULT_EXCEPTION_RULES,
   };
 }
 
+function finiteNumber(value) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) ? numeric : null;
+}
+
+function barToPsi(bar) {
+  const value = finiteNumber(bar);
+  if (value == null || value <= 0) return null;
+  if (value > 10) return Math.round(value);
+  return Math.round(value * BAR_TO_PSI);
+}
+
+function tireReadings(vehicle) {
+  const state = vehicle?.vehicle_state && typeof vehicle.vehicle_state === 'object' ? vehicle.vehicle_state : {};
+  const stored = vehicle?.tpms && typeof vehicle.tpms === 'object' ? vehicle.tpms : {};
+  return TIRE_CORNERS.map((corner) => {
+    const storedTire = stored[corner.key] && typeof stored[corner.key] === 'object' ? stored[corner.key] : {};
+    const psi = finiteNumber(storedTire.psi) ?? barToPsi(
+      storedTire.bar ?? vehicle?.[corner.pressure] ?? state[corner.pressure],
+    );
+    return {
+      label: corner.label,
+      psi,
+      softWarning: storedTire.softWarning === true || vehicle?.[corner.soft] === true || state[corner.soft] === true,
+      hardWarning: storedTire.hardWarning === true || vehicle?.[corner.hard] === true || state[corner.hard] === true,
+    };
+  });
+}
+
+export function evaluateLowTirePressure(vehicle, rules = DEFAULT_EXCEPTION_RULES) {
+  const threshold = Number(rules.tirePsiMin) || DEFAULT_EXCEPTION_RULES.tirePsiMin;
+  const tires = tireReadings(vehicle).filter((tire) => (
+    tire.hardWarning || tire.softWarning || (tire.psi != null && tire.psi < threshold)
+  ));
+  if (!tires.length) return null;
+  const name = displayName(vehicle);
+  if (tires.length === 1) {
+    const tire = tires[0];
+    const psi = tire.psi != null ? ` (${tire.psi} PSI)` : '';
+    return {
+      kind: 'tires',
+      title: `${name}: ${tire.label} tire low${psi}`,
+      detail: `${tire.label} is ${tire.psi != null ? `${tire.psi} PSI` : 'reporting a Tesla tire warning'}. Check tire pressure from the last Tesla reading.`,
+    };
+  }
+  const names = tires.map((tire) => `${tire.label}${tire.psi != null ? ` ${tire.psi} PSI` : ''}`).join(', ');
+  return {
+    kind: 'tires',
+    title: `${name} tires low: ${names}`,
+    detail: `One or more tires are under ${threshold} PSI or reporting a Tesla warning.`,
+  };
+}
+
+export function evaluateSoftwareUpdateReady(vehicle) {
+  const state = vehicle?.vehicle_state && typeof vehicle.vehicle_state === 'object' ? vehicle.vehicle_state : {};
+  const raw = vehicle?.softwareUpdate || vehicle?.software_update || state.software_update || {};
+  const status = String(raw.status || vehicle?.softwareUpdateStatus || '').trim().toLowerCase();
+  if (status !== 'available' && status !== 'scheduled') return null;
+  const name = displayName(vehicle);
+  const version = String(raw.version || vehicle?.softwareUpdateVersion || '').trim();
+  const versionLabel = version ? ` ${version}` : '';
+  return {
+    kind: 'software',
+    title: status === 'scheduled'
+      ? `${name} software update${versionLabel} is scheduled`
+      : `${name} software update${versionLabel} is ready`,
+    detail: 'Tesla reports a software update. This is a notice, not an urgent fault.',
+  };
+}
+
 export function evaluateUnpluggedOvernight(vehicle, {
   now = new Date(),
   timeZone,
@@ -298,8 +377,10 @@ export function evaluateAlertDelivery({
       const key = vinKey(vehicle, index);
       const hits = [
         evaluateLowBatteryUnplugged(vehicle, mergedRules),
+        evaluateLowTirePressure(vehicle, mergedRules),
         evaluateOfflineOrStale(vehicle, mergedRules, when),
         evaluateUnpluggedOvernight(vehicle, { now: when, timeZone, index }),
+        evaluateSoftwareUpdateReady(vehicle),
       ].filter(Boolean);
 
       for (const hit of hits) {

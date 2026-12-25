@@ -145,6 +145,33 @@ describe('alert delivery evaluation', () => {
     expect(second.suppressed.every((alert) => alert.reason === 'duplicate')).toBe(true);
   });
 
+  it('emails low tire pressure and software-update notices from last Tesla readings', () => {
+    const tires = evaluateAlertDelivery({
+      vehicles: [vehicle({
+        battery: 64,
+        chargingState: 'Charging',
+        vehicle_state: { tpms_pressure_rl: 2.3, tpms_soft_warning_rl: true },
+      })],
+      prefs: enabledPrefs,
+      now: DAY,
+      timeZone: 'America/New_York',
+    });
+    expect(tires.alerts.some((alert) => alert.kind === 'tires')).toBe(true);
+    expect(tires.alerts.find((alert) => alert.kind === 'tires').title).toMatch(/Rear left tire low \(33 PSI\)/);
+
+    const software = evaluateAlertDelivery({
+      vehicles: [vehicle({
+        battery: 64,
+        chargingState: 'Charging',
+        softwareUpdate: { status: 'available', version: '2026.44.1' },
+      })],
+      prefs: enabledPrefs,
+      now: DAY,
+      timeZone: 'America/New_York',
+    });
+    expect(software.alerts.some((alert) => alert.kind === 'software')).toBe(true);
+  });
+
   it('does not evaluate email alerts when delivery is turned off', () => {
     const result = evaluateAlertDelivery({
       vehicles: [vehicle({ battery: 12 })],
