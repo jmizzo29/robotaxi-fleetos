@@ -7,6 +7,7 @@ import {
   getFleetRecommendation,
   getFleetSnapshotCounts,
   getCommandOperationalSource,
+  getCommandFleetStatusStrip,
   hasTrustedFleetRevenue,
 } from './vehicleDisplayUtils';
 
@@ -132,6 +133,33 @@ describe('getFleetRecommendation', () => {
   it('shows fleet ready when fleet is healthy', () => {
     const rec = getFleetRecommendation([onlineVehicle], { state: 'success' });
     expect(rec.title).toBe('Fleet Ready');
+  });
+});
+
+describe('getCommandFleetStatusStrip', () => {
+  it('counts a sleeping Tesla as asleep, never down', () => {
+    const asleep = { name: 'OCE', status: 'ASLEEP', state: 'asleep', battery: 62, isReal: true };
+    const strip = getCommandFleetStatusStrip([asleep], [asleep], 0, 'success');
+    expect(strip.active.value).toBe('0');
+    expect(strip.charging.value).toBe('0');
+    expect(strip.asleep.value).toBe('1');
+    expect(strip.down.value).toBe('0');
+    expect(strip.offline.value).toBe('1');
+  });
+
+  it('counts a parked Tesla as parked, never down', () => {
+    const parked = { name: 'OCE', status: 'PARKED', battery: 70, isReal: true };
+    const strip = getCommandFleetStatusStrip([parked], [parked], 0, 'success');
+    expect(strip.parked.value).toBe('1');
+    expect(strip.active.value).toBe('0');
+    expect(strip.down.value).toBe('0');
+  });
+
+  it('marks a service hold as down', () => {
+    const service = { name: 'OCE', status: 'IN SERVICE', battery: 70, isReal: true };
+    const strip = getCommandFleetStatusStrip([service], [service], 0, 'success');
+    expect(strip.down.value).toBe('1');
+    expect(strip.asleep.value).toBe('0');
   });
 });
 

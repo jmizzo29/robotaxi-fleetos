@@ -336,6 +336,26 @@ function isVehicleInService(vehicle) {
     || (Number.isFinite(score) && score < 78);
 }
 
+/** Real fault, service hold, or maintenance — not a normal Tesla sleep. */
+export function isVehicleNeedsAttention(vehicle) {
+  const raw = String(vehicle?.status || vehicle?.state || '').toUpperCase();
+  if (raw.includes('FAULT') || raw.includes('ERROR') || raw.includes('DOWNTIME')) return true;
+  return isVehicleInService(vehicle);
+}
+
+/**
+ * Fleet tab buckets a Tesla owner can read at a glance.
+ * Sleeping, cached, offline-asleep, and parked cars are resting — never "down".
+ */
+export function fleetMonumentBucket(vehicle) {
+  if (isVehicleNeedsAttention(vehicle)) return 'down';
+  const state = vehicleStateLabel(vehicle);
+  if (state === 'Charging') return 'charging';
+  if (state === 'Parked') return 'parked';
+  if (state === 'Asleep' || state === 'Offline') return 'asleep';
+  return 'online';
+}
+
 /** Command fleet status — operational asset utilization, not vehicle telemetry. */
 export function getCommandFleetStatusStrip(fleet, realFleet, totalEarnings, syncState) {
   const source = getCommandOperationalSource(fleet, realFleet, totalEarnings, syncState);
@@ -343,14 +363,25 @@ export function getCommandFleetStatusStrip(fleet, realFleet, totalEarnings, sync
   let charging = 0;
   let service = 0;
   let offline = 0;
+  let asleep = 0;
+  let parked = 0;
+  let down = 0;
 
   for (const vehicle of source) {
-    const state = vehicleStateLabel(vehicle);
-    if (isVehicleInService(vehicle)) service += 1;
-    else if (state === 'Charging') charging += 1;
-    else if (state === 'Offline' || state === 'Asleep') offline += 1;
-    else active += 1;
+    const bucket = fleetMonumentBucket(vehicle);
+    if (bucket === 'down') {
+      down += 1;
+      if (isVehicleInService(vehicle)) service += 1;
+      else offline += 1;
+    } else if (bucket === 'charging') charging += 1;
+    else if (bucket === 'parked') parked += 1;
+    else if (bucket === 'asleep') {
+      asleep += 1;
+      offline += 1;
+    } else active += 1;
   }
+
+  const resting = asleep + parked;
 
   return {
     active: {
@@ -370,8 +401,28 @@ export function getCommandFleetStatusStrip(fleet, realFleet, totalEarnings, sync
     },
     offline: {
       value: String(offline),
-      sub: offline === 0 ? 'Fleet Healthy' : 'Check Connection',
+      sub: offline === 0 ? 'Fleet Healthy' : 'Asleep',
       tone: offline > 0 ? 'caution' : 'ready',
+    },
+    asleep: {
+      value: String(asleep),
+      sub: asleep > 0 ? 'Sleeping' : 'Awake',
+      tone: 'neutral',
+    },
+    parked: {
+      value: String(parked),
+      sub: parked > 0 ? 'Parked' : 'None parked',
+      tone: 'neutral',
+    },
+    down: {
+      value: String(down),
+      sub: down > 0 ? 'Needs Attention' : 'All Clear',
+      tone: down > 0 ? 'caution' : 'ready',
+    },
+    resting: {
+      value: String(resting),
+      sub: resting > 0 ? 'Resting' : 'None resting',
+      tone: 'neutral',
     },
     total: source.length,
   };

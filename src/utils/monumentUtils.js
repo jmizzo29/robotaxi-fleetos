@@ -4,6 +4,7 @@ import {
   getCommandEarningsHero,
   getCommandOperationalSource,
   hasTrustedFleetRevenue,
+  fleetMonumentBucket,
   vehicleBatteryPercent,
   vehicleStateLabel,
 } from './vehicleDisplayUtils';
@@ -294,27 +295,22 @@ export function getTopEarner(fleet, realFleet, totalEarnings, syncState) {
   };
 }
 
-function isFleetMemberInService(vehicle) {
-  const status = String(vehicle?.status || '').toUpperCase();
-  const score = Number(vehicle?.maintenanceScore);
-  return status.includes('SERVICE') || status.includes('MAINT')
-    || (Number.isFinite(score) && score < 78);
-}
-
 function getFleetMemberTile(vehicle) {
-  const state = vehicleStateLabel(vehicle);
-  if (isFleetMemberInService(vehicle)) return 'down';
-  if (state === 'Charging') return 'charging';
-  if (state === 'Offline' || state === 'Asleep') return 'down';
-  return 'active';
+  const bucket = fleetMonumentBucket(vehicle);
+  if (bucket === 'online') return 'active';
+  return bucket;
 }
 
-/** Fleet tab tile drill-down — members matching Active, Charge, or Down. */
+/** Fleet tab tile drill-down — members matching Online, Charging, Asleep, Parked, or Down. */
 export function getFleetMembersByTile(tileKey, fleet, realFleet, totalEarnings, syncState) {
   const source = commandSource(fleet, realFleet, totalEarnings, syncState);
   return source
     .map((vehicle, index) => ({ vehicle, index, cab: cabLabel(vehicle, index) }))
-    .filter((entry) => getFleetMemberTile(entry.vehicle) === tileKey);
+    .filter((entry) => {
+      const tile = getFleetMemberTile(entry.vehicle);
+      if (tileKey === 'asleep') return tile === 'asleep' || tile === 'parked';
+      return tile === tileKey;
+    });
 }
 
 export function findVehicleByCab(cab, fleet, realFleet, totalEarnings = 0, syncState = 'idle') {

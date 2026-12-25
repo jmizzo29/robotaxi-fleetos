@@ -60,7 +60,9 @@ describe('getCommandFleetStatusStrip', () => {
     ];
     const strip = getCommandFleetStatusStrip(simulatedFleet, [simulatedFleet[3]], 0, 'success');
     expect(strip.total).toBe(1);
-    expect(Number(strip.active.value)).toBe(1);
+    expect(Number(strip.active.value)).toBe(0);
+    expect(Number(strip.parked.value)).toBe(1);
+    expect(Number(strip.down.value)).toBe(0);
     expect(Number(strip.charging.value)).toBe(0);
   });
 });

@@ -21,10 +21,14 @@ describe('getFleetMembersByTile', () => {
     expect(members[0].cab).toBe('CAB-002');
   });
 
-  it('returns offline and service vehicles for the down tile', () => {
-    const members = getFleetMembersByTile('down', fleet, [], 0, 'idle');
-    expect(members).toHaveLength(2);
-    expect(members.map((entry) => entry.cab).sort()).toEqual(['CAB-003', 'CAB-004']);
+  it('returns service vehicles for the down tile and asleep cars for the asleep tile', () => {
+    const down = getFleetMembersByTile('down', fleet, [], 0, 'idle');
+    expect(down).toHaveLength(1);
+    expect(down[0].cab).toBe('CAB-004');
+
+    const asleep = getFleetMembersByTile('asleep', fleet, [], 0, 'idle');
+    expect(asleep).toHaveLength(1);
+    expect(asleep[0].cab).toBe('CAB-003');
   });
 });
 

@@ -5,15 +5,37 @@ function tileValueColor(kind, value) {
   return monument.ink;
 }
 
+function restingCount(strip) {
+  if (strip?.resting?.value != null) return Number(strip.resting.value) || 0;
+  return (Number(strip?.asleep?.value) || 0) + (Number(strip?.parked?.value) || 0);
+}
+
+function attentionCount(strip) {
+  if (strip?.down?.value != null) return Number(strip.down.value) || 0;
+  return Number(strip?.service?.value) || 0;
+}
+
 export default function FleetMonumentPanel({ strip, onSelectStatus }) {
   if (!strip) return null;
 
-  const downCount = (Number(strip.offline?.value) || 0) + (Number(strip.service?.value) || 0);
+  const downCount = attentionCount(strip);
+  const asleepCount = restingCount(strip);
+  const parkedOnly = downCount === 0
+    && (Number(strip.parked?.value) || 0) > 0
+    && (Number(strip.asleep?.value) || 0) === 0;
+
+  const thirdTile = downCount > 0
+    ? { key: 'down', label: 'Down', value: String(downCount) }
+    : {
+      key: parkedOnly ? 'parked' : 'asleep',
+      label: parkedOnly ? 'Parked' : 'Asleep',
+      value: String(asleepCount),
+    };
 
   const tiles = [
-    { key: 'active', label: 'Active', value: strip.active?.value ?? '0' },
-    { key: 'charging', label: 'Charge', value: strip.charging?.value ?? '0' },
-    { key: 'down', label: 'Down', value: String(downCount) },
+    { key: 'active', label: 'Online', value: strip.active?.value ?? '0' },
+    { key: 'charging', label: 'Charging', value: strip.charging?.value ?? '0' },
+    thirdTile,
   ];
 
   return (

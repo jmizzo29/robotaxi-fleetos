@@ -144,6 +144,7 @@ export default function MonumentToday({
     teslaAccountConnected,
     fleetCity,
     offline,
+    strip,
   });
 
   const startTeslaConnect = () => {
