@@ -168,7 +168,7 @@ export default function PreDeliveryMode({ onNavigate }) {
                 Sample / planning ledger — separate from hypothetical fare estimates
               </p>
               <div className="mt-3">
-                <CostBreakEvenLedger planning startOpen vehicles={[]} />
+                <CostBreakEvenLedger planning preview startOpen vehicles={[]} />
               </div>
             </div>
             <DayOneReadyChecklist

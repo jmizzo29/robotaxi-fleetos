@@ -45,7 +45,7 @@ export default function TodayExceptionAlerts({
         </p>
       ) : count === 0 ? (
         <p className={`mt-3 ${monumentType.sheetBody}`} style={{ color: monument.inkMuted }}>
-          Rules are watching battery, cleaning, and sync freshness from the last Tesla reading.
+          Rules are watching battery, tires, cleaning, software, and sync freshness from the last Tesla reading.
         </p>
       ) : (
         <ul className="mt-2">
@@ -56,7 +56,7 @@ export default function TodayExceptionAlerts({
               style={{ borderColor: monument.hairline }}
               data-testid={`today-alert-${alert.kind}`}
             >
-              <p className={monumentType.revealHint} style={{ color: monument.projected }}>{alert.vehicleName}</p>
+              <p className={monumentType.revealHint} style={{ color: alert.tone === 'notice' ? monument.inkMuted : monument.projected }}>{alert.vehicleName}</p>
               <p className="mt-1 text-[15px] leading-snug" style={{ color: monument.ink }}>{alert.title}</p>
               <p className={`mt-1 ${monumentType.monoSm}`} style={{ color: monument.inkMuted }}>{alert.detail}</p>
               <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">

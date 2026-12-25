@@ -40,6 +40,12 @@ export function hasChargingCmds(scopes = []) {
   return parseScopeList(scopes).includes(CHARGING_SCOPE);
 }
 
+export function withChargingHistoryScope(scopes) {
+  const list = parseScopeList(scopes);
+  if (!list.includes(CHARGING_SCOPE)) list.push(CHARGING_SCOPE);
+  return list.join(' ');
+}
+
 export function isMissingChargingScopeError(error) {
   const text = `${error?.message || ''} ${error?.code || ''} ${JSON.stringify(error?.body || {})}`.toLowerCase();
   return (

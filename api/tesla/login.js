@@ -4,11 +4,11 @@ import { isClerkAuthRequired } from '../_lib/clerkAuth.js';
 import { ensureFleetSchema, hasPostgres, query } from '../_lib/db.js';
 import { resolveTeslaLoginStart } from '../_lib/prodGuards.js';
 import { isTeslaOAuthConfigured, oauthStartErrorPage } from '../_lib/teslaConfig.js';
-import { DEFAULT_USER_SCOPES } from '../_lib/teslaScopes.js';
+import { DEFAULT_USER_SCOPES, withChargingHistoryScope } from '../_lib/teslaScopes.js';
 import { CANONICAL_APP_ORIGIN, resolvePostAuthReturnUrl, resolveTeslaRedirectUri } from '../../src/utils/publicAppOrigins.js';
 
 const TESLA_AUTHORIZE_URL = process.env.TESLA_AUTHORIZE_URL || 'https://auth.tesla.com/oauth2/v3/authorize';
-const DEFAULT_SCOPES = process.env.TESLA_SCOPES || DEFAULT_USER_SCOPES;
+const DEFAULT_SCOPES = withChargingHistoryScope(process.env.TESLA_SCOPES || DEFAULT_USER_SCOPES);
 const DEFAULT_PUBLIC_APP_URL = CANONICAL_APP_ORIGIN;
 
 export function redirectUriFromRequest(_req) {

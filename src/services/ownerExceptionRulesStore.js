@@ -11,9 +11,11 @@ export const DEFAULT_EXCEPTION_RULES = {
   cleanEveryMiles: 200,
   cleanEveryDays: 7,
   staleSyncHours: 12,
+  tirePsiMin: 36,
 };
 
 export const BATTERY_THRESHOLD_OPTIONS = [15, 20, 30];
+export const TIRE_PSI_THRESHOLD_OPTIONS = [32, 34, 36, 38];
 
 function ownerScope(userId) {
   const id = String(userId || '').trim();
@@ -81,6 +83,11 @@ export function normalizeExceptionRulesState(input) {
       staleSyncHours: Number(rules.staleSyncHours) > 0
         ? Number(rules.staleSyncHours)
         : DEFAULT_EXCEPTION_RULES.staleSyncHours,
+      tirePsiMin: clampChoice(
+        rules.tirePsiMin,
+        TIRE_PSI_THRESHOLD_OPTIONS,
+        DEFAULT_EXCEPTION_RULES.tirePsiMin,
+      ),
     },
     cleaning: sanitizeCleaningLog(input.cleaning),
     dismissed: sanitizeDismissals(input.dismissed),

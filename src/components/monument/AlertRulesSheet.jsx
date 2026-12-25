@@ -1,6 +1,6 @@
 import MonumentSheet, { MonumentSheetCloseButton } from './MonumentSheet';
 import { monument, monumentType } from './monumentTokens';
-import { BATTERY_THRESHOLD_OPTIONS } from '../../services/ownerExceptionRulesStore';
+import { BATTERY_THRESHOLD_OPTIONS, TIRE_PSI_THRESHOLD_OPTIONS } from '../../services/ownerExceptionRulesStore';
 import AlertDeliverySettings from './AlertDeliverySettings';
 
 export default function AlertRulesSheet({
@@ -10,6 +10,7 @@ export default function AlertRulesSheet({
   signedInEmail = '',
   onClose,
   onChangeThreshold,
+  onChangeTirePsi,
   onChangeDelivery,
 }) {
   if (!rules) return null;
@@ -47,6 +48,30 @@ export default function AlertRulesSheet({
                   aria-pressed={selected}
                 >
                   Under {value}%
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <p className={monumentType.revealHint} style={{ color: monument.inkMuted }}>Low tire pressure</p>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Low tire pressure threshold">
+            {TIRE_PSI_THRESHOLD_OPTIONS.map((value) => {
+              const selected = Number(rules.tirePsiMin) === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => onChangeTirePsi?.(value)}
+                  className={`rounded-full border px-3 py-1.5 ${monumentType.actionLink}`}
+                  style={{
+                    borderColor: selected ? monument.action : monument.hairline,
+                    color: selected ? monument.action : monument.inkMuted,
+                  }}
+                  aria-pressed={selected}
+                >
+                  Under {value} PSI
                 </button>
               );
             })}
