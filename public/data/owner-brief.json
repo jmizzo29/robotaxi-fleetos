@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-24T22:05:00.000Z",
-  "updatedLabel": "Dec 24, 2026",
+  "updatedAt": "2026-12-27T22:00:00.000Z",
+  "updatedLabel": "Dec 27, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "robotaxi-19m-miles-2026-12-27",
+      "date": "2026-12-27",
+      "city": "National",
+      "category": "Zones",
+      "title": "Tesla Robotaxi fleet passes 19M autonomous miles",
+      "summary": "Tesla's Robotaxi counter reached 19,062,356 autonomous miles on Dec 27, adding another million in about 2.8 days at roughly 362k miles per day (~1.6x early December's ~230k/day pace). At this pace the fleet is on track to pass 20M miles around Dec 29, a sign of steady growth in how much the fleet is used.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2137213285347004428"
+    },
+    {
+      "id": "japan-no-steering-wheel-rule-2026-12-27",
+      "date": "2026-12-27",
+      "city": "Japan",
+      "category": "Regulatory",
+      "title": "Japan drops steering wheel and pedal requirement for driverless cars",
+      "summary": "As of Dec 27, Japan no longer requires a steering wheel, pedals or mirrors on self-driving vehicles built without a driver's seat, as long as manual driving is capped at about 4 mph. That closely matches Cybercab's design, but no model is approved yet, Tesla says Cybercab's Japan launch timing is undecided, and a separate Level 3/4 safety standard starts Jan 30.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2137208821562884377"
+    },
     {
       "id": "robotaxi-18m-miles-2026-12-24",
       "date": "2026-12-24",
