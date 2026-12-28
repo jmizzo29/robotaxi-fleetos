@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-27T22:00:00.000Z",
-  "updatedLabel": "Dec 27, 2026",
+  "updatedAt": "2026-12-28T14:30:00.000Z",
+  "updatedLabel": "Dec 28, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "round-rock-cybercab-police-report-2026-12-28",
+      "date": "2026-12-28",
+      "city": "Round Rock",
+      "category": "Regulatory",
+      "title": "Police close Round Rock Cybercab crash report with no citations",
+      "summary": "The final police report on the Dec 15 Round Rock crash says the empty, self-driving Cybercab changed lanes unsafely into an exit lane and hit a barrier, and Tesla told police its camera footage showed no other vehicle involved. The investigation is closed with no citations and no injuries, but the report points to the Cybercab as more likely at fault, so expect Tesla's 45+ mph road limits to stay in focus.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2137548372949004733"
+    },
     {
       "id": "robotaxi-19m-miles-2026-12-27",
       "date": "2026-12-27",
