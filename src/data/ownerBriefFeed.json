@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-28T14:30:00.000Z",
-  "updatedLabel": "Dec 28, 2026",
+  "updatedAt": "2026-12-30T14:00:00.000Z",
+  "updatedLabel": "Dec 30, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "robotaxi-20m-miles-2026-12-29",
+      "date": "2026-12-29",
+      "city": "National",
+      "category": "Zones",
+      "title": "Tesla Robotaxi fleet passes 20M autonomous miles",
+      "summary": "Tesla's Robotaxi counter reached 20,000,035 autonomous miles on Dec 29, going from 10M to 20M in under four weeks and adding the last million in about 2.5 days. The fleet is now running at roughly 398k miles per day (~1.7x early December's pace), a sign that network demand and fleet use keep climbing.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2138066977306615961"
+    },
     {
       "id": "round-rock-cybercab-police-report-2026-12-28",
       "date": "2026-12-28",
