@@ -64,7 +64,7 @@ describe('PreDeliveryMode', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Command' }));
     expect(screen.getByTestId('today-framing')).toHaveTextContent('Your car, city status, and Owner Brief.');
     expect(screen.getByTestId('latest-owner-brief')).toBeInTheDocument();
-    expect(screen.getByText(/tesla robotaxi fleet passes 19m autonomous miles/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla's grand prairie \(dfw\) site approved for robotaxi cleaning and charging/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /see all in brief/i }));
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');
