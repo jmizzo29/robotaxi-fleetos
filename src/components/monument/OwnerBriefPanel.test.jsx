@@ -19,7 +19,8 @@ describe('OwnerBriefPanel', () => {
     render(<OwnerBriefPanel />);
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/market news — not live tesla telemetry/i);
-    expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated dec 27, 2026/i);
+    expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated dec 31, 2026/i);
+    expect(screen.getByText(/tesla's grand prairie \(dfw\) site approved for robotaxi cleaning and charging/i)).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-city-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByTestId('owner-brief-topic-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByRole('button', { name: 'All cities' })).toHaveAttribute('aria-pressed', 'true');

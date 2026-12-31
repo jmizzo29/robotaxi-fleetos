@@ -1,8 +1,18 @@
 {
-  "updatedAt": "2026-12-30T14:00:00.000Z",
-  "updatedLabel": "Dec 30, 2026",
+  "updatedAt": "2026-12-31T14:00:00.000Z",
+  "updatedLabel": "Dec 31, 2026",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "grand-prairie-robotaxi-depot-2026-12-30",
+      "date": "2026-12-30",
+      "city": "Dallas",
+      "category": "Hubs",
+      "title": "Tesla's Grand Prairie (DFW) site approved for Robotaxi cleaning and charging",
+      "summary": "Tesla's new 51,000 sq ft service center at 1375 E I-20 in Grand Prairie, TX is approved for Robotaxi cleaning, charging and servicing, with peak use overnight and a preliminary Tesla estimate of about 130 Robotaxis per hour. It's a private Tesla pit stop, not a public charger, and staging, storage and dispatch aren't allowed on site.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2138310607937908868"
+    },
     {
       "id": "robotaxi-20m-miles-2026-12-29",
       "date": "2026-12-29",
