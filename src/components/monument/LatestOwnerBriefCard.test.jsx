@@ -16,17 +16,17 @@ describe('LatestOwnerBriefCard', () => {
     const card = screen.getByTestId('latest-owner-brief');
     expect(card).toHaveTextContent('Latest Owner Brief');
     expect(screen.getByTestId('latest-owner-brief-disclaimer')).toHaveTextContent(/not live tesla telemetry/i);
-    expect(screen.getByTestId('latest-owner-brief-item-robotaxi-19m-miles-2026-12-27')).toHaveTextContent(/dec 27, 2026 · national/i);
-    expect(screen.getByText(/tesla robotaxi fleet passes 19m autonomous miles/i)).toBeInTheDocument();
-    expect(screen.getByText(/japan drops steering wheel and pedal requirement for driverless cars/i)).toBeInTheDocument();
-    expect(screen.getByText(/tesla robotaxi fleet passes 18m autonomous miles/i)).toBeInTheDocument();
+    expect(screen.getByTestId('latest-owner-brief-item-grand-prairie-robotaxi-depot-2026-12-30')).toHaveTextContent(/dec 30, 2026 · dallas/i);
+    expect(screen.getByText(/tesla's grand prairie \(dfw\) site approved for robotaxi cleaning and charging/i)).toBeInTheDocument();
+    expect(screen.getByText(/tesla robotaxi fleet passes 20m autonomous miles/i)).toBeInTheDocument();
+    expect(screen.getByText(/police close round rock cybercab crash report with no citations/i)).toBeInTheDocument();
+    expect(screen.queryByText(/tesla robotaxi fleet passes 19m autonomous miles/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/japan drops steering wheel and pedal requirement for driverless cars/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/cybercab window sticker confirms 176 mpge epa rating/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/tesla expands tampa private robotaxi charging plans to 5 sites/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/first personally owned cybercab completes autonomous delivery in austin/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/tesla joins hamburg robotaxi trial talks/i)).not.toBeInTheDocument();
-    expect(within(screen.getByTestId('latest-owner-brief-item-robotaxi-19m-miles-2026-12-27')).getByRole('link', { name: /source: @robotaxiradar on x/i })).toHaveAttribute(
+    expect(within(screen.getByTestId('latest-owner-brief-item-grand-prairie-robotaxi-depot-2026-12-30')).getByRole('link', { name: /source: @robotaxiradar on x/i })).toHaveAttribute(
       'href',
-      'https://x.com/RobotaxiRadar/status/2137213285347004428',
+      'https://x.com/RobotaxiRadar/status/2138310607937908868',
     );
 
     fireEvent.click(screen.getByTestId('latest-owner-brief-see-all'));
