@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2027-01-01T14:00:00.000Z",
+  "updatedAt": "2027-01-01T22:00:00.000Z",
   "updatedLabel": "Jan 1, 2027",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "robotaxi-21m-miles-2027-01-01",
+      "date": "2027-01-01",
+      "city": "National",
+      "category": "Zones",
+      "title": "Tesla Robotaxi fleet starts 2027 at 21M autonomous miles",
+      "summary": "Tesla's Robotaxi counter hit 21,055,776 autonomous miles on Jan 1, more than doubling from 10M on Dec 2 and adding the last million in about 2.5 days. The fleet is now running at roughly 414k miles per day (~1.8x early December's pace), so network use is still climbing fast.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2139039415523791194"
+    },
+    {
+      "id": "nye-robotaxi-outage-2027-01-01",
+      "date": "2027-01-01",
+      "city": "National",
+      "category": "Zones",
+      "title": "New Year's Eve outage left Robotaxis stuck in Austin, Dallas, Fort Worth and Miami",
+      "summary": "On New Year's Eve, Cybercabs and Model Y Robotaxis stopped with hazards on and blocked traffic in several cities, rides were canceled, some cars had to be driven away by hand, and in Dallas stuck cabs blocked an emergency vehicle; Tesla hasn't confirmed a cause and service came back in some areas later that night. Owners should expect lost ride revenue during network outages and plan for fast stuck-car rescue, especially as Texas bill HB 487 would give operators 2 minutes to move cars out of emergency areas.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2139045148323426633"
+    },
     {
       "id": "las-vegas-robotaxi-depot-2026-12-31",
       "date": "2026-12-31",
