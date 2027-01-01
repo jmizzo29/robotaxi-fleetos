@@ -89,7 +89,7 @@ describe('Today fleet snapshot rendering', () => {
     const brief = screen.getByTestId('latest-owner-brief');
     expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(brief).toHaveTextContent('Latest Owner Brief');
-    expect(screen.getByText(/tesla's grand prairie \(dfw\) site approved for robotaxi cleaning and charging/i)).toBeInTheDocument();
+    expect(screen.getByText(/las vegas robotaxi depot approved at 3338 fremont st with 48 charging spaces/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /see all in network/i })).toBeInTheDocument();
   });
 
@@ -102,8 +102,8 @@ describe('Today fleet snapshot rendering', () => {
     const brief = screen.getByTestId('latest-owner-brief');
     expect(fleetFirst.compareDocumentPosition(city) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(city.compareDocumentPosition(brief) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByTestId('latest-owner-brief-item-grand-prairie-robotaxi-depot-2026-12-30')).toHaveTextContent(/dec 30, 2026 · dallas/i);
-    expect(screen.getByText(/tesla robotaxi fleet passes 20m autonomous miles/i)).toBeInTheDocument();
+    expect(screen.getByTestId('latest-owner-brief-item-las-vegas-robotaxi-depot-2026-12-31')).toHaveTextContent(/dec 31, 2026 · las vegas/i);
+    expect(screen.getByText(/tesla ends 2026 with 3,081 robotaxis registered in texas/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /see all in network/i }));
     expect(onSeeAllOwnerBrief).toHaveBeenCalledTimes(1);

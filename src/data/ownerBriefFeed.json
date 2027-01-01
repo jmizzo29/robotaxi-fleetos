@@ -1,8 +1,28 @@
 {
-  "updatedAt": "2026-12-31T14:00:00.000Z",
-  "updatedLabel": "Dec 31, 2026",
+  "updatedAt": "2027-01-01T14:00:00.000Z",
+  "updatedLabel": "Jan 1, 2027",
   "disclaimer": "Market news — not live Tesla telemetry",
   "items": [
+    {
+      "id": "las-vegas-robotaxi-depot-2026-12-31",
+      "date": "2026-12-31",
+      "city": "Las Vegas",
+      "category": "Hubs",
+      "title": "Las Vegas Robotaxi depot approved at 3338 Fremont St with 48 charging spaces",
+      "summary": "Clark County approved a 273-space fleet and storage lot at 3338 Fremont St in Las Vegas, including 48 spaces with EV charging; the filing doesn't name the operator, but Tesla Robotaxi LLC has held a county business license at that address since February. It's a private fleet depot, not a public charger, and it still needs a Certificate of Compliance before it can open, with work required to start by Dec 15, 2028.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2138832887742939349"
+    },
+    {
+      "id": "texas-fleet-3081-2026-12-31",
+      "date": "2026-12-31",
+      "city": "Texas",
+      "category": "Zones",
+      "title": "Tesla ends 2026 with 3,081 Robotaxis registered in Texas",
+      "summary": "Tesla's Texas Robotaxi registry hit 3,081 vehicles at year-end, 2,347 of them Cybercabs (76%) and 734 Model Ys, after a record 1,240 were added in December, nearly double November. That puts Tesla 1,466 vehicles ahead of Waymo's 1,615 in Texas, so owners should expect more Robotaxi supply competing for rides there.",
+      "sourceLabel": "@RobotaxiRadar on X",
+      "sourceUrl": "https://x.com/RobotaxiRadar/status/2138807362483859565"
+    },
     {
       "id": "grand-prairie-robotaxi-depot-2026-12-30",
       "date": "2026-12-30",
