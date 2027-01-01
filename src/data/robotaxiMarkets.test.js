@@ -94,4 +94,22 @@ describe('robotaxi markets', () => {
     expect(rolloutForCity('tampa').headline).toMatch(/five private tesla charging hubs/i);
     expect(rolloutForCity('tampa').headline).toMatch(/88–136 stalls/);
   });
+
+  it('pins the county-approved private Las Vegas Robotaxi depot on Fremont', () => {
+    const depot = ROBOTAXI_HUBS.find((hub) => hub.id === 'las-vegas-fremont');
+    expect(depot).toMatchObject({
+      cityId: 'las-vegas',
+      address: '3338 Fremont St, Las Vegas, NV 89104',
+      kind: 'hub',
+      status: 'planned',
+      statusLabel: 'Approved · private',
+    });
+    expect(depot.latitude).toBeCloseTo(36.146226, 5);
+    expect(depot.longitude).toBeCloseTo(-115.102970, 5);
+    expect(depot.detail).toMatch(/48 EV charging stalls/i);
+    expect(depot.detail).toMatch(/273-space/i);
+    expect(depot.detail).toMatch(/not a public charger/i);
+    expect(depot.source).toMatch(/RobotaxiRadar/i);
+    expect(ROBOTAXI_HUBS.filter((hub) => /3338 Fremont/i.test(hub.address))).toHaveLength(1);
+  });
 });

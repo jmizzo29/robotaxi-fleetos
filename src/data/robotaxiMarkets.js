@@ -236,6 +236,20 @@ export const ROBOTAXI_HUBS = [
     source: '@RobotaxiRadar on X',
     dateLabel: 'Dec 23, 2026',
   },
+  {
+    id: 'las-vegas-fremont',
+    cityId: 'las-vegas',
+    name: 'Las Vegas private Robotaxi depot',
+    address: '3338 Fremont St, Las Vegas, NV 89104',
+    latitude: 36.146226,
+    longitude: -115.102970,
+    kind: 'hub',
+    status: 'planned',
+    statusLabel: 'Approved · private',
+    detail: 'County-approved Dec 15, 2026: 48 EV charging stalls within a 273-space fleet/storage lot. Tesla fleet depot, not a public charger, and not yet built. Needs a Certificate of Compliance before it can open.',
+    source: '@RobotaxiRadar on X',
+    dateLabel: 'Dec 15, 2026',
+  },
 ];
 
 export const SERVICE_ZONE_STATUS = {

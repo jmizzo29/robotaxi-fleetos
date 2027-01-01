@@ -19,7 +19,8 @@ describe('OwnerBriefPanel', () => {
     render(<OwnerBriefPanel />);
     expect(screen.getByTestId('owner-brief')).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-disclaimer')).toHaveTextContent(/market news — not live tesla telemetry/i);
-    expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated dec 31, 2026/i);
+    expect(screen.getByTestId('owner-brief-updated')).toHaveTextContent(/last updated jan 1, 2027/i);
+    expect(screen.getByText(/las vegas robotaxi depot approved at 3338 fremont st with 48 charging spaces/i)).toBeInTheDocument();
     expect(screen.getByText(/tesla's grand prairie \(dfw\) site approved for robotaxi cleaning and charging/i)).toBeInTheDocument();
     expect(screen.getByTestId('owner-brief-city-filters')).toHaveClass('overflow-x-auto');
     expect(screen.getByTestId('owner-brief-topic-filters')).toHaveClass('overflow-x-auto');
